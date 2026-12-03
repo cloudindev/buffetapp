@@ -11,6 +11,7 @@ import { prisma } from "@/server/db";
 import { clientIp } from "@/server/request";
 import { processImage, deleteObject } from "@/server/storage";
 import { invalidateCatalog } from "@/server/services/catalog";
+import { syncRestaurantQuantity } from "@/server/stripe";
 import { restaurantSettingsSchema } from "@/lib/settings";
 import { LOCALES } from "@/i18n/config";
 import type { PosBillPayload } from "@/server/services/pos";
@@ -327,6 +328,7 @@ export async function deleteRestaurant(input: { restaurantId: string; confirmNam
       await tx.restaurant.delete({ where: { id: d.restaurantId } });
     });
     await audit(r.rctx, { action: "restaurant.delete", entity: "Restaurant", entityId: d.restaurantId, data: { name: r.restaurant.name, slug: r.restaurant.slug } });
+    await syncRestaurantQuantity(r.restaurant.organizationId);
     invalidateCatalog(d.restaurantId);
   });
   if (!result.ok) return result;

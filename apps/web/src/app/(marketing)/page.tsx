@@ -19,7 +19,7 @@ import {
   WheatOff,
   Check,
 } from "lucide-react";
-import { PLANS, TRIAL_DAYS } from "@/lib/plans";
+import { PLAN, TRIAL_DAYS } from "@/lib/plans";
 import { formatMoney } from "@/lib/money";
 import { ContactForm } from "./contact-form";
 
@@ -51,7 +51,7 @@ const FAQ = [
   { q: "¿Qué pasa si alguien comparte la foto del QR?", a: "El QR por sí solo no permite pedir. Hace falta que un camarero haya abierto la mesa y el PIN de 4 dígitos que se ve en la tablet, que cambia cada 10 minutos. Con etiquetas NFC NTAG 424 DNA cada lectura es única e irrepetible." },
   { q: "¿Funciona si se cae el wifi?", a: "La tablet guarda la carta en caché y deja los envíos en cola para reintentarlos al volver la conexión. Las comandas también se encolan si la impresora no responde." },
   { q: "¿Cómo imprimo las comandas?", a: "Instala el BuffetApp Print Agent en un PC o una Raspberry Pi del local (sin abrir puertos) o usa una impresora Star CloudPRNT / Epson Server Direct Print." },
-  { q: "¿Puedo cancelar cuando quiera?", a: `Sí. Tienes ${TRIAL_DAYS} días de prueba sin tarjeta y después pagas mes a mes, sin permanencia.` },
+  { q: "¿Puedo cancelar cuando quiera?", a: `Sí. Tienes ${TRIAL_DAYS} días de prueba sin tarjeta y después pagas mes a mes (${formatMoney(PLAN.priceMonthly).replace(",00", "")} por restaurante), sin permanencia.` },
 ];
 
 export default function LandingPage() {
@@ -69,7 +69,7 @@ export default function LandingPage() {
             <span className="block text-accent">Pedidos directos a cocina</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted">
-            BuffetApp sustituye la carta en papel y la hoja de números por tablets en las mesas y el móvil de cada comensal. Pedidos por rondas con reglas claras, cocina en tiempo real, comandas impresas y caja.
+            BuffetApp automatiza tu restaurante buffet con tablets en las mesas y el móvil de cada comensal. Pedidos por rondas con reglas claras, cocina en tiempo real, comandas impresas y caja.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/signup" className="press rounded-full bg-accent px-7 py-3.5 text-base font-semibold text-accent-fg">
@@ -82,27 +82,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Round preview */}
-      <section className="mx-auto max-w-6xl px-5 py-10">
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            ["4", "platos por persona y ronda", "Configurable por menú"],
-            ["08:00", "minutos entre rondas", "Cuenta atrás visible en la mesa"],
-            ["< 1 s", "de la mesa a la cocina", "KDS + ticket impreso"],
-          ].map(([n, l, s]) => (
-            <div key={l} className="surface-card p-6">
-              <div className="font-display tabular text-4xl text-accent">{n}</div>
-              <div className="mt-1 text-text">{l}</div>
-              <div className="text-sm text-subtle">{s}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Features */}
       <section id="funciones" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
         <h2 className="font-display text-4xl md:text-5xl">Todo lo que pasa en un buffet, en una sola app</h2>
-        <p className="mt-4 max-w-2xl text-muted">Pensado con camareros, cocineros y encargados de buffets libres. Táctil, rápido y oscuro para no molestar en la sala.</p>
+        <p className="mt-4 text-muted lg:whitespace-nowrap">Pensado para la dirección, camareros, cocineros y encargados de buffets. Táctil, rápido y muy sencillo.</p>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ icon: Icon, title, text }) => (
             <div key={title} className="surface-card p-6 transition-colors hover:border-border-strong">
@@ -128,7 +111,7 @@ export default function LandingPage() {
 
       {/* How it works */}
       <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
-        <h2 className="font-display text-4xl md:text-5xl">En marcha en una tarde</h2>
+        <h2 className="font-display text-4xl md:text-5xl">En marcha en minutos</h2>
         <ol className="mt-12 grid gap-4 md:grid-cols-4">
           {STEPS.map(({ icon: Icon, title, text }, i) => (
             <li key={title} className="surface-card relative p-6">
@@ -158,35 +141,25 @@ export default function LandingPage() {
 
       {/* Pricing */}
       <section id="precios" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
-        <h2 className="font-display text-center text-4xl md:text-5xl">Precios sencillos</h2>
-        <p className="mt-3 text-center text-muted">{TRIAL_DAYS} días gratis en cualquier plan. Precios sin IVA.</p>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {PLANS.map((p) => (
-            <div key={p.id} className={`surface-card flex flex-col p-7 ${p.highlighted ? "border-accent/50 ring-1 ring-accent/30" : ""}`}>
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-2xl">{p.name}</h3>
-                {p.highlighted && <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs text-accent">Más elegido</span>}
-              </div>
-              <p className="mt-1 text-sm text-muted">{p.tagline}</p>
-              <div className="mt-6 flex items-baseline gap-1">
-                <span className="font-display tabular text-5xl">{formatMoney(p.priceMonthly).replace(",00", "")}</span>
-                <span className="text-muted">/mes</span>
-              </div>
-              <ul className="mt-6 flex flex-1 flex-col gap-2.5 text-sm">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check className="mt-0.5 size-4 shrink-0 text-accent" /> {f}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href={`/signup?plan=${p.id}`}
-                className={`press mt-8 rounded-full px-5 py-3 text-center text-sm font-semibold ${p.highlighted ? "bg-accent text-accent-fg" : "border border-border-strong hover:bg-surface-2"}`}
-              >
-                Empezar prueba
-              </Link>
-            </div>
-          ))}
+        <h2 className="font-display text-center text-4xl md:text-5xl">Un único plan, todo incluido</h2>
+        <p className="mt-3 text-center text-muted">{TRIAL_DAYS} días gratis. Sin permanencia. Precio sin IVA.</p>
+        <div className="surface-card mx-auto mt-12 flex max-w-xl flex-col border-accent/50 p-8 ring-1 ring-accent/30 md:p-10" data-testid="pricing-plan">
+          <h3 className="font-display text-2xl">{PLAN.name}</h3>
+          <p className="mt-1 text-sm text-muted">{PLAN.tagline}</p>
+          <div className="mt-6 flex flex-wrap items-baseline gap-x-2">
+            <span className="font-display tabular text-6xl">{formatMoney(PLAN.priceMonthly).replace(",00", "")}</span>
+            <span className="text-muted">/mes por restaurante</span>
+          </div>
+          <ul className="mt-8 grid gap-2.5 text-sm sm:grid-cols-2">
+            {PLAN.features.map((f) => (
+              <li key={f} className="flex items-start gap-2">
+                <Check className="mt-0.5 size-4 shrink-0 text-accent" /> {f}
+              </li>
+            ))}
+          </ul>
+          <Link href="/signup" className="press mt-10 rounded-full bg-accent px-5 py-3.5 text-center text-base font-semibold text-accent-fg">
+            Pruébalo gratis
+          </Link>
         </div>
       </section>
 

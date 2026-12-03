@@ -9,5 +9,5 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   const { plan, new: isNew } = await searchParams;
   const o = await getOrgCtx();
   if (o && !isNew && o.restaurants[0]) redirect(`/app/${o.restaurants[0].slug}/dashboard`);
-  return <OnboardingForm plan={plan ?? "STARTER"} />;
+  return <OnboardingForm plan={plan ?? "PRO"} />;
 }

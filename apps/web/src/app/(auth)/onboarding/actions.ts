@@ -15,7 +15,7 @@ const schema = z.object({
   restaurantName: z.string().trim().min(2, "Nombre demasiado corto").max(80),
   address: z.string().trim().max(160).optional().default(""),
   timezone: z.string().default("Europe/Madrid"),
-  plan: z.enum(["STARTER", "PRO", "BUSINESS"]).catch("STARTER"),
+  plan: z.enum(["STARTER", "PRO", "BUSINESS"]).catch("PRO"),
   importDemo: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
 });
 

@@ -7,6 +7,7 @@ import { requireOrgCtx, AppError } from "@/server/context";
 import { run } from "@/server/action";
 import { audit } from "@/server/audit";
 import { assertRestaurantLimit } from "@/server/services/plan";
+import { syncRestaurantQuantity } from "@/server/stripe";
 import { importDemoCatalog, importHolidays, seedGlobals, demoImageImporter, OPENING_HOURS } from "@/server/seed/demo";
 import { processImage } from "@/server/storage";
 import { DEFAULT_RESTAURANT_RULES } from "@/domain/menu";
@@ -70,6 +71,7 @@ export async function createRestaurant(input: z.input<typeof schema>) {
       restaurantId: restaurant.id,
       data: { name: restaurant.name, slug, importDemo: d.importDemo },
     });
+    await syncRestaurantQuantity(o.organization.id);
     revalidatePath("/app", "layout");
     redirect(`/app/${restaurant.slug}/dashboard?welcome=1`);
   });

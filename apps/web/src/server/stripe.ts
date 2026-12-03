@@ -3,13 +3,15 @@ import Stripe from "stripe";
 import { prisma } from "./db";
 import { audit } from "./audit";
 import { AppError } from "./context";
-import { PLANS, planById, type PlanId } from "@/lib/plans";
+import { PLAN, type PlanId } from "@/lib/plans";
 import type { SubscriptionStatus } from "@/generated/prisma/client";
 
 /**
  * Stripe Billing for the SaaS subscription (see docs/BILLING.md).
- * Everything is optional: without STRIPE_SECRET_KEY + price ids the app runs in "demo billing"
- * mode (docs/DECISIONS.md #11) and the OWNER switches plan directly.
+ * Single all-inclusive plan billed per restaurant (DECISIONS #29): one recurring price, and the
+ * subscription quantity follows the number of restaurants.
+ * Everything is optional: without STRIPE_SECRET_KEY + the price id the app runs in "demo billing"
+ * mode (docs/DECISIONS.md #11).
  */
 
 const appUrl = () => (process.env.APP_URL ?? "http://localhost:3100").replace(/\/$/, "");
@@ -24,27 +26,19 @@ export function getStripe(): Stripe | null {
   return client;
 }
 
-export function priceIdFor(plan: PlanId): string | null {
-  return process.env[`STRIPE_PRICE_${plan}`] || null;
-}
-
-export function planForPrice(priceId: string | null | undefined): PlanId | null {
-  if (!priceId) return null;
-  return PLANS.find((p) => priceIdFor(p.id) === priceId)?.id ?? null;
+/** The recurring per-restaurant price (STRIPE_PRICE; STRIPE_PRICE_PRO is accepted for older setups). */
+export function priceId(): string | null {
+  return process.env.STRIPE_PRICE || process.env.STRIPE_PRICE_PRO || null;
 }
 
 export function stripeConfig() {
-  return {
-    secretKey: !!process.env.STRIPE_SECRET_KEY,
-    webhookSecret: !!process.env.STRIPE_WEBHOOK_SECRET,
-    prices: Object.fromEntries(PLANS.map((p) => [p.id, !!priceIdFor(p.id)])) as Record<PlanId, boolean>,
-  };
+  return { secretKey: !!process.env.STRIPE_SECRET_KEY, webhookSecret: !!process.env.STRIPE_WEBHOOK_SECRET, price: !!priceId() };
 }
 
-/** Stripe checkout is usable: secret key and the three price ids are configured. */
+/** Stripe checkout is usable: secret key and price id are configured. */
 export function stripeEnabled() {
   const c = stripeConfig();
-  return c.secretKey && Object.values(c.prices).every(Boolean);
+  return c.secretKey && c.price;
 }
 
 function requireStripe(): Stripe {
@@ -92,10 +86,13 @@ async function ensureCustomer(stripe: Stripe, orgId: string, email: string) {
   return customer.id;
 }
 
-/** Checkout Session for a plan. Keeps the remaining days of the in-app trial. Returns the URL. */
-export async function createCheckoutSession(orgId: string, plan: PlanId, email: string): Promise<string> {
+const restaurantCount = async (orgId: string) => Math.max(1, await prisma.restaurant.count({ where: { organizationId: orgId } }));
+
+/** Checkout Session for the plan, one unit per restaurant. Keeps the remaining in-app trial days. Returns the URL. */
+export async function createCheckoutSession(orgId: string, email: string): Promise<string> {
   const stripe = requireStripe();
-  const price = priceIdFor(plan)!;
+  const price = priceId()!;
+  const plan = PLAN.id;
   const org = await prisma.organization.findUniqueOrThrow({ where: { id: orgId } });
   const customer = await ensureCustomer(stripe, org.id, email);
   const trialDays = trialDaysLeft(org);
@@ -103,7 +100,7 @@ export async function createCheckoutSession(orgId: string, plan: PlanId, email: 
     mode: "subscription",
     customer,
     client_reference_id: org.id,
-    line_items: [{ price, quantity: 1 }],
+    line_items: [{ price, quantity: await restaurantCount(org.id) }],
     metadata: { organizationId: org.id, plan },
     subscription_data: {
       metadata: { organizationId: org.id, plan },
@@ -122,11 +119,40 @@ export async function createCheckoutSession(orgId: string, plan: PlanId, email: 
   return session.url;
 }
 
-/** Customer Portal (change card, invoices, change or cancel plan). Returns the URL. */
+/**
+ * Keeps the subscription quantity equal to the number of restaurants (called after a restaurant is
+ * created or deleted). Prorated by Stripe. Never throws: a failure is logged and audited, and the
+ * next call (or the billing page) fixes it.
+ */
+export async function syncRestaurantQuantity(orgId: string): Promise<void> {
+  const stripe = stripeEnabled() ? getStripe() : null;
+  if (!stripe) return;
+  const org = await prisma.organization.findUnique({ where: { id: orgId } });
+  if (!org?.stripeSubscriptionId || org.subscriptionStatus === "CANCELED") return;
+  try {
+    const sub = await stripe.subscriptions.retrieve(org.stripeSubscriptionId);
+    const item = sub.items.data[0];
+    const quantity = await restaurantCount(org.id);
+    if (!item || item.quantity === quantity) return;
+    await stripe.subscriptions.update(sub.id, { items: [{ id: item.id, quantity }], proration_behavior: "create_prorations" });
+    await audit(
+      { organizationId: org.id, actor: { type: "system", id: "system", name: "Stripe" } },
+      { action: "billing.quantity_sync", entity: "Organization", entityId: org.id, data: { subscription: sub.id, from: item.quantity, to: quantity } },
+    );
+  } catch (e) {
+    console.error("[stripe] quantity sync failed", e);
+    await audit(
+      { organizationId: org.id, actor: { type: "system", id: "system", name: "Stripe" } },
+      { action: "billing.quantity_sync_failed", entity: "Organization", entityId: org.id, data: { error: e instanceof Error ? e.message : String(e) } },
+    ).catch(() => {});
+  }
+}
+
+/** Customer Portal (change card, invoices, cancel). Returns the URL. */
 export async function createPortalSession(orgId: string): Promise<string> {
   const stripe = requireStripe();
   const org = await prisma.organization.findUniqueOrThrow({ where: { id: orgId } });
-  if (!org.stripeCustomerId) throw new AppError("Aún no tienes una suscripción en Stripe. Elige un plan primero.", "NO_CUSTOMER");
+  if (!org.stripeCustomerId) throw new AppError("Aún no tienes una suscripción en Stripe. Actívala primero.", "NO_CUSTOMER");
   const session = await stripe.billingPortal.sessions.create({ customer: org.stripeCustomerId, return_url: `${appUrl()}/app/billing`, locale: "es" });
   return session.url;
 }
@@ -161,13 +187,12 @@ export async function syncSubscription(sub: Stripe.Subscription, orgHint?: strin
   const org = await findOrgFor(sub, orgHint);
   if (!org) return { matched: false as const };
   const status = mapSubscriptionStatus(sub.status);
-  const plan = planForPrice(sub.items?.data?.[0]?.price?.id) ?? (sub.metadata?.plan as PlanId | undefined) ?? org.plan;
   const ended = status === "CANCELED";
   const customerId = idOf(sub.customer);
   // A newer subscription may already be linked: ignore events of an old, ended one.
   if (ended && org.stripeSubscriptionId && org.stripeSubscriptionId !== sub.id) return { matched: true as const, ignored: true };
   const data = {
-    plan: planById(plan as PlanId) ? (plan as PlanId) : org.plan,
+    plan: PLAN.id as PlanId,
     subscriptionStatus: status,
     stripeSubscriptionId: ended ? null : sub.id,
     stripeCustomerId: org.stripeCustomerId ?? customerId,

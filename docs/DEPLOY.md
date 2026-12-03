@@ -56,7 +56,7 @@ Opcionales:
    - `A @ → 216.198.79.1` (o el valor que indique Vercel)
    - `CNAME www → cname.vercel-dns.com`
 7. **Cron**: `vercel.json` programa `/api/cron/cleanup` a diario. Vercel envía `Authorization: Bearer $CRON_SECRET`.
-8. **Stripe** (opcional): crea los productos y precios, configura `STRIPE_PRICE_*` y el webhook `https://buffetapp.es/api/stripe/webhook`.
+8. **Stripe** (opcional): crea el producto y su precio (180 €/mes por unidad = restaurante), configura `STRIPE_PRICE` y el webhook `https://buffetapp.es/api/stripe/webhook`.
 
 ## Opción B: Docker Compose (VPS)
 

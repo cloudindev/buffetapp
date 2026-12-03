@@ -144,7 +144,7 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
             {!collapsed && (
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm">{user.name}</span>
-                <span className="block truncate text-xs text-subtle">{ROLE_LABEL[role as keyof typeof ROLE_LABEL]} · {org.plan}</span>
+                <span className="block truncate text-xs text-subtle">{ROLE_LABEL[role as keyof typeof ROLE_LABEL]}</span>
               </span>
             )}
           </DropdownMenuTrigger>

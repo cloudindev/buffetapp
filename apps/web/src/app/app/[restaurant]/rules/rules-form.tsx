@@ -9,7 +9,7 @@ import { Field, Input, Textarea } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SaveIndicator, useAutosave } from "../settings/autosave";
-import { DEFAULT_RESTAURANT_RULES, describeRules, effectiveRules, type MenuCategoryOverride, type MenuRulesInput, type RestaurantRulesInput } from "@/domain/menu";
+import { DEFAULT_RESTAURANT_RULES, WASTE_POLICY_DEFAULT, describeRules, effectiveRules, type MenuCategoryOverride, type MenuRulesInput, type RestaurantRulesInput } from "@/domain/menu";
 import { cn } from "@/lib/utils";
 import { saveRestaurantRules } from "./actions";
 
@@ -108,6 +108,8 @@ function fmt(k: keyof RestaurantRulesInput, v: unknown): string {
 export function RulesForm({ restaurantId, slug, initial, hasRow, menus }: { restaurantId: string; slug: string; initial: RestaurantRulesInput; hasRow: boolean; menus: MenuOverride[] }) {
   const [form, setForm] = useState<FormState>(() => toForm(initial));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [wasteOn, setWasteOn] = useState(() => form.wastePolicyText.trim() !== "");
+  const [wasteDraft, setWasteDraft] = useState("");
   const { status, schedule, fieldErrors } = useAutosave((f: FormState) => {
     const r = toRules(f);
     return saveRestaurantRules({ restaurantId, ...r, wastePolicyText: r.wastePolicyText });
@@ -131,7 +133,7 @@ export function RulesForm({ restaurantId, slug, initial, hasRow, menus }: { rest
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SaveIndicator status={status} />
-          <Button variant="ghost" size="sm" onClick={() => update(toForm(DEFAULT_RESTAURANT_RULES))}>
+          <Button variant="ghost" size="sm" onClick={() => { const f = toForm(DEFAULT_RESTAURANT_RULES); update(f); setWasteOn(f.wastePolicyText.trim() !== ""); }}>
             <RotateCcw /> Valores recomendados
           </Button>
         </div>
@@ -210,12 +212,32 @@ export function RulesForm({ restaurantId, slug, initial, hasRow, menus }: { rest
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><MessageSquareQuote className="size-4 text-accent" /> Aviso sobre comida desperdiciada</CardTitle>
-            <CardDescription>Se muestra a los comensales antes de enviar cada ronda.</CardDescription>
+            <CardDescription>Se muestra a los comensales encima de la carta. Cada menú puede tener el suyo o no mostrar ninguno.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <Field htmlFor="r-waste" error={err("wastePolicyText")} hint={`${form.wastePolicyText.length}/500`}>
-              <Textarea id="r-waste" rows={3} value={form.wastePolicyText} maxLength={500} onChange={(e) => update({ wastePolicyText: e.target.value })} placeholder="Pide lo que vayas a comer: la comida que sobre podrá cobrarse a precio de carta." aria-invalid={!!err("wastePolicyText")} />
-            </Field>
+          <CardContent className="space-y-4">
+            <label className="flex items-center justify-between gap-4">
+              <span className="text-sm font-medium">Mostrar el aviso a los comensales</span>
+              <Switch
+                checked={wasteOn}
+                aria-label="Mostrar el aviso a los comensales"
+                data-testid="rules-waste-on"
+                onCheckedChange={(on) => {
+                  setWasteOn(on);
+                  if (on) update({ wastePolicyText: wasteDraft || WASTE_POLICY_DEFAULT });
+                  else {
+                    setWasteDraft(form.wastePolicyText);
+                    update({ wastePolicyText: "" });
+                  }
+                }}
+              />
+            </label>
+            {wasteOn ? (
+              <Field htmlFor="r-waste" error={err("wastePolicyText")} hint={`${form.wastePolicyText.length}/500 · Si lo dejas vacío no se muestra ningún aviso.`}>
+                <Textarea id="r-waste" rows={3} value={form.wastePolicyText} maxLength={500} onChange={(e) => update({ wastePolicyText: e.target.value })} placeholder="Escribe el aviso…" aria-invalid={!!err("wastePolicyText")} />
+              </Field>
+            ) : (
+              <p className="text-sm text-muted">Los comensales no ven ningún aviso, salvo en los menús que tengan uno propio.</p>
+            )}
           </CardContent>
         </Card>
       </div>

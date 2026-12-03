@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { SaveIndicator, useAutosave } from "@/components/backoffice/use-act";
-import { describeRules, effectiveRules, type CategoryKind, type QuotaGroup, type RestaurantRulesInput } from "@/domain/menu";
+import { WASTE_POLICY_DEFAULT, describeRules, effectiveRules, type CategoryKind, type QuotaGroup, type RestaurantRulesInput } from "@/domain/menu";
 import { cn } from "@/lib/utils";
 import { updateMenuRules } from "./actions";
 import { IntInput } from "./fields";
@@ -29,7 +29,7 @@ const FIELDS: { key: Key; label: string; hint: string; kind: "int" | "bool" | "s
   { key: "infantsCountForLimit", label: "Los bebés suman al límite", hint: "", kind: "bool", fmt: yesNo },
   { key: "drinksCountForLimit", label: "Las bebidas cuentan como plato", hint: "", kind: "bool", fmt: yesNo },
   { key: "dessertsCountForLimit", label: "Los postres cuentan como plato", hint: "", kind: "bool", fmt: yesNo },
-  { key: "wastePolicyText", label: "Aviso de desperdicio", hint: "Texto que ven los comensales encima de la carta. Déjalo vacío para que este menú no muestre ningún aviso.", kind: "text", fmt: (v) => (typeof v === "string" && v ? `«${v.length > 60 ? v.slice(0, 60) + "…" : v}»` : "Sin aviso") },
+  { key: "wastePolicyText", label: "Aviso de desperdicio", hint: "Texto que ven los comensales encima de la carta.", kind: "text", fmt: (v) => (typeof v === "string" && v ? `«${v.length > 60 ? v.slice(0, 60) + "…" : v}»` : "Sin aviso") },
 ];
 
 /** "Reglas y cupos" tab: menu-level overrides (null = inherit from general rules) and quota groups. */
@@ -43,6 +43,9 @@ export function RulesTab({ menu, data }: { menu: MenuDTO; data: PageData }) {
     if (quotasValid) schedule(next);
   };
   const base = data.restaurantRules;
+  // Waste notice of this menu: shown or not (an empty override hides it), and the last text typed.
+  const [wasteOn, setWasteOn] = useState(() => d.wastePolicyText !== "");
+  const [wasteDraft, setWasteDraft] = useState("");
   const preview = useMemo(() => {
     const r = buildMenuConfig({ ...menu, rules: d }, base, data.categories).rules;
     // Quota menus have no per-round dish limit (see src/domain/rules.ts): don't describe one.
@@ -83,7 +86,10 @@ export function RulesTab({ menu, data }: { menu: MenuDTO; data: PageData }) {
                         checked={custom}
                         disabled={disabled && !custom}
                         aria-label={`Personalizar ${f.label}`}
-                        onCheckedChange={(on) => set({ [f.key]: on ? (inherited ?? (f.kind === "int" ? 0 : f.kind === "text" ? "" : null)) : null } as Partial<MenuRulesDTO>)}
+                        onCheckedChange={(on) => {
+                          if (f.kind === "text") setWasteOn(true);
+                          set({ [f.key]: on ? (inherited ?? (f.kind === "int" ? 0 : f.kind === "text" ? "" : null)) : null } as Partial<MenuRulesDTO>);
+                        }}
                       />
                     </label>
                   </div>
@@ -102,7 +108,28 @@ export function RulesTab({ menu, data }: { menu: MenuDTO; data: PageData }) {
                         <Segmented value={(d.intervalStartsOn as string) ?? "SENT"} options={[["SENT", "Envío de la ronda"], ["SERVED", "Ronda servida"]]} label={f.label} onChange={(v) => set({ intervalStartsOn: v as "SENT" | "SERVED" })} />
                       )}
                       {f.kind === "text" && (
-                        <Textarea className="w-full" rows={2} maxLength={500} aria-label={f.label} value={(d.wastePolicyText as string) ?? ""} onChange={(e) => set({ wastePolicyText: e.target.value })} placeholder="Pide lo que vayas a comer…" />
+                        <>
+                          <Segmented
+                            value={wasteOn ? "1" : "0"}
+                            options={[["1", "Mostrar aviso"], ["0", "Sin aviso"]]}
+                            label={f.label}
+                            onChange={(v) => {
+                              if (v === "1") {
+                                setWasteOn(true);
+                                set({ wastePolicyText: wasteDraft || (typeof inherited === "string" && inherited) || WASTE_POLICY_DEFAULT });
+                              } else {
+                                setWasteOn(false);
+                                setWasteDraft((d.wastePolicyText as string) ?? "");
+                                set({ wastePolicyText: "" });
+                              }
+                            }}
+                          />
+                          {wasteOn ? (
+                            <Textarea className="w-full" rows={2} maxLength={500} aria-label={f.label} value={(d.wastePolicyText as string) ?? ""} onChange={(e) => set({ wastePolicyText: e.target.value })} placeholder="Escribe el aviso…" />
+                          ) : (
+                            <p className="w-full text-xs text-muted">Los comensales de este menú no verán ningún aviso.</p>
+                          )}
+                        </>
                       )}
                       {fieldErrors[f.key] && <p className="w-full text-xs text-danger">{fieldErrors[f.key]}</p>}
                     </div>

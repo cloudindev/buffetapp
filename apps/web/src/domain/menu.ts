@@ -86,6 +86,9 @@ export type MenuRulesInput = Partial<{
   [K in keyof RestaurantRulesInput]: RestaurantRulesInput[K] | null;
 }> & { extra?: unknown };
 
+/** Suggested waste notice, offered when a manager turns the notice on. */
+export const WASTE_POLICY_DEFAULT = "Pide lo que vayas a comer: la comida que sobre en la mesa podrá cobrarse a precio de carta.";
+
 export const DEFAULT_RESTAURANT_RULES: RestaurantRulesInput = {
   maxDishesPerPersonPerRound: 4,
   roundIntervalMinutes: 8,

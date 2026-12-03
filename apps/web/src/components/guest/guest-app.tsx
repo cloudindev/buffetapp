@@ -392,7 +392,7 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
                 {visibleCats.map((c) => (
                   <section key={c.id} data-cat={c.id} ref={(el) => { sections.current[c.id] = el; }} className="mb-8 scroll-mt-2">
                     <h2 className="mb-3 flex items-center gap-2 font-display text-xl md:text-2xl"><CategoryIcon iconName={c.icon} className="size-5 text-accent" />{c.name}</h2>
-                    <div className={cn("grid gap-3", kiosk ? "grid-cols-3 xl:grid-cols-4" : "grid-cols-2 md:grid-cols-3 xl:grid-cols-4")}>
+                    <div className={cn("grid gap-3", kiosk ? "grid-cols-3" : "grid-cols-2 md:grid-cols-3")}>
                       {c.products.map((p) => (
                         <ProductCard key={p.id} p={p} labels={labels} inCart={inCart[p.id] ?? 0} flagged={flagged(p)} onOpen={() => setSheet(p)} onAdd={() => add(p)} compact={c.kind !== "FOOD"} />
                       ))}

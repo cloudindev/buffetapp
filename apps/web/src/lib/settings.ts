@@ -19,6 +19,8 @@ export const restaurantSettingsSchema = z.object({
   heightHelp: z.boolean().default(true),
   /** Diners can add dishes by typing their menu number (# button). */
   orderByNumber: z.boolean().default(true),
+  /** Diners can write a note for the kitchen in the dish detail. */
+  dishNotes: z.boolean().default(true),
 });
 
 export type RestaurantSettings = z.infer<typeof restaurantSettingsSchema>;

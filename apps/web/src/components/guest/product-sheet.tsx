@@ -10,7 +10,7 @@ import type { GuestCatalog, GuestProduct } from "@/server/services/catalog";
 import { BlurImage } from "./blur-image";
 import { PriceBadge } from "./product-card";
 
-export function ProductSheet({ p, catalog, flagged, mobile, onClose, onAdd }: { p: GuestProduct | null; catalog: GuestCatalog; flagged: boolean; mobile: boolean; onClose: () => void; onAdd: (p: GuestProduct, qty: number, note: string | null) => void }) {
+export function ProductSheet({ p, catalog, flagged, mobile, notes, onClose, onAdd }: { p: GuestProduct | null; catalog: GuestCatalog; flagged: boolean; mobile: boolean; notes: boolean; onClose: () => void; onAdd: (p: GuestProduct, qty: number, note: string | null) => void }) {
   const t = useTranslations("guest");
   const [qty, setQty] = useState(1);
   const [note, setNote] = useState("");
@@ -57,10 +57,12 @@ export function ProductSheet({ p, catalog, flagged, mobile, onClose, onAdd }: { 
                   {p.tags.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{p.tags.map((g) => <TagBadge key={g} code={g as TagCode} label={tagName(g)} showLabel />)}</div>}
                   <p className="mt-3 text-xs text-subtle">{t("allergenDisclaimer")}</p>
                 </div>
-                <label className="block text-sm">
-                  <span className="text-muted">{t("note")}</span>
-                  <Input className="mt-1" maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("notePlaceholder")} />
-                </label>
+                {notes && (
+                  <label className="block text-sm">
+                    <span className="text-muted">{t("note")}</span>
+                    <Input className="mt-1" maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("notePlaceholder")} data-testid="sheet-note" />
+                  </label>
+                )}
               </div>
             </div>
             <div className="flex items-center gap-3 border-t border-border p-4">

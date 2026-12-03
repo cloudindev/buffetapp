@@ -239,6 +239,10 @@
       "orderByNumber": {
         "label": "Pedir por número",
         "hint": "Botón # para añadir platos tecleando su número de la carta, en tablets y móviles."
+      },
+      "dishNotes": {
+        "label": "Notas en los platos",
+        "hint": "Campo de nota para cocina en el detalle de cada plato (p. ej. «sin wasabi»)."
       }
     }
   },

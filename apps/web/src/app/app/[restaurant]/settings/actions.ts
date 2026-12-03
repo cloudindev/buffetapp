@@ -190,6 +190,7 @@ const operationInput = restaurantSettingsSchema
     allowCodeEntry: true,
     heightHelp: true,
     orderByNumber: true,
+    dishNotes: true,
   })
   .partial()
   .extend({ restaurantId: z.string() });

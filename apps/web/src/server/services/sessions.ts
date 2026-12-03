@@ -493,6 +493,7 @@ export async function sessionState(sessionId: string, opts: { includePin?: boole
     const p = await ensureFreshPin(s.id);
     pin = { pin: p.pin, rotatedAt: p.rotatedAt.toISOString(), rotationMinutes: p.rotationMinutes };
   }
+  const settings = parseSettings(s.restaurant.settings);
   return {
     serverTime: t.toISOString(),
     session: {
@@ -515,7 +516,7 @@ export async function sessionState(sessionId: string, opts: { includePin?: boole
       maxDevices: s.maxDevices,
       notes: s.notes,
     },
-    restaurant: { id: s.restaurant.id, name: s.restaurant.name, slug: s.restaurant.slug, logoUrl: s.restaurant.logoUrl, brandColor: s.restaurant.brandColor, currency: s.restaurant.currency, timezone: s.restaurant.timezone, orderByNumber: parseSettings(s.restaurant.settings).orderByNumber },
+    restaurant: { id: s.restaurant.id, name: s.restaurant.name, slug: s.restaurant.slug, logoUrl: s.restaurant.logoUrl, brandColor: s.restaurant.brandColor, currency: s.restaurant.currency, timezone: s.restaurant.timezone, orderByNumber: settings.orderByNumber, dishNotes: settings.dishNotes },
     rules: {
       maxDishesPerPersonPerRound: menu.rules.maxDishesPerPersonPerRound,
       roundIntervalMinutes: menu.rules.roundIntervalMinutes,

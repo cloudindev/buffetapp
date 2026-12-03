@@ -10,7 +10,7 @@ import { Section, type RestaurantData } from "./shared";
 import { saveOperation } from "./actions";
 
 type NumKey = "staffInactivityMinutes" | "pinRotationMinutes" | "kioskIdleSeconds" | "kdsWarnMinutes" | "kdsLateMinutes" | "maxExtraDevices";
-type BoolKey = "autoPrintRounds" | "printBillAtCashier" | "printWaiterDrinks" | "allowGuestJoin" | "allowCodeEntry" | "heightHelp" | "orderByNumber";
+type BoolKey = "autoPrintRounds" | "printBillAtCashier" | "printWaiterDrinks" | "allowGuestJoin" | "allowCodeEntry" | "heightHelp" | "orderByNumber" | "dishNotes";
 
 const LIMITS: Record<NumKey, [number, number]> = {
   staffInactivityMinutes: [1, 240],
@@ -40,6 +40,7 @@ export function OperationTab({ r }: { r: RestaurantData }) {
     allowCodeEntry: s.allowCodeEntry,
     heightHelp: s.heightHelp,
     orderByNumber: s.orderByNumber,
+    dishNotes: s.dishNotes,
   });
   const { status, schedule } = useAutosave((f: Form) =>
     saveOperation({
@@ -52,6 +53,7 @@ export function OperationTab({ r }: { r: RestaurantData }) {
       allowCodeEntry: f.allowCodeEntry,
       heightHelp: f.heightHelp,
       orderByNumber: f.orderByNumber,
+      dishNotes: f.dishNotes,
     }),
   );
 
@@ -99,6 +101,7 @@ export function OperationTab({ r }: { r: RestaurantData }) {
           {bool("allowGuestJoin")}
           {bool("allowCodeEntry")}
           {bool("orderByNumber")}
+          {bool("dishNotes")}
           {bool("heightHelp")}
         </Group>
         <Group icon={<ChefHat />} title={t("kds.title")} description={t("kds.description")}>

@@ -431,7 +431,7 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
         </DialogContent>
       </Dialog>
 
-      <ProductSheet p={sheet} catalog={catalog} flagged={!!sheet && flagged(sheet)} mobile={!kiosk} onClose={() => setSheet(null)} onAdd={(p, qty, note) => add(p, qty, note)} />
+      <ProductSheet p={sheet} catalog={catalog} flagged={!!sheet && flagged(sheet)} mobile={!kiosk} notes={state.restaurant.dishNotes} onClose={() => setSheet(null)} onAdd={(p, qty, note) => add(p, qty, note)} />
 
       <Dialog open={numpad} onOpenChange={setNumpad}>
         <DialogContent side={kiosk ? "center" : "bottom"} className="max-w-md" aria-describedby={undefined}>

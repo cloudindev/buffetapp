@@ -239,6 +239,10 @@
       "orderByNumber": {
         "label": "Order by number",
         "hint": "# button to add dishes by typing their menu number, on tablets and phones."
+      },
+      "dishNotes": {
+        "label": "Notes on dishes",
+        "hint": "Note field for the kitchen in each dish's detail (e.g. “no wasabi”)."
       }
     }
   },

@@ -1,4 +1,5 @@
 "use server";
+import { parseSettings } from "@/lib/settings";
 import { z } from "zod";
 import { cookies } from "next/headers";
 import { prisma } from "@/server/db";
@@ -85,14 +86,15 @@ const cartOp = z.discriminatedUnion("op", [
 export async function guestCart(sessionId: string, input: z.input<typeof cartOp>) {
   return runGuest(async () => {
     const a = cartOp.parse(input);
-    const { p } = await participant(id.parse(sessionId));
+    const { p, session } = await participant(id.parse(sessionId));
+    const notes = parseSettings(session.restaurant.settings).dishNotes;
     switch (a.op) {
       case "add":
-        return addToCart(p, a.productId, a.qty, a.note);
+        return addToCart(p, a.productId, a.qty, notes ? a.note : null);
       case "qty":
         return setCartQty(p, a.cartItemId, a.qty);
       case "note":
-        return setCartNote(p, a.cartItemId, a.note);
+        return setCartNote(p, a.cartItemId, notes ? a.note : null);
       case "clear":
         return clearCart(p);
     }

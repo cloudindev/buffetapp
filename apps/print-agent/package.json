@@ -1,0 +1,34 @@
+{
+  "name": "print-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BuffetApp Print Agent: prints ESC/POS jobs from buffetapp.es to LAN/USB printers over an outbound connection",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "buffetapp-print-agent": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/cli.js run",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "fake-printer": "node dist/fake-printer.js",
+    "package": "pnpm build && pkg dist/cli.js --config pkg.config.json"
+  },
+  "dependencies": {
+    "bonjour-service": "^1.4.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@yao-pkg/pkg": "^6.26.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

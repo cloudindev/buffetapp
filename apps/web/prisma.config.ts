@@ -8,6 +8,7 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    // Migrations need a session-mode connection (Supabase pooler :5432); runtime uses DATABASE_URL.
+    url: process.env.DIRECT_URL ?? env("DATABASE_URL"),
   },
 });

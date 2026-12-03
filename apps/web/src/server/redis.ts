@@ -1,7 +1,7 @@
 import "server-only";
 import Redis from "ioredis";
 
-const url = process.env.REDIS_URL ?? "redis://localhost:6379/0";
+const url = process.env.REDIS_URL ?? process.env.KV_URL ?? "redis://localhost:6379/0";
 
 const g = globalThis as unknown as { redis?: Redis; redisPub?: Redis };
 

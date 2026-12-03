@@ -2,6 +2,7 @@
 // Local copy of the autosave helpers: src/components/backoffice/use-act.ts (no x) shadows use-act.tsx.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AlertCircle, Check, CloudUpload, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -78,17 +79,18 @@ export function useAutosave<T>(save: (v: T) => Promise<ActionResult<unknown>>, o
 
 /** "Guardado" indicator for autosaved forms. */
 export function SaveIndicator({ status, className }: { status: SaveStatus; className?: string }) {
+  const t = useTranslations("admin.settings.autosave");
   const map = {
-    idle: { icon: <Check className="size-3.5" />, text: "Cambios guardados automáticamente", cls: "text-subtle" },
-    dirty: { icon: <CloudUpload className="size-3.5" />, text: "Cambios sin guardar…", cls: "text-muted" },
-    saving: { icon: <Loader2 className="size-3.5 animate-spin" />, text: "Guardando…", cls: "text-muted" },
-    saved: { icon: <Check className="size-3.5" />, text: "Guardado", cls: "text-success" },
-    error: { icon: <AlertCircle className="size-3.5" />, text: "No se pudo guardar", cls: "text-danger" },
+    idle: { icon: <Check className="size-3.5" />, cls: "text-subtle" },
+    dirty: { icon: <CloudUpload className="size-3.5" />, cls: "text-muted" },
+    saving: { icon: <Loader2 className="size-3.5 animate-spin" />, cls: "text-muted" },
+    saved: { icon: <Check className="size-3.5" />, cls: "text-success" },
+    error: { icon: <AlertCircle className="size-3.5" />, cls: "text-danger" },
   }[status];
   return (
     <span role="status" aria-live="polite" className={cn("inline-flex items-center gap-1.5 text-xs font-medium", map.cls, className)}>
       {map.icon}
-      {map.text}
+      {t(status)}
     </span>
   );
 }

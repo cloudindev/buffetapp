@@ -1,1 +1,49 @@
-{}
+{
+  "meta": {
+    "title": "New restaurant"
+  },
+  "title": "New restaurant",
+  "loading": "Loading",
+  "intro": "Add another location to <name>{org}</name>. Each restaurant has its own menu, buffet menus, tables and staff.",
+  "pricing": {
+    "title": "Each restaurant adds {price} a month + VAT, everything included",
+    "detail": "You now have {n, plural, one {# restaurant} other {# restaurants}}; with this one you will pay {total} a month. Nothing is charged during the free trial."
+  },
+  "forbidden": {
+    "title": "You cannot create restaurants",
+    "description": "Only the owner or an admin of the organization can add restaurants. Ask whoever manages your account.",
+    "back": "Back to the panel"
+  },
+  "form": {
+    "name": "Restaurant name",
+    "address": "Address",
+    "addressHint": "Shown on the allergen sheet and on receipts.",
+    "timezone": "Time zone",
+    "timezoneHint": "Time-based prices, public holidays and reports are calculated with the restaurant's local time.",
+    "demo": "Import demo template",
+    "demoDescription": "168 Japanese buffet dishes with allergens, photos and translations, kitchen stations and the Infinity, Menú del día and Takeaway menus with their time-based prices. You can edit or delete it.",
+    "alsoCreated": "Also created: the <b>Sala</b> zone, the default rules (4 dishes per person every 8 minutes), opening hours of 13:00–16:30 and 20:00–23:30 and the public holiday calendar (national, Asturias and Oviedo). You can change all of it later in Settings and Public holidays.",
+    "importing": "Importing the demo menu…",
+    "creating": "Creating restaurant…",
+    "submit": "Create restaurant"
+  },
+  "timezones": {
+    "madrid": "Mainland Spain and Balearic Islands (Madrid)",
+    "canary": "Canary Islands",
+    "lisbon": "Portugal (Lisbon)",
+    "paris": "France (Paris)",
+    "berlin": "Germany (Berlin)",
+    "rome": "Italy (Rome)",
+    "london": "United Kingdom (London)",
+    "mexicoCity": "Mexico (Mexico City)",
+    "bogota": "Colombia (Bogotá)",
+    "buenosAires": "Argentina (Buenos Aires)"
+  },
+  "actions": {
+    "nameShort": "The name is too short",
+    "max80": "Up to 80 characters",
+    "max160": "Up to 160 characters",
+    "invalidTimezone": "Invalid time zone",
+    "createFailed": "The restaurant could not be set up. Please try again."
+  }
+}

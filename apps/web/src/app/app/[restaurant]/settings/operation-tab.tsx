@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChefHat, Printer, TabletSmartphone, UserRound } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,7 +10,7 @@ import { Section, type RestaurantData } from "./shared";
 import { saveOperation } from "./actions";
 
 type NumKey = "staffInactivityMinutes" | "pinRotationMinutes" | "kioskIdleSeconds" | "kdsWarnMinutes" | "kdsLateMinutes" | "maxExtraDevices";
-type BoolKey = "autoPrintRounds" | "printBillAtCashier" | "printWaiterDrinks" | "allowGuestJoin" | "allowCodeEntry" | "heightHelp";
+type BoolKey = "autoPrintRounds" | "printBillAtCashier" | "printWaiterDrinks" | "allowGuestJoin" | "allowCodeEntry" | "heightHelp" | "orderByNumber";
 
 const LIMITS: Record<NumKey, [number, number]> = {
   staffInactivityMinutes: [1, 240],
@@ -23,6 +24,7 @@ const LIMITS: Record<NumKey, [number, number]> = {
 type Form = Record<NumKey, string> & Record<BoolKey, boolean>;
 
 export function OperationTab({ r }: { r: RestaurantData }) {
+  const t = useTranslations("admin.settings.operation");
   const s = r.settings;
   const [form, setForm] = useState<Form>({
     staffInactivityMinutes: String(s.staffInactivityMinutes),
@@ -37,6 +39,7 @@ export function OperationTab({ r }: { r: RestaurantData }) {
     allowGuestJoin: s.allowGuestJoin,
     allowCodeEntry: s.allowCodeEntry,
     heightHelp: s.heightHelp,
+    orderByNumber: s.orderByNumber,
   });
   const { status, schedule } = useAutosave((f: Form) =>
     saveOperation({
@@ -48,6 +51,7 @@ export function OperationTab({ r }: { r: RestaurantData }) {
       allowGuestJoin: f.allowGuestJoin,
       allowCodeEntry: f.allowCodeEntry,
       heightHelp: f.heightHelp,
+      orderByNumber: f.orderByNumber,
     }),
   );
 
@@ -56,9 +60,9 @@ export function OperationTab({ r }: { r: RestaurantData }) {
     for (const k of Object.keys(LIMITS) as NumKey[]) {
       const [min, max] = LIMITS[k];
       const n = Number(f[k]);
-      if (!/^\d+$/.test(f[k]) || n < min || n > max) e[k] = `Entre ${min} y ${max}`;
+      if (!/^\d+$/.test(f[k]) || n < min || n > max) e[k] = t("between", { min, max });
     }
-    if (!e.kdsLateMinutes && !e.kdsWarnMinutes && Number(f.kdsLateMinutes) <= Number(f.kdsWarnMinutes)) e.kdsLateMinutes = "Debe ser mayor que el aviso de atención";
+    if (!e.kdsLateMinutes && !e.kdsWarnMinutes && Number(f.kdsLateMinutes) <= Number(f.kdsWarnMinutes)) e.kdsLateMinutes = t("lateGtWarn");
     return e;
   };
   const errors = errorsOf(form);
@@ -68,42 +72,43 @@ export function OperationTab({ r }: { r: RestaurantData }) {
     if (Object.keys(errorsOf(next)).length === 0) schedule(next);
   };
 
-  const num = (k: NumKey, label: string, unit: string, hint: string) => (
-    <Row label={label} hint={hint} error={errors[k]} htmlFor={`op-${k}`}>
+  const num = (k: NumKey, unit: "min" | "s" | "devices") => (
+    <Row label={t(`fields.${k}.label`)} hint={t(`fields.${k}.hint`)} error={errors[k]} htmlFor={`op-${k}`}>
       <div className="relative w-32 shrink-0">
         <Input id={`op-${k}`} inputMode="numeric" value={form[k]} onChange={(e) => update({ [k]: e.target.value.replace(/[^\d]/g, "") } as Partial<Form>)} className="tabular pr-12 text-right" aria-invalid={!!errors[k]} />
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-subtle">{unit}</span>
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-subtle">{t(`units.${unit}`)}</span>
       </div>
     </Row>
   );
-  const bool = (k: BoolKey, label: string, hint: string) => (
-    <Row label={label} hint={hint} htmlFor={`op-${k}`}>
-      <Switch id={`op-${k}`} checked={form[k]} onCheckedChange={(v) => update({ [k]: v } as Partial<Form>)} />
+  const bool = (k: BoolKey) => (
+    <Row label={t(`fields.${k}.label`)} hint={t(`fields.${k}.hint`)} htmlFor={`op-${k}`}>
+      <Switch id={`op-${k}`} data-testid={`op-${k}`} checked={form[k]} onCheckedChange={(v) => update({ [k]: v } as Partial<Form>)} />
     </Row>
   );
 
   return (
-    <Section title="Operación" description="Cómo se comportan las tablets, los móviles de los comensales, la cocina y las impresoras durante el servicio." aside={<SaveIndicator status={status} />}>
+    <Section title={t("title")} description={t("description")} aside={<SaveIndicator status={status} />}>
       <div className="grid gap-5 xl:grid-cols-2">
-        <Group icon={<UserRound />} title="Personal" description="Sesiones de camarero con PIN y PIN de mesa.">
-          {num("staffInactivityMinutes", "Cerrar sesión del camarero tras", "min", "Sin actividad en la tablet de sala, se vuelve a pedir el PIN.")}
-          {num("pinRotationMinutes", "Rotar el PIN de mesa cada", "min", "Los comensales nuevos necesitan el PIN vigente para unirse con su móvil.")}
+        <Group icon={<UserRound />} title={t("staff.title")} description={t("staff.description")}>
+          {num("staffInactivityMinutes", "min")}
+          {num("pinRotationMinutes", "min")}
         </Group>
-        <Group icon={<TabletSmartphone />} title="Tablets y móviles de comensales" description="Unión a la mesa y comportamiento del kiosko.">
-          {num("kioskIdleSeconds", "Volver a la portada del kiosko tras", "s", "Si nadie toca la tablet de mesa, vuelve a la pantalla de inicio.")}
-          {num("maxExtraDevices", "Móviles extra por mesa", "disp.", "Además de uno por comensal (p. ej. para pedir desde dos móviles).")}
-          {bool("allowGuestJoin", "Permitir pedir desde el móvil", "Los comensales escanean el QR de la mesa y se unen con el PIN.")}
-          {bool("allowCodeEntry", "Unirse con código de mesa", "Alternativa al QR: introducir el código de la mesa y su PIN.")}
-          {bool("heightHelp", "Ayuda de altura para niños", "Muestra la guía de altura/edad al camarero al abrir la mesa.")}
+        <Group icon={<TabletSmartphone />} title={t("guests.title")} description={t("guests.description")}>
+          {num("kioskIdleSeconds", "s")}
+          {num("maxExtraDevices", "devices")}
+          {bool("allowGuestJoin")}
+          {bool("allowCodeEntry")}
+          {bool("orderByNumber")}
+          {bool("heightHelp")}
         </Group>
-        <Group icon={<ChefHat />} title="Cocina (KDS)" description="Colores de alerta de las comandas en pantalla.">
-          {num("kdsWarnMinutes", "Marcar «atención» a partir de", "min", "La comanda se pone en ámbar.")}
-          {num("kdsLateMinutes", "Marcar «con retraso» a partir de", "min", "La comanda se pone en rojo.")}
+        <Group icon={<ChefHat />} title={t("kds.title")} description={t("kds.description")}>
+          {num("kdsWarnMinutes", "min")}
+          {num("kdsLateMinutes", "min")}
         </Group>
-        <Group icon={<Printer />} title="Impresión" description="Qué se imprime automáticamente.">
-          {bool("autoPrintRounds", "Imprimir cada ronda en cocina", "Al enviar una ronda se imprime la comanda en su impresora.")}
-          {bool("printBillAtCashier", "Imprimir la cuenta en caja", "Al pedir la cuenta se imprime en la impresora de caja.")}
-          {bool("printWaiterDrinks", "Imprimir bebidas para el camarero", "Las bebidas pedidas se imprimen para que el camarero las sirva.")}
+        <Group icon={<Printer />} title={t("printing.title")} description={t("printing.description")}>
+          {bool("autoPrintRounds")}
+          {bool("printBillAtCashier")}
+          {bool("printWaiterDrinks")}
         </Group>
       </div>
     </Section>

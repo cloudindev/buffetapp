@@ -1,1 +1,70 @@
-{}
+{
+  "meta": {
+    "title": "账单"
+  },
+  "title": "账单",
+  "loading": "正在加载",
+  "subtitle": "{org} 的订阅。每家餐厅每月 {price}，包含全部功能。价格不含增值税；可随时取消。",
+  "status": {
+    "TRIALING": "试用期中",
+    "ACTIVE": "已激活",
+    "PAST_DUE": "待付款",
+    "CANCELED": "已取消",
+    "INCOMPLETE": "付款未完成"
+  },
+  "forbidden": {
+    "title": "只有所有者可以管理账单",
+    "description": "{org} 的订阅和付款由账户所有者管理。",
+    "back": "返回面板"
+  },
+  "returnSuccess": "谢谢！我们已收到您的订阅。Stripe 确认付款后即会激活（通常只需几秒钟）；如果尚未看到，请刷新页面。",
+  "returnCancelled": "您在付款完成前离开了。未收取任何费用。",
+  "demo": {
+    "title": "演示模式下的账单",
+    "body": "此服务器未配置 Stripe，因此不会收取任何费用，所有功能均可使用。如需真正收费，请按照 <code>docs/BILLING.md</code> 配置 Stripe。",
+    "missingPrice": "已有 Stripe 密钥，但缺少价格：STRIPE_PRICE。"
+  },
+  "missingWebhook": "缺少 STRIPE_WEBHOOK_SECRET：款项会被收取，但订阅不会自动更新。请配置 webhook（docs/BILLING.md）。",
+  "plan": {
+    "yourPlan": "您的套餐",
+    "perMonth": "每家餐厅 {price}/月 + 增值税",
+    "tagline": "包含全部功能，按餐厅计费",
+    "features": {
+      "unlimitedTables": "不限餐桌数量",
+      "unlimitedDevices": "不限平板和手机数量",
+      "kitchen": "厨房（KDS）、收银台和厨房单打印",
+      "nfc": "安全 NFC（NTAG 424 DNA）",
+      "reports": "高级报表及按服务员统计的报表",
+      "users": "不限管理用户数量",
+      "pos": "POS 集成（webhook）",
+      "languages": "四种语言"
+    }
+  },
+  "trial": {
+    "daysLeft": "试用期还剩 {n, plural, other {# 天}}",
+    "ended": "试用期已结束",
+    "until": "至 {date}",
+    "stripeNote": "如果现在激活订阅，剩余的试用天数将保留，在试用期结束前不会收取任何费用。",
+    "demoNote": "演示模式下试用期仅供参考：结束后不会限制任何功能。"
+  },
+  "accessUntil": "可使用至 <date>{date}</date>",
+  "nextRenewal": "下次续订：<date>{date}</date>",
+  "pastDue": "我们未能收取最近一期费用。请在付款门户中更新银行卡，以免服务中断。",
+  "fee": {
+    "title": "您的月费",
+    "description": "按餐厅计费，添加或删除门店时自动调整。",
+    "tables": "{n, plural, other {# 张餐桌}}",
+    "total": "每月合计（{n, plural, other {# 家餐厅}}）",
+    "vat": "+ 增值税（21 %）",
+    "prorated": "餐厅数量的变动将在下一张发票中按比例计算。"
+  },
+  "footer": {
+    "stripe": "付款和发票由 Stripe 处理；每张发票都会通过电子邮件发送给您。BuffetApp 不保存银行卡信息。",
+    "demo": "演示模式下不开具发票。BuffetApp 不保存银行卡信息。"
+  },
+  "portal": "付款和发票",
+  "subscribe": "激活订阅",
+  "actions": {
+    "stripeDisabled": "此服务器未配置 Stripe"
+  }
+}

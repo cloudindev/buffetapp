@@ -12,6 +12,7 @@ import { enqueueTest, reprintJob, AGENT_ONLINE_MS } from "@/server/services/prin
 import { createPairingCode } from "@/server/services/pairing-codes";
 import { restaurantSettingsSchema } from "@/lib/settings";
 import { appUrl } from "@/lib/urls";
+import { getAdminT, type AdminT } from "@/i18n/admin";
 import { renderSampleTicket } from "./sample-ticket";
 
 const path = (slug: string) => `/app/${slug}/printing`;
@@ -20,7 +21,8 @@ const path = (slug: string) => `/app/${slug}/printing`;
 
 export async function createAgentPairing(input: { restaurantId: string; name: string }) {
   return run(async () => {
-    const d = z.object({ restaurantId: z.string(), name: z.string().trim().min(1, "Ponle un nombre al equipo").max(60) }).parse(input);
+    const t = await getAdminT("printing");
+    const d = z.object({ restaurantId: z.string(), name: z.string().trim().min(1, t("errors.agentNameRequired")).max(60) }).parse(input);
     const r = await restaurantAction(d.restaurantId);
     const pc = await createPairingCode(r.rdb, { restaurantId: d.restaurantId, target: "PRINT_AGENT", deviceName: d.name });
     revalidatePath(path(r.restaurant.slug));
@@ -35,7 +37,7 @@ export async function discoverPrinters(restaurantId: string, agentId: string) {
     const agent = await r.rdb.printAgent.findFirstOrThrow({ where: { id: agentId, revokedAt: null } });
     const t = await now();
     const online = agent.status === "ONLINE" && !!agent.lastSeenAt && t.getTime() - agent.lastSeenAt.getTime() < AGENT_ONLINE_MS;
-    if (!online) throw new AppError(`El agente «${agent.name}» no está en línea. Arráncalo con «buffetapp-print-agent run» y vuelve a intentarlo.`, "AGENT_OFFLINE");
+    if (!online) throw new AppError((await getAdminT("printing"))("errors.agentOffline", { name: agent.name }), "AGENT_OFFLINE");
     await publishMany([[`agent:${agent.id}`, { type: "agent.discover" }]]);
     return { requestedAt: t.toISOString() };
   });
@@ -61,33 +63,34 @@ const connection = z.enum(["AGENT_NETWORK", "AGENT_USB", "STAR_CLOUDPRNT", "EPSO
 const isCloud = (c: z.infer<typeof connection>) => c === "STAR_CLOUDPRNT" || c === "EPSON_SDP";
 const newDeviceKey = () => randomToken(18); // 24 chars base64url
 
-const printerInput = z
-  .object({
-    restaurantId: z.string(),
-    id: z.string().optional(),
-    name: z.string().trim().min(1, "Nombre obligatorio").max(40),
-    connection,
-    printAgentId: z.string().nullable().optional().transform((v) => v || null),
-    host: z.string().trim().max(100).regex(/^[A-Za-z0-9.\-:]*$/, "IP o nombre de equipo no válido").nullable().optional().transform((v) => v || null),
-    port: z.coerce.number().int().min(1, "Puerto no válido").max(65535, "Puerto no válido").default(9100),
-    usbId: z.string().trim().max(120).nullable().optional().transform((v) => v || null),
-    paperWidth: z.union([z.literal(58), z.literal(80)]),
-    charset: z.enum(["CP858", "CP1252", "PC850"]),
-    copies: z.coerce.number().int().min(1, "Mínimo 1 copia").max(5, "Máximo 5 copias"),
-    cutPaper: z.boolean(),
-    beep: z.boolean(),
-    largeNumbers: z.boolean(),
-    active: z.boolean(),
-    isDefault: z.boolean(),
-  })
-  .superRefine((d, ctx) => {
-    if (d.connection === "AGENT_NETWORK" && !d.host) ctx.addIssue({ code: "custom", path: ["host"], message: "Indica la IP de la impresora" });
-    if (d.connection === "AGENT_USB" && !d.usbId) ctx.addIssue({ code: "custom", path: ["usbId"], message: "Indica el dispositivo USB (p. ej. /dev/usb/lp0 o cups:Ticket)" });
-  });
+const makePrinterInput = (t: AdminT) =>
+  z
+    .object({
+      restaurantId: z.string(),
+      id: z.string().optional(),
+      name: z.string().trim().min(1, t("errors.nameRequired")).max(40),
+      connection,
+      printAgentId: z.string().nullable().optional().transform((v) => v || null),
+      host: z.string().trim().max(100).regex(/^[A-Za-z0-9.\-:]*$/, t("errors.invalidHost")).nullable().optional().transform((v) => v || null),
+      port: z.coerce.number().int().min(1, t("errors.invalidPort")).max(65535, t("errors.invalidPort")).default(9100),
+      usbId: z.string().trim().max(120).nullable().optional().transform((v) => v || null),
+      paperWidth: z.union([z.literal(58), z.literal(80)]),
+      charset: z.enum(["CP858", "CP1252", "PC850"]),
+      copies: z.coerce.number().int().min(1, t("errors.minCopies")).max(5, t("errors.maxCopies")),
+      cutPaper: z.boolean(),
+      beep: z.boolean(),
+      largeNumbers: z.boolean(),
+      active: z.boolean(),
+      isDefault: z.boolean(),
+    })
+    .superRefine((d, ctx) => {
+      if (d.connection === "AGENT_NETWORK" && !d.host) ctx.addIssue({ code: "custom", path: ["host"], message: t("errors.hostRequired") });
+      if (d.connection === "AGENT_USB" && !d.usbId) ctx.addIssue({ code: "custom", path: ["usbId"], message: t("errors.usbRequired") });
+    });
 
-export async function savePrinter(input: z.input<typeof printerInput>) {
+export async function savePrinter(input: z.input<ReturnType<typeof makePrinterInput>>) {
   return run(async () => {
-    const d = printerInput.parse(input);
+    const d = makePrinterInput(await getAdminT("printing")).parse(input);
     const r = await restaurantAction(d.restaurantId);
     const agentConn = !isCloud(d.connection);
     if (agentConn && d.printAgentId) await r.rdb.printAgent.findFirstOrThrow({ where: { id: d.printAgentId, revokedAt: null }, select: { id: true } });
@@ -125,7 +128,7 @@ export async function regenerateDeviceKey(restaurantId: string, printerId: strin
   return run(async () => {
     const r = await restaurantAction(restaurantId);
     const p = await r.rdb.printer.findFirstOrThrow({ where: { id: printerId } });
-    if (p.connection !== "STAR_CLOUDPRNT" && p.connection !== "EPSON_SDP") throw new AppError("Solo las impresoras cloud tienen clave", "BAD_CONNECTION");
+    if (p.connection !== "STAR_CLOUDPRNT" && p.connection !== "EPSON_SDP") throw new AppError((await getAdminT("printing"))("errors.onlyCloudKey"), "BAD_CONNECTION");
     await r.rdb.printer.update({ where: { id: p.id }, data: { deviceKey: newDeviceKey(), lastSeenAt: null } });
     revalidatePath(path(r.restaurant.slug));
   });
@@ -135,7 +138,7 @@ export async function setDefaultPrinter(restaurantId: string, printerId: string)
   return run(async () => {
     const r = await restaurantAction(restaurantId);
     const p = await r.rdb.printer.findFirstOrThrow({ where: { id: printerId } });
-    if (!p.active) throw new AppError("Activa la impresora antes de hacerla predeterminada", "INACTIVE");
+    if (!p.active) throw new AppError((await getAdminT("printing"))("errors.activateFirst"), "INACTIVE");
     await prisma.$transaction([
       prisma.printer.updateMany({ where: { restaurantId, isDefault: true, id: { not: p.id } }, data: { isDefault: false } }),
       prisma.printer.update({ where: { id: p.id }, data: { isDefault: true } }),
@@ -169,10 +172,11 @@ export async function addDiscoveredPrinter(input: { restaurantId: string; agentI
     const r = await restaurantAction(d.restaurantId);
     await r.rdb.printAgent.findFirstOrThrow({ where: { id: d.agentId, revokedAt: null }, select: { id: true } });
     const dup = await r.rdb.printer.findFirst({ where: { connection: "AGENT_NETWORK", host: d.host, port: d.port }, select: { name: true } });
-    if (dup) throw new AppError(`Esa impresora ya está añadida como «${dup.name}»`, "DUPLICATE");
+    const t = await getAdminT("printing");
+    if (dup) throw new AppError(t("errors.duplicatePrinter", { name: dup.name }), "DUPLICATE");
     const hasDefault = (await r.rdb.printer.count({ where: { active: true, isDefault: true } })) > 0;
     const p = await r.rdb.printer.create({
-      data: { restaurantId: d.restaurantId, name: (d.name || `Impresora ${d.host}`).slice(0, 40), connection: "AGENT_NETWORK", printAgentId: d.agentId, host: d.host, port: d.port, isDefault: !hasDefault },
+      data: { restaurantId: d.restaurantId, name: (d.name || t("errors.discoveredName", { host: d.host })).slice(0, 40), connection: "AGENT_NETWORK", printAgentId: d.agentId, host: d.host, port: d.port, isDefault: !hasDefault },
     });
     revalidatePath(path(r.restaurant.slug));
     return { id: p.id, name: p.name };
@@ -203,25 +207,27 @@ export async function reprint(restaurantId: string, jobId: string) {
 
 // ───────────────────────────── Routes ─────────────────────────────
 
-const routeInput = z
-  .object({
-    restaurantId: z.string(),
-    id: z.string().optional(),
-    printerId: z.string().min(1, "Elige una impresora"),
-    docType: z.enum(["KITCHEN_TICKET", "DRINKS", "BILL"]),
-    scope: z.enum(["station", "category", "all"]),
-    kdsStationId: z.string().nullable().optional(),
-    categoryId: z.string().nullable().optional(),
-  })
-  .superRefine((d, ctx) => {
-    if (d.docType !== "BILL" && d.scope === "all") ctx.addIssue({ code: "custom", path: ["scope"], message: "Las comandas se dirigen por estación o por categoría; lo demás va a la impresora predeterminada" });
-    if (d.scope === "station" && !d.kdsStationId) ctx.addIssue({ code: "custom", path: ["kdsStationId"], message: "Elige una estación" });
-    if (d.scope === "category" && !d.categoryId) ctx.addIssue({ code: "custom", path: ["categoryId"], message: "Elige una categoría" });
-  });
+const makeRouteInput = (t: AdminT) =>
+  z
+    .object({
+      restaurantId: z.string(),
+      id: z.string().optional(),
+      printerId: z.string().min(1, t("errors.choosePrinter")),
+      docType: z.enum(["KITCHEN_TICKET", "DRINKS", "BILL"]),
+      scope: z.enum(["station", "category", "all"]),
+      kdsStationId: z.string().nullable().optional(),
+      categoryId: z.string().nullable().optional(),
+    })
+    .superRefine((d, ctx) => {
+      if (d.docType !== "BILL" && d.scope === "all") ctx.addIssue({ code: "custom", path: ["scope"], message: t("errors.routeScopeAll") });
+      if (d.scope === "station" && !d.kdsStationId) ctx.addIssue({ code: "custom", path: ["kdsStationId"], message: t("errors.chooseStation") });
+      if (d.scope === "category" && !d.categoryId) ctx.addIssue({ code: "custom", path: ["categoryId"], message: t("errors.chooseCategory") });
+    });
 
-export async function saveRoute(input: z.input<typeof routeInput>) {
+export async function saveRoute(input: z.input<ReturnType<typeof makeRouteInput>>) {
   return run(async () => {
-    const d = routeInput.parse(input);
+    const t = await getAdminT("printing");
+    const d = makeRouteInput(t).parse(input);
     const r = await restaurantAction(d.restaurantId);
     await r.rdb.printer.findFirstOrThrow({ where: { id: d.printerId }, select: { id: true } });
     const scope = d.docType === "BILL" ? "all" : d.scope;
@@ -230,7 +236,7 @@ export async function saveRoute(input: z.input<typeof routeInput>) {
     if (kdsStationId) await r.rdb.kdsStation.findFirstOrThrow({ where: { id: kdsStationId }, select: { id: true } });
     if (categoryId) await r.rdb.category.findFirstOrThrow({ where: { id: categoryId }, select: { id: true } });
     const clash = await r.rdb.printRoute.findFirst({ where: { docType: d.docType, kdsStationId, categoryId, ...(d.id ? { id: { not: d.id } } : {}) }, include: { printer: { select: { name: true } } } });
-    if (clash) throw new AppError(`Ya hay una ruta igual hacia «${clash.printer.name}». Edítala en lugar de crear otra.`, "DUPLICATE");
+    if (clash) throw new AppError(t("errors.duplicateRoute", { name: clash.printer.name }), "DUPLICATE");
     const data = { printerId: d.printerId, docType: d.docType, kdsStationId, categoryId };
     if (d.id) {
       await r.rdb.printRoute.findFirstOrThrow({ where: { id: d.id }, select: { id: true } });
@@ -246,7 +252,7 @@ export async function deleteRoute(restaurantId: string, id: string) {
   return run(async () => {
     const r = await restaurantAction(restaurantId);
     const res = await r.rdb.printRoute.deleteMany({ where: { id } });
-    if (!res.count) throw new AppError("Ruta no encontrada", "NOT_FOUND");
+    if (!res.count) throw new AppError((await getAdminT("printing"))("errors.routeNotFound"), "NOT_FOUND");
     revalidatePath(path(r.restaurant.slug));
   });
 }

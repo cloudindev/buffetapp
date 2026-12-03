@@ -1,8 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { getMenuT } from "./menu-t";
 
-export default function Loading() {
+export default async function Loading() {
+  const t = await getMenuT();
   return (
-    <div aria-busy="true" aria-label="Cargando la carta">
+    <div aria-busy="true" aria-label={t("page.loading")}>
       <Skeleton className="mb-2 h-10 w-40" />
       <Skeleton className="mb-6 h-4 w-full max-w-xl" />
       <div className="mb-5 flex flex-wrap gap-2">

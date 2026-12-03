@@ -1,1 +1,52 @@
-{}
+{
+  "meta": {
+    "title": "Dashboard"
+  },
+  "header": {
+    "title": "Dashboard",
+    "description": "Today's service at {name}. Updated in real time.",
+    "openStaff": "Open waiter tablet",
+    "floor": "Floor plan"
+  },
+  "alerts": {
+    "calls": "{n, plural, one {# pending table call} other {# pending table calls}}",
+    "printerOffline": "Printer {name} offline"
+  },
+  "kpi": {
+    "openTables": "Open tables",
+    "guestsNow": "{n, plural, one {# diner now} other {# diners now}}",
+    "revenue": "Revenue today",
+    "paid": "{amount} collected",
+    "guests": "Diners today",
+    "perGuest": "{amount} per diner",
+    "dishes": "Dishes today",
+    "dishesHint": "{rounds, plural, one {# round} other {# rounds}} · {avg} per diner"
+  },
+  "service": {
+    "title": "Tables in service",
+    "empty": "There are no open tables right now.",
+    "pax": "{n} pax",
+    "rounds": "{n, plural, one {# round} other {# rounds}}",
+    "roundsLast": "{n, plural, one {# round} other {# rounds}} · last {m} min ago",
+    "bill": "Bill"
+  },
+  "onboarding": {
+    "title": "Getting started",
+    "progress": "{done} of {total} steps completed",
+    "tables": "Create your tables and download the QR codes",
+    "menu": "Upload your menu with photos and allergens",
+    "buffetMenus": "Set up buffet menus and time-based pricing",
+    "holidays": "Review the public holidays",
+    "staff": "Add your team with a PIN",
+    "devices": "Pair tablets (table, waiter, kitchen, cash desk)",
+    "printing": "Connect the kitchen ticket printer"
+  },
+  "top": {
+    "title": "Most ordered today",
+    "empty": "No orders yet."
+  },
+  "activity": {
+    "title": "Activity",
+    "empty": "No activity."
+  }
+}

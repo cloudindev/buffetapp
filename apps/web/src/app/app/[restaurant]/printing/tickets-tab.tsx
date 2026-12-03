@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Field, NativeSelect } from "@/components/ui/input";
@@ -9,15 +10,13 @@ import { previewTicket, setPrintToggle } from "./actions";
 import { PaperPreview, useAct, type Charset } from "./shared";
 import type { PrintingProps } from "./printing-manager";
 
-const TOGGLES = [
-  { key: "autoPrintRounds", label: "Imprimir las rondas automáticamente", text: "Cada ronda que envía una mesa sale en cocina según las rutas. Desactívalo si cocina trabaja solo con la pantalla KDS." },
-  { key: "printWaiterDrinks", label: "Imprimir las bebidas del camarero", text: "Lo que añade el camarero desde su tablet sale como ticket de bebidas en la barra." },
-  { key: "printBillAtCashier", label: "Imprimir la pre-cuenta en caja", text: "Al pedir la cuenta, la pre-cuenta sale en la impresora con ruta de pre-cuenta (o la predeterminada)." },
-] as const;
+const TOGGLES = ["autoPrintRounds", "printWaiterDrinks", "printBillAtCashier"] as const;
 
 type Settings = { printerId: string | null; paperWidth: 58 | 80; charset: Charset; largeNumbers: boolean };
 
 export function TicketsTab({ restaurantId, toggles, preview, printers }: PrintingProps) {
+  const t = useTranslations("admin.printing");
+  const tc = useTranslations("admin.common");
   const { act } = useAct();
   const [values, setValues] = useState(toggles);
   const [opts, setOpts] = useState<Settings>({ printerId: preview.printerId, paperWidth: preview.paperWidth, charset: preview.charset, largeNumbers: preview.largeNumbers });
@@ -43,44 +42,44 @@ export function TicketsTab({ restaurantId, toggles, preview, printers }: Printin
     <div className="grid gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
       <div className="flex flex-col gap-6">
         <Card className="p-5">
-          <h2 className="mb-1 font-display text-xl">Qué se imprime</h2>
-          <p className="mb-3 text-sm text-muted">Se aplica al momento en todas las tablets.</p>
+          <h2 className="mb-1 font-display text-xl">{t("tickets.whatTitle")}</h2>
+          <p className="mb-3 text-sm text-muted">{t("tickets.whatText")}</p>
           <div className="flex flex-col divide-y divide-border">
-            {TOGGLES.map((t) => (
+            {TOGGLES.map((key) => (
               <SwitchField
-                key={t.key}
-                label={t.label}
-                description={t.text}
-                checked={values[t.key]}
+                key={key}
+                label={t(`tickets.${key}Label`)}
+                description={t(`tickets.${key}Text`)}
+                checked={values[key]}
                 onCheckedChange={(v) => {
-                  setValues((s) => ({ ...s, [t.key]: v }));
-                  act(setPrintToggle({ restaurantId, key: t.key, value: v }), v ? "Activado" : "Desactivado", undefined, () => setValues((s) => ({ ...s, [t.key]: !v })));
+                  setValues((s) => ({ ...s, [key]: v }));
+                  act(setPrintToggle({ restaurantId, key, value: v }), v ? tc("enabled") : tc("disabled"), undefined, () => setValues((s) => ({ ...s, [key]: !v })));
                 }}
-                data-testid={`toggle-${t.key}`}
+                data-testid={`toggle-${key}`}
               />
             ))}
           </div>
         </Card>
 
         <Card className="p-5">
-          <h2 className="mb-1 font-display text-xl">Vista previa de la comanda</h2>
-          <p className="mb-4 text-sm text-muted">Generada con la plantilla real a partir de un ejemplo. Elige una impresora para ver su configuración o prueba otras opciones.</p>
+          <h2 className="mb-1 font-display text-xl">{t("tickets.previewTitle")}</h2>
+          <p className="mb-4 text-sm text-muted">{t("tickets.previewText")}</p>
           <div className="flex flex-col gap-4">
-            <Field label="Impresora" htmlFor="pv-printer" hint={modified ? "Opciones cambiadas solo en la vista previa." : undefined}>
+            <Field label={t("printer")} htmlFor="pv-printer" hint={modified ? t("tickets.modifiedHint") : undefined}>
               <NativeSelect id="pv-printer" value={opts.printerId ?? ""} onChange={(e) => pickPrinter(e.target.value)}>
-                <option value="">Configuración personalizada</option>
+                <option value="">{t("tickets.custom")}</option>
                 {printers.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.paperWidth} mm</option>)}
               </NativeSelect>
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Papel">
-                <div className="flex gap-2" role="radiogroup" aria-label="Ancho de papel">
+              <Field label={t("tickets.paper")}>
+                <div className="flex gap-2" role="radiogroup" aria-label={t("paperWidth")}>
                   {([58, 80] as const).map((w) => (
                     <Button key={w} type="button" role="radio" aria-checked={opts.paperWidth === w} size="sm" className="flex-1" variant={opts.paperWidth === w ? "primary" : "secondary"} onClick={() => render({ ...opts, paperWidth: w })}>{w} mm</Button>
                   ))}
                 </div>
               </Field>
-              <Field label="Caracteres" htmlFor="pv-charset">
+              <Field label={t("charset")} htmlFor="pv-charset">
                 <NativeSelect id="pv-charset" value={opts.charset} onChange={(e) => render({ ...opts, charset: e.target.value as Charset })} className="h-8">
                   <option value="CP858">CP858</option>
                   <option value="CP1252">CP1252</option>
@@ -89,10 +88,10 @@ export function TicketsTab({ restaurantId, toggles, preview, printers }: Printin
               </Field>
             </div>
             <label className="flex items-center justify-between gap-3 text-sm">
-              <span>Números grandes</span>
-              <Switch checked={opts.largeNumbers} onCheckedChange={(v) => render({ ...opts, largeNumbers: v })} aria-label="Números grandes" />
+              <span>{t("largeNumbers")}</span>
+              <Switch checked={opts.largeNumbers} onCheckedChange={(v) => render({ ...opts, largeNumbers: v })} aria-label={t("largeNumbers")} />
             </label>
-            <p className="text-xs text-subtle">La vista previa no cambia la impresora: para guardar estas opciones, edítala en «Impresoras». Los textos a doble tamaño se ven aquí a tamaño normal.</p>
+            <p className="text-xs text-subtle">{t("tickets.previewNote")}</p>
           </div>
         </Card>
       </div>

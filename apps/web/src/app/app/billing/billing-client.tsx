@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { CreditCard, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,19 +26,21 @@ function useStripeRedirect() {
 }
 
 export function PortalButton() {
+  const t = useTranslations("admin.billing");
   const { pending, go } = useStripeRedirect();
   return (
     <Button variant="secondary" loading={pending} onClick={() => go("portal", openPortal())}>
-      <ExternalLink /> Pagos y facturas
+      <ExternalLink /> {t("portal")}
     </Button>
   );
 }
 
 export function SubscribeButton() {
+  const t = useTranslations("admin.billing");
   const { pending, go } = useStripeRedirect();
   return (
     <Button loading={pending} onClick={() => go("checkout", startCheckout())} data-testid="billing-subscribe">
-      <CreditCard /> Activar suscripción
+      <CreditCard /> {t("subscribe")}
     </Button>
   );
 }

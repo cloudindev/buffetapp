@@ -2,15 +2,20 @@ import { requireRestaurant } from "@/server/context";
 import { PageHeader } from "@/components/backoffice/page-header";
 import { now } from "@/server/clock";
 import { appUrl } from "@/lib/urls";
+import { getAdminT } from "@/i18n/admin";
 import { DevicesManager, type DeviceRow, type PendingCode } from "./devices-manager";
 
-export const metadata = { title: "Dispositivos" };
+export async function generateMetadata() {
+  const t = await getAdminT("devices");
+  return { title: t("meta.title") };
+}
 
 const ONLINE_MS = 60_000;
 
 export default async function DevicesPage({ params }: { params: Promise<{ restaurant: string }> }) {
   const { restaurant: slug } = await params;
   const r = await requireRestaurant(slug);
+  const tr = await getAdminT("devices");
   const t = await now();
   const [devices, codes, tables, stations] = await Promise.all([
     r.rdb.device.findMany({ where: { revokedAt: null }, include: { assignedTable: { select: { code: true } }, kdsStation: { select: { name: true } } }, orderBy: [{ type: "asc" }, { name: "asc" }] }),
@@ -51,8 +56,8 @@ export default async function DevicesPage({ params }: { params: Promise<{ restau
   return (
     <>
       <PageHeader
-        title="Dispositivos"
-        description="Tablets de mesa (kiosco), de camareros, pantallas de cocina y caja. Se emparejan con un código de un solo uso y puedes revocarlos en cualquier momento."
+        title={tr("meta.title")}
+        description={tr("header.description")}
       />
       <DevicesManager
         restaurantId={r.restaurant.id}

@@ -2,13 +2,18 @@ import { requireRestaurant } from "@/server/context";
 import { PageHeader } from "@/components/backoffice/page-header";
 import { DEFAULT_RESTAURANT_RULES, type RestaurantRulesInput } from "@/domain/menu";
 import { tr } from "@/i18n/config";
+import { getAdminT } from "@/i18n/admin";
 import { RulesForm, type MenuOverride } from "./rules-form";
 
-export const metadata = { title: "Reglas generales" };
+export async function generateMetadata() {
+  const t = await getAdminT("rules");
+  return { title: t("meta.title") };
+}
 
 export default async function RulesPage({ params }: { params: Promise<{ restaurant: string }> }) {
   const { restaurant: slug } = await params;
   const r = await requireRestaurant(slug);
+  const t = await getAdminT("rules");
   const [rules, menus] = await Promise.all([
     r.rdb.restaurantRules.findFirst({ where: { restaurantId: r.restaurant.id } }),
     r.rdb.buffetMenu.findMany({
@@ -65,8 +70,8 @@ export default async function RulesPage({ params }: { params: Promise<{ restaura
   return (
     <>
       <PageHeader
-        title="Reglas generales"
-        description="Límites de platos, rondas y tiempos que se aplican a todos los menús de buffet. Cada menú puede sobrescribir cualquiera de ellas desde «Menús de buffet»."
+        title={t("title")}
+        description={t("description")}
       />
       <RulesForm restaurantId={r.restaurant.id} slug={r.restaurant.slug} initial={initial} hasRow={!!rules} menus={overrides} />
     </>

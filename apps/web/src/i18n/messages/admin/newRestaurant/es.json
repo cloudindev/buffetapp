@@ -1,1 +1,49 @@
-{}
+{
+  "meta": {
+    "title": "Nuevo restaurante"
+  },
+  "title": "Nuevo restaurante",
+  "loading": "Cargando",
+  "intro": "Añade otro local a <name>{org}</name>. Cada restaurante tiene su carta, sus menús, sus mesas y su personal.",
+  "pricing": {
+    "title": "Cada restaurante suma {price} al mes + IVA, todo incluido",
+    "detail": "Ahora tienes {n, plural, one {# restaurante} other {# restaurantes}}; con este pasarás a {total} al mes. Durante la prueba no se cobra nada."
+  },
+  "forbidden": {
+    "title": "No puedes crear restaurantes",
+    "description": "Solo el propietario o un administrador de la organización pueden añadir restaurantes. Pídeselo a quien gestiona tu cuenta.",
+    "back": "Volver al panel"
+  },
+  "form": {
+    "name": "Nombre del restaurante",
+    "address": "Dirección",
+    "addressHint": "Aparece en la ficha de alérgenos y en los tickets.",
+    "timezone": "Zona horaria",
+    "timezoneHint": "Las franjas de precio, los festivos y los informes se calculan con la hora local del restaurante.",
+    "demo": "Importar plantilla demo",
+    "demoDescription": "168 platos de buffet japonés con alérgenos, fotos y traducciones, estaciones de cocina y los menús Infinity, Menú del día y Takeaway con sus franjas de precio. Podrás editarla o borrarla.",
+    "alsoCreated": "También se crean: la zona <b>Sala</b>, las reglas por defecto (4 platos por persona cada 8 minutos), el horario de 13:00–16:30 y 20:00–23:30 y el calendario de festivos (nacionales, de Asturias y de Oviedo). Puedes cambiarlo todo después en Ajustes y Festivos.",
+    "importing": "Importando la carta demo…",
+    "creating": "Creando restaurante…",
+    "submit": "Crear restaurante"
+  },
+  "timezones": {
+    "madrid": "Península y Baleares (Madrid)",
+    "canary": "Canarias",
+    "lisbon": "Portugal (Lisboa)",
+    "paris": "Francia (París)",
+    "berlin": "Alemania (Berlín)",
+    "rome": "Italia (Roma)",
+    "london": "Reino Unido (Londres)",
+    "mexicoCity": "México (Ciudad de México)",
+    "bogota": "Colombia (Bogotá)",
+    "buenosAires": "Argentina (Buenos Aires)"
+  },
+  "actions": {
+    "nameShort": "El nombre es demasiado corto",
+    "max80": "Máximo 80 caracteres",
+    "max160": "Máximo 160 caracteres",
+    "invalidTimezone": "Zona horaria no válida",
+    "createFailed": "No se pudo preparar el restaurante. Inténtalo de nuevo."
+  }
+}

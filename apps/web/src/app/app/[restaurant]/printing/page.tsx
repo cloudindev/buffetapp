@@ -3,11 +3,15 @@ import { PageHeader } from "@/components/backoffice/page-header";
 import { now } from "@/server/clock";
 import { AGENT_ONLINE_MS, isPrinterOnline, pendingByPrinter, shortCode } from "@/server/services/printing";
 import { appUrl } from "@/lib/urls";
+import { getAdminT } from "@/i18n/admin";
 import type { Prisma } from "@/generated/prisma/client";
 import { renderSampleTicket } from "./sample-ticket";
 import { PrintingManager, type AgentRow, type PrinterRow, type RouteRow, type JobRow, type Tab } from "./printing-manager";
 
-export const metadata = { title: "Impresión" };
+export async function generateMetadata() {
+  const tr = await getAdminT("printing");
+  return { title: tr("meta.title") };
+}
 
 const PAGE_SIZE = 20;
 const TABS: Tab[] = ["printers", "routes", "tickets", "queue"];
@@ -19,6 +23,7 @@ export default async function PrintingPage({ params, searchParams }: { params: P
   const { restaurant: slug } = await params;
   const sp = await searchParams;
   const r = await requireRestaurant(slug);
+  const tr = await getAdminT("printing");
   const t = await now();
   const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "printers";
 
@@ -109,7 +114,7 @@ export default async function PrintingPage({ params, searchParams }: { params: P
   );
   const catName = (j: unknown) => {
     const m = (j ?? {}) as Record<string, string>;
-    return m.es ?? Object.values(m)[0] ?? "Categoría";
+    return m.es ?? Object.values(m)[0] ?? tr("fallback.category");
   };
   const routeRows: RouteRow[] = routes
     .filter((x): x is typeof x & { docType: RouteRow["docType"] } => x.docType !== "TEST")
@@ -137,7 +142,7 @@ export default async function PrintingPage({ params, searchParams }: { params: P
     tableCode: j.order?.session.table.code ?? j.session?.table.code ?? null,
     roundNumber: j.order?.roundNumber ?? null,
     ref: j.order?.shortCode ?? (j.session ? shortCode(j.session.id) : null),
-    requestedBy: j.requestedByStaffId ? (staffNames.get(j.requestedByStaffId) ?? "Empleado") : null,
+    requestedBy: j.requestedByStaffId ? (staffNames.get(j.requestedByStaffId) ?? tr("fallback.staff")) : null,
     isReprint: !!j.reprintOfId,
   }));
 
@@ -153,8 +158,8 @@ export default async function PrintingPage({ params, searchParams }: { params: P
   return (
     <>
       <PageHeader
-        title="Impresión"
-        description="Comandas de cocina, bebidas y pre-cuentas en tus impresoras térmicas. Las impresoras de red y USB se conectan a través del Print Agent; las Star CloudPRNT y Epson SDP van directas a la nube."
+        title={tr("meta.title")}
+        description={tr("header.description")}
       />
       <PrintingManager
         restaurantId={r.restaurant.id}

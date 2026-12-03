@@ -12,8 +12,13 @@ import { formatMoney } from "@/lib/money";
 import { addDays, localParts, zonedToUtc } from "@/lib/time";
 import { AUDIT_LABELS } from "@/server/audit";
 import { isPrinterOnline } from "@/server/services/printing";
+import { getAdminLocale, getAdminT } from "@/i18n/admin";
+import { ADMIN_INTL_LOCALE } from "@/i18n/admin-config";
 
-export const metadata = { title: "Dashboard" };
+export async function generateMetadata() {
+  const t = await getAdminT("dashboard");
+  return { title: t("meta.title") };
+}
 
 export default async function DashboardPage({ params }: { params: Promise<{ restaurant: string }> }) {
   const { restaurant: slug } = await params;
@@ -21,6 +26,9 @@ export default async function DashboardPage({ params }: { params: Promise<{ rest
   const rid = r.restaurant.id;
   const tz = r.restaurant.timezone;
   const t = await now();
+  const [tr, tc, tf, locale] = await Promise.all([getAdminT("dashboard"), getAdminT("common"), getAdminT("floor"), getAdminLocale()]);
+  // Audit action labels live in the floor area (shared with the session timeline).
+  const auditLabel = (action: string) => (tf.has(`audit.${action}`) ? tf(`audit.${action}`) : AUDIT_LABELS[action] ?? action);
   // Service day runs from 05:00 to 05:00 local time
   let day = localParts(t, tz).date;
   if (localParts(t, tz).minutes < 300) day = addDays(day, -1);
@@ -69,13 +77,13 @@ export default async function DashboardPage({ params }: { params: Promise<{ rest
   const [nProducts, nMenus, nStaff, nDevices, nPrinters, nHolidays] = counts;
   const base = `/app/${slug}`;
   const checklist = [
-    { done: tables > 0, label: "Crea tus mesas y descarga los QR", href: `${base}/tables` },
-    { done: nProducts > 0, label: "Sube tu carta con fotos y alérgenos", href: `${base}/menu` },
-    { done: nMenus > 0, label: "Configura menús y franjas de precio", href: `${base}/buffet-menus` },
-    { done: nHolidays > 0, label: "Revisa los festivos", href: `${base}/holidays` },
-    { done: nStaff > 0, label: "Da de alta a tu equipo con PIN", href: `${base}/staff` },
-    { done: nDevices > 0, label: "Empareja tablets (mesa, camarero, cocina, caja)", href: `${base}/devices` },
-    { done: nPrinters > 0, label: "Conecta la impresora de comandas", href: `${base}/printing` },
+    { done: tables > 0, label: tr("onboarding.tables"), href: `${base}/tables` },
+    { done: nProducts > 0, label: tr("onboarding.menu"), href: `${base}/menu` },
+    { done: nMenus > 0, label: tr("onboarding.buffetMenus"), href: `${base}/buffet-menus` },
+    { done: nHolidays > 0, label: tr("onboarding.holidays"), href: `${base}/holidays` },
+    { done: nStaff > 0, label: tr("onboarding.staff"), href: `${base}/staff` },
+    { done: nDevices > 0, label: tr("onboarding.devices"), href: `${base}/devices` },
+    { done: nPrinters > 0, label: tr("onboarding.printing"), href: `${base}/printing` },
   ];
   const pending = checklist.filter((c) => !c.done).length;
   const minutesSince = (d: Date) => Math.max(0, Math.round((t.getTime() - d.getTime()) / 60_000));
@@ -84,35 +92,35 @@ export default async function DashboardPage({ params }: { params: Promise<{ rest
     <>
       <LiveRefresh restaurantId={rid} />
       <PageHeader
-        title="Dashboard"
-        description={`Servicio de hoy en ${r.restaurant.name}. Se actualiza en tiempo real.`}
+        title={tr("header.title")}
+        description={tr("header.description", { name: r.restaurant.name })}
         actions={
           <>
-            <Button asChild variant="secondary"><Link href={`/staff?r=${rid}`} target="_blank">Abrir tablet de camarero</Link></Button>
-            <Button asChild variant="secondary"><Link href={`${base}/floor`}>Plano de sala</Link></Button>
+            <Button asChild variant="secondary"><Link href={`/staff?r=${rid}`} target="_blank">{tr("header.openStaff")}</Link></Button>
+            <Button asChild variant="secondary"><Link href={`${base}/floor`}>{tr("header.floor")}</Link></Button>
           </>
         }
       />
 
       {(calls > 0 || offline.length > 0) && (
         <div className="mb-6 flex flex-wrap gap-3">
-          {calls > 0 && <Badge variant="danger" className="px-3 py-1.5 text-sm"><BellRing className="size-4" />{calls} aviso{calls > 1 ? "s" : ""} de mesa pendiente{calls > 1 ? "s" : ""}</Badge>}
-          {offline.map((n) => <Badge key={n} variant="warning" className="px-3 py-1.5 text-sm"><Printer className="size-4" />Impresora {n} sin conexión</Badge>)}
+          {calls > 0 && <Badge variant="danger" className="px-3 py-1.5 text-sm"><BellRing className="size-4" />{tr("alerts.calls", { n: calls })}</Badge>}
+          {offline.map((n) => <Badge key={n} variant="warning" className="px-3 py-1.5 text-sm"><Printer className="size-4" />{tr("alerts.printerOffline", { name: n })}</Badge>)}
         </div>
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Kpi icon={<UtensilsCrossed />} label="Mesas abiertas" value={`${openSessions.length} / ${tables}`} hint={`${guestsNow} comensales ahora`} testid="kpi-open" />
-        <Kpi icon={<Euro />} label="Facturación hoy" value={formatMoney(revenue)} hint={`${formatMoney(paid)} cobrado`} testid="kpi-revenue" />
-        <Kpi icon={<Users />} label="Comensales hoy" value={String(guests)} hint={guests ? `${formatMoney(Math.round(revenue / guests))} por comensal` : "—"} testid="kpi-guests" />
-        <Kpi icon={<Soup />} label="Platos hoy" value={String(dishes)} hint={`${rounds} rondas · ${guests ? (dishes / guests).toFixed(1) : "0"} por comensal`} testid="kpi-dishes" />
+        <Kpi icon={<UtensilsCrossed />} label={tr("kpi.openTables")} value={`${openSessions.length} / ${tables}`} hint={tr("kpi.guestsNow", { n: guestsNow })} testid="kpi-open" />
+        <Kpi icon={<Euro />} label={tr("kpi.revenue")} value={formatMoney(revenue)} hint={tr("kpi.paid", { amount: formatMoney(paid) })} testid="kpi-revenue" />
+        <Kpi icon={<Users />} label={tr("kpi.guests")} value={String(guests)} hint={guests ? tr("kpi.perGuest", { amount: formatMoney(Math.round(revenue / guests)) }) : "—"} testid="kpi-guests" />
+        <Kpi icon={<Soup />} label={tr("kpi.dishes")} value={String(dishes)} hint={tr("kpi.dishesHint", { rounds, avg: guests ? (dishes / guests).toFixed(1) : "0" })} testid="kpi-dishes" />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <section className="surface-card p-5 lg:col-span-2">
-          <h2 className="mb-4 font-display text-xl">Mesas en servicio</h2>
+          <h2 className="mb-4 font-display text-xl">{tr("service.title")}</h2>
           {openSessions.length === 0 ? (
-            <p className="py-8 text-center text-muted">No hay mesas abiertas ahora mismo.</p>
+            <p className="py-8 text-center text-muted">{tr("service.empty")}</p>
           ) : (
             <div className="divide-y divide-border">
               {openSessions.map((s) => {
@@ -121,11 +129,11 @@ export default async function DashboardPage({ params }: { params: Promise<{ rest
                   <div key={s.id} className="flex items-center gap-4 py-3">
                     <span className="grid size-12 place-items-center rounded-xl bg-accent-soft font-display text-lg text-accent">{s.table.code}</span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium">{s.menuNameSnapshot} · {s.adults + s.children + s.infants} pax</p>
-                      <p className="text-xs text-muted">{s.orders.length} rondas{last ? ` · última hace ${minutesSince(last)} min` : ""}</p>
+                      <p className="font-medium">{s.menuNameSnapshot} · {tr("service.pax", { n: s.adults + s.children + s.infants })}</p>
+                      <p className="text-xs text-muted">{last ? tr("service.roundsLast", { n: s.orders.length, m: minutesSince(last) }) : tr("service.rounds", { n: s.orders.length })}</p>
                     </div>
-                    <span className="flex items-center gap-1 text-sm text-muted"><Clock className="size-4" />{minutesSince(s.openedAt)} min</span>
-                    {s.status === "BILL_REQUESTED" && <Badge variant="warning"><Receipt className="size-3" />Cuenta</Badge>}
+                    <span className="flex items-center gap-1 text-sm text-muted"><Clock className="size-4" />{tc("minutes", { n: minutesSince(s.openedAt) })}</span>
+                    {s.status === "BILL_REQUESTED" && <Badge variant="warning"><Receipt className="size-3" />{tr("service.bill")}</Badge>}
                   </div>
                 );
               })}
@@ -136,8 +144,8 @@ export default async function DashboardPage({ params }: { params: Promise<{ rest
         <section className="space-y-6">
           {pending > 0 && (
             <div className="surface-card p-5" data-testid="onboarding-checklist">
-              <h2 className="font-display text-xl">Puesta en marcha</h2>
-              <p className="mb-3 text-sm text-muted">{checklist.length - pending} de {checklist.length} pasos completados</p>
+              <h2 className="font-display text-xl">{tr("onboarding.title")}</h2>
+              <p className="mb-3 text-sm text-muted">{tr("onboarding.progress", { done: checklist.length - pending, total: checklist.length })}</p>
               <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-surface-3"><div className="h-full rounded-full bg-accent" style={{ width: `${((checklist.length - pending) / checklist.length) * 100}%` }} /></div>
               <ul className="space-y-1">
                 {checklist.map((c) => (
@@ -153,8 +161,8 @@ export default async function DashboardPage({ params }: { params: Promise<{ rest
             </div>
           )}
           <div className="surface-card p-5">
-            <h2 className="mb-3 font-display text-xl">Más pedidos hoy</h2>
-            {top.length === 0 ? <p className="text-sm text-muted">Sin pedidos todavía.</p> : (
+            <h2 className="mb-3 font-display text-xl">{tr("top.title")}</h2>
+            {top.length === 0 ? <p className="text-sm text-muted">{tr("top.empty")}</p> : (
               <ol className="space-y-2">
                 {top.map((p, i) => (
                   <li key={p.name} className="flex items-center gap-3 text-sm">
@@ -167,13 +175,13 @@ export default async function DashboardPage({ params }: { params: Promise<{ rest
             )}
           </div>
           <div className="surface-card p-5">
-            <h2 className="mb-3 font-display text-xl">Actividad</h2>
-            {audit.length === 0 ? <p className="text-sm text-muted">Sin actividad.</p> : (
+            <h2 className="mb-3 font-display text-xl">{tr("activity.title")}</h2>
+            {audit.length === 0 ? <p className="text-sm text-muted">{tr("activity.empty")}</p> : (
               <ul className="space-y-2 text-sm">
                 {audit.map((a) => (
                   <li key={a.id} className="flex gap-2">
-                    <span className="tabular w-11 shrink-0 text-subtle">{a.createdAt.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: tz })}</span>
-                    <span className="min-w-0"><b className="font-medium">{a.actorName}</b> <span className="text-muted">{(AUDIT_LABELS[a.action] ?? a.action).toLowerCase()}</span></span>
+                    <span className="tabular w-11 shrink-0 text-subtle">{a.createdAt.toLocaleTimeString(ADMIN_INTL_LOCALE[locale], { hour: "2-digit", minute: "2-digit", timeZone: tz })}</span>
+                    <span className="min-w-0"><b className="font-medium">{a.actorName}</b> <span className="text-muted">{auditLabel(a.action).toLowerCase()}</span></span>
                   </li>
                 ))}
               </ul>

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, Printer, Route, ListOrdered, ReceiptText, Server } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRealtime } from "@/realtime/use-realtime";
@@ -32,6 +33,7 @@ export type PrintingProps = {
 
 export function PrintingManager(props: PrintingProps) {
   const { restaurantId, tab, agents, printers, queue } = props;
+  const t = useTranslations("admin.printing");
   const router = useRouter();
   const pathname = usePathname();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -70,31 +72,31 @@ export function PrintingManager(props: PrintingProps) {
   const hasDefault = activePrinters.some((p) => p.isDefault);
   const onlineAgents = agents.filter((a) => a.online).length;
 
-  const setTab = (t: string) => router.replace(`${pathname}?tab=${t}`, { scroll: false });
+  const setTab = (v: string) => router.replace(`${pathname}?tab=${v}`, { scroll: false });
 
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={<Server />} label="Agentes en línea" value={agents.length ? `${onlineAgents} / ${agents.length}` : "—"} tone={agents.length && onlineAgents < agents.length ? "warn" : undefined} />
-        <Stat icon={<Printer />} label="Impresoras en línea" value={activePrinters.length ? `${onlinePrinters} / ${activePrinters.length}` : "—"} tone={activePrinters.length && onlinePrinters < activePrinters.length ? "warn" : undefined} />
-        <Stat icon={<ListOrdered />} label="Trabajos pendientes" value={String(pendingTotal)} tone={pendingTotal ? "warn" : undefined} href={pendingTotal ? `${pathname}?tab=queue&status=QUEUED` : undefined} />
-        <Stat icon={<AlertTriangle />} label="Con error" value={String(queue.failedCount)} tone={queue.failedCount ? "danger" : undefined} href={queue.failedCount ? `${pathname}?tab=queue&status=FAILED` : undefined} />
+        <Stat icon={<Server />} label={t("stats.agentsOnline")} value={agents.length ? `${onlineAgents} / ${agents.length}` : "—"} tone={agents.length && onlineAgents < agents.length ? "warn" : undefined} />
+        <Stat icon={<Printer />} label={t("stats.printersOnline")} value={activePrinters.length ? `${onlinePrinters} / ${activePrinters.length}` : "—"} tone={activePrinters.length && onlinePrinters < activePrinters.length ? "warn" : undefined} />
+        <Stat icon={<ListOrdered />} label={t("stats.pendingJobs")} value={String(pendingTotal)} tone={pendingTotal ? "warn" : undefined} href={pendingTotal ? `${pathname}?tab=queue&status=QUEUED` : undefined} />
+        <Stat icon={<AlertTriangle />} label={t("stats.failed")} value={String(queue.failedCount)} tone={queue.failedCount ? "danger" : undefined} href={queue.failedCount ? `${pathname}?tab=queue&status=FAILED` : undefined} />
       </div>
 
       {activePrinters.length > 0 && !hasDefault && (
         <p role="alert" className="flex items-start gap-2 rounded-2xl border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" /> No hay impresora predeterminada: los platos sin ruta no se imprimirán. Marca una como predeterminada.
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {t("noDefault")}
         </p>
       )}
 
       <Tabs value={tab} onValueChange={setTab}>
         <div className="-mx-1 overflow-x-auto px-1 pb-1">
-          <TabsList aria-label="Secciones de impresión">
-            <TabsTrigger value="printers" className="flex items-center gap-2"><Printer className="size-4" /> Impresoras</TabsTrigger>
-            <TabsTrigger value="routes" className="flex items-center gap-2"><Route className="size-4" /> Rutas</TabsTrigger>
-            <TabsTrigger value="tickets" className="flex items-center gap-2"><ReceiptText className="size-4" /> Tickets</TabsTrigger>
+          <TabsList aria-label={t("tabs.aria")}>
+            <TabsTrigger value="printers" className="flex items-center gap-2"><Printer className="size-4" /> {t("tabs.printers")}</TabsTrigger>
+            <TabsTrigger value="routes" className="flex items-center gap-2"><Route className="size-4" /> {t("tabs.routes")}</TabsTrigger>
+            <TabsTrigger value="tickets" className="flex items-center gap-2"><ReceiptText className="size-4" /> {t("tabs.tickets")}</TabsTrigger>
             <TabsTrigger value="queue" className="flex items-center gap-2">
-              <ListOrdered className="size-4" /> Cola
+              <ListOrdered className="size-4" /> {t("tabs.queue")}
               {pendingTotal > 0 && <span className="rounded-full bg-warning/20 px-1.5 text-xs text-warning tabular">{pendingTotal}</span>}
             </TabsTrigger>
           </TabsList>

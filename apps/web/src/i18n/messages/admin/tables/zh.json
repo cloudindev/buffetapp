@@ -1,1 +1,133 @@
-{}
+{
+  "meta": {
+    "title": "餐桌与二维码"
+  },
+  "header": {
+    "title": "餐桌与二维码",
+    "description": "为每个区域创建餐桌。每张餐桌都有自己的二维码（和 NFC 标签），服务员开台后，顾客即可用手机加入。"
+  },
+  "errors": {
+    "prefix": "前缀：最多 3 个字母",
+    "badRange": "结束编号必须大于或等于起始编号",
+    "tooMany": "一次最多创建 200 张餐桌",
+    "zoneNameRequired": "名称为必填项",
+    "uid": "UID：14 个十六进制字符"
+  },
+  "noZone": "无区域",
+  "shapes": {
+    "SQUARE": "方形",
+    "ROUND": "圆形",
+    "RECT": "长方形"
+  },
+  "toolbar": {
+    "bulk": "批量创建",
+    "table": "餐桌",
+    "zones": "区域",
+    "pdf": "二维码 PDF",
+    "pdfCount": "二维码 PDF（{n}）",
+    "rotate": "重新生成二维码",
+    "rotateConfirm": "要重新生成 {n} 张餐桌的二维码吗？已打印的二维码将失效。",
+    "rotated": "已重新生成 {n} 个二维码。请打印新的 PDF。",
+    "activeCount": "{n} 张启用中的餐桌",
+    "activeCountLimit": "{n} / {limit} 张启用中的餐桌"
+  },
+  "empty": {
+    "title": "还没有餐桌",
+    "description": "一次性创建大厅的所有餐桌，例如 C1 至 C20。二维码会自动生成。"
+  },
+  "grid": {
+    "selectZone": "选择整个区域",
+    "zoneEmpty": "此区域没有餐桌。",
+    "selectTable": "选择 {code}",
+    "actions": "{code} 的操作",
+    "viewQr": "查看二维码",
+    "nfcTag": "NFC 标签",
+    "rotateConfirm": "要重新生成 {code} 的二维码吗？已打印的二维码将失效。",
+    "rotated": "二维码已重新生成",
+    "deleteConfirm": "要删除餐桌 {code} 吗？",
+    "deactivated": "该餐桌有历史记录：已停用",
+    "deleted": "餐桌已删除",
+    "qrAria": "{code} 的二维码",
+    "pax": "{n} 人",
+    "bill": "结账",
+    "open": "已开台",
+    "inactive": "已停用"
+  },
+  "tableDialog": {
+    "updated": "餐桌已更新",
+    "created": "餐桌 {code} 已创建",
+    "editTitle": "编辑 {code}",
+    "newTitle": "新建餐桌",
+    "description": "餐桌代码由前缀加编号组成（C + 4 = C4）。",
+    "prefix": "前缀",
+    "number": "编号",
+    "seats": "座位",
+    "shape": "形状",
+    "zone": "区域",
+    "active": "启用餐桌"
+  },
+  "bulk": {
+    "created": "已创建 {created} 张餐桌",
+    "createdSkipped": "已创建 {created} 张餐桌（{skipped} 张已存在）",
+    "title": "批量创建餐桌",
+    "description": "示例：前缀 C，从 1 到 20 → C1、C2 … C20。",
+    "from": "起始",
+    "to": "结束",
+    "preview": "将创建 <b>{n}</b> 张餐桌：{range}",
+    "submit": "创建 {n} 张餐桌"
+  },
+  "zones": {
+    "title": "区域",
+    "description": "大厅、露台、包间… 用于整理平面图和二维码。",
+    "saved": "区域已保存",
+    "nameAria": "区域名称",
+    "deleteConfirm": "要删除区域 {name} 吗？其餐桌将变为无区域。",
+    "deleted": "区域已删除",
+    "created": "区域已创建",
+    "new": "新建区域"
+  },
+  "pdf": {
+    "a4Title": "A4 贴纸",
+    "a4Text": "每页多张（63 × 88 mm），裁剪使用。",
+    "a6Title": "A6 桌牌",
+    "a6Text": "每页一张，带标志，可折叠或装框。",
+    "5x5Title": "5 × 5 cm 贴纸",
+    "5x5Text": "贴在桌边或 NFC 标签旁。",
+    "title": "下载可打印的二维码",
+    "selected": "已选择 {n} 张餐桌。",
+    "all": "所有启用中的餐桌。",
+    "includes": "包含“Mesa C4”、二维码和“Escanea o acerca tu móvil”（以西班牙语打印）。"
+  },
+  "qr": {
+    "title": "餐桌 {code} 的二维码",
+    "description": "仅凭此二维码无法点餐：餐桌必须已开台，并需输入平板上的 PIN 码。",
+    "copyUrl": "复制链接",
+    "urlCopied": "链接已复制",
+    "generatedOn": "生成于 {date}",
+    "tentCard": "A6 桌牌"
+  },
+  "nfc": {
+    "title": "NFC 标签 · 餐桌 {code}",
+    "description": "手机读取 13.56 MHz 的 NFC（NTAG）。125 kHz 的 RFID 卡无法使用。",
+    "noneTitle": "不使用 NFC",
+    "noneText": "仅二维码。",
+    "staticTitle": "静态 NFC",
+    "staticText": "NTAG213/215。与二维码相同的固定链接：需要 PIN 码。",
+    "sunTitle": "安全 NFC（SUN）",
+    "sunText": "NTAG 424 DNA。每次读取生成唯一链接：无需 PIN 码。",
+    "proPlan": "（Pro 套餐）",
+    "uid": "标签 UID（可选）",
+    "uidHint": "14 个十六进制字符，例如 04DE5F1EACC040",
+    "staticHelp": "使用 NXP TagWriter（Android）将此链接写入标签 →“Write tags”→“New dataset”→“Link”：",
+    "sunWarning": "保存时会生成新的 AES 密钥。密钥只显示一次；如果之前已写入此标签，需要重新配置。",
+    "keysTitle": "标签密钥（请立即复制，之后不会再显示）",
+    "template": "NDEF 链接模板",
+    "step1": "打开 NXP TagXplorer（连接 PC/SC 读卡器的电脑），读取 NTAG 424 DNA 标签。",
+    "step2": "使用上方的链接模板将 NDEF 写入文件 02。",
+    "step3": "启用 SDM：UID 镜像和计数器使用 Key 1 加密，MAC 使用 Key 2。将 PICCDataOffset 设为“picc_data=”的起始位置，SDMMACOffset = SDMMACInputOffset 设为“cmac=”的起始位置。",
+    "step4": "将 Key 1 和 Key 2 替换为上方的密钥，并将 Key 0（主密钥）改为你自己的密钥。",
+    "step5": "用手机靠近：如果餐桌已开台，应无需 PIN 码即可打开。详细指南见 docs/NFC.md。",
+    "saved": "标签已保存",
+    "generate": "生成密钥并保存"
+  }
+}

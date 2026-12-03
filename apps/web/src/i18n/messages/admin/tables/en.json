@@ -1,1 +1,133 @@
-{}
+{
+  "meta": {
+    "title": "Tables & QR"
+  },
+  "header": {
+    "title": "Tables & QR",
+    "description": "Create the tables of each zone. Every table has its own QR code (and NFC tag) so diners can join from their phone once the waiter opens it."
+  },
+  "errors": {
+    "prefix": "Prefix: up to 3 letters",
+    "badRange": "The last number must be greater than or equal to the first",
+    "tooMany": "Maximum 200 tables at once",
+    "zoneNameRequired": "Name is required",
+    "uid": "UID: 14 hexadecimal characters"
+  },
+  "noZone": "No zone",
+  "shapes": {
+    "SQUARE": "Square",
+    "ROUND": "Round",
+    "RECT": "Rectangular"
+  },
+  "toolbar": {
+    "bulk": "Bulk create",
+    "table": "Table",
+    "zones": "Zones",
+    "pdf": "QR PDF",
+    "pdfCount": "QR PDF ({n})",
+    "rotate": "Regenerate QR",
+    "rotateConfirm": "Regenerate the QR code of {n, plural, one {# table} other {# tables}}? Printed QR codes will stop working.",
+    "rotated": "{n, plural, one {# QR code regenerated} other {# QR codes regenerated}}. Print the new PDF.",
+    "activeCount": "{n, plural, one {# active table} other {# active tables}}",
+    "activeCountLimit": "{n} / {limit} active tables"
+  },
+  "empty": {
+    "title": "No tables yet",
+    "description": "Create all the tables of your dining room at once, for example C1 to C20. Their QR codes are generated automatically."
+  },
+  "grid": {
+    "selectZone": "Select zone",
+    "zoneEmpty": "No tables in this zone.",
+    "selectTable": "Select {code}",
+    "actions": "Actions for {code}",
+    "viewQr": "View QR",
+    "nfcTag": "NFC tag",
+    "rotateConfirm": "Regenerate the QR code of {code}? The printed QR code will stop working.",
+    "rotated": "QR code regenerated",
+    "deleteConfirm": "Delete table {code}?",
+    "deactivated": "The table has history: it has been deactivated",
+    "deleted": "Table deleted",
+    "qrAria": "QR code of {code}",
+    "pax": "{n} pax",
+    "bill": "Bill",
+    "open": "Open",
+    "inactive": "Inactive"
+  },
+  "tableDialog": {
+    "updated": "Table updated",
+    "created": "Table {code} created",
+    "editTitle": "Edit {code}",
+    "newTitle": "New table",
+    "description": "The table code is the prefix plus the number (C + 4 = C4).",
+    "prefix": "Prefix",
+    "number": "Number",
+    "seats": "Seats",
+    "shape": "Shape",
+    "zone": "Zone",
+    "active": "Active table"
+  },
+  "bulk": {
+    "created": "{created, plural, one {# table created} other {# tables created}}",
+    "createdSkipped": "{created, plural, one {# table created} other {# tables created}} ({skipped} already existed)",
+    "title": "Bulk create tables",
+    "description": "Example: prefix C, from 1 to 20 → C1, C2 … C20.",
+    "from": "From",
+    "to": "To",
+    "preview": "<b>{n}</b> {n, plural, one {table} other {tables}} will be created: {range}",
+    "submit": "Create {n, plural, one {# table} other {# tables}}"
+  },
+  "zones": {
+    "title": "Zones",
+    "description": "Dining room, terrace, private room… They organise the floor plan and the QR codes.",
+    "saved": "Zone saved",
+    "nameAria": "Zone name",
+    "deleteConfirm": "Delete the zone {name}? Its tables will be left without a zone.",
+    "deleted": "Zone deleted",
+    "created": "Zone created",
+    "new": "New zone"
+  },
+  "pdf": {
+    "a4Title": "A4 stickers",
+    "a4Text": "Several per sheet (63 × 88 mm), to cut out.",
+    "a6Title": "A6 tent cards",
+    "a6Text": "One per page, with logo, to fold or frame.",
+    "5x5Title": "5 × 5 cm stickers",
+    "5x5Text": "For the table edge or next to the NFC tag.",
+    "title": "Download printable QR codes",
+    "selected": "{n, plural, one {# table selected.} other {# tables selected.}}",
+    "all": "All active tables.",
+    "includes": "Includes «Mesa C4», the QR code and «Escanea o acerca tu móvil» (printed in Spanish)."
+  },
+  "qr": {
+    "title": "QR code of table {code}",
+    "description": "This QR code alone does not allow ordering: the table must be open and the tablet PIN is required.",
+    "copyUrl": "Copy URL",
+    "urlCopied": "URL copied",
+    "generatedOn": "Generated on {date}",
+    "tentCard": "A6 tent card"
+  },
+  "nfc": {
+    "title": "NFC tag · Table {code}",
+    "description": "Phones read 13.56 MHz NFC (NTAG). 125 kHz RFID cards do not work.",
+    "noneTitle": "No NFC",
+    "noneText": "QR only.",
+    "staticTitle": "Static NFC",
+    "staticText": "NTAG213/215. Fixed URL like the QR code: asks for the PIN.",
+    "sunTitle": "Secure NFC (SUN)",
+    "sunText": "NTAG 424 DNA. Unique URL on every tap: no PIN needed.",
+    "proPlan": "(Pro plan)",
+    "uid": "Tag UID (optional)",
+    "uidHint": "14 hexadecimal characters, e.g. 04DE5F1EACC040",
+    "staticHelp": "Write this URL to the tag with NXP TagWriter (Android) → “Write tags” → “New dataset” → “Link”:",
+    "sunWarning": "Saving generates new AES keys. They are shown only once; if you had already written this tag, you will need to configure it again.",
+    "keysTitle": "Tag keys (copy them now, they will not be shown again)",
+    "template": "NDEF URL template",
+    "step1": "Open NXP TagXplorer (PC with a PC/SC reader) and read the NTAG 424 DNA tag.",
+    "step2": "Write the NDEF with the URL template above to file 02.",
+    "step3": "Enable SDM: UID mirror and counter encrypted with Key 1, and MAC with Key 2. Set PICCDataOffset at the start of «picc_data=» and SDMMACOffset = SDMMACInputOffset at the start of «cmac=».",
+    "step4": "Replace Key 1 and Key 2 with the ones above and change Key 0 (master) to one of your own.",
+    "step5": "Tap a phone: it should open the table without asking for a PIN if the table is open. Detailed guide in docs/NFC.md.",
+    "saved": "Tag saved",
+    "generate": "Generate keys and save"
+  }
+}

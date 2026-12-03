@@ -46,6 +46,9 @@ export const getAdminMessages = cache(async (locale: AdminLocale): Promise<{ adm
 export async function getAdminT<A extends AdminArea>(area: A) {
   const locale = await getAdminLocale();
   const messages = await getAdminMessages(locale);
-  return createTranslator({ locale, messages, namespace: `admin.${area}` });
+  // Messages are plain JSON loaded at runtime (no global AppConfig typing): keys are checked by the
+  // parity script, not by TypeScript, so the translator accepts any string key.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return createTranslator({ locale, messages: messages as Record<string, any>, namespace: `admin.${area}` as string });
 }
 export type AdminT = Awaited<ReturnType<typeof getAdminT>>;

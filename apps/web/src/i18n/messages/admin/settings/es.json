@@ -1,1 +1,376 @@
-{}
+{
+  "meta": {
+    "title": "Ajustes"
+  },
+  "header": {
+    "title": "Ajustes",
+    "description": "Marca, horarios, impuestos, idiomas y el comportamiento de tablets, cocina y caja de este restaurante. Los cambios se guardan automáticamente."
+  },
+  "tabs": {
+    "aria": "Secciones de ajustes",
+    "brand": "Marca",
+    "hours": "Horarios",
+    "fiscal": "Fiscal",
+    "locales": "Idiomas",
+    "operation": "Operación",
+    "security": "Seguridad",
+    "integrations": "Integraciones",
+    "danger": "Peligro"
+  },
+  "error": {
+    "title": "No se pudieron cargar los ajustes",
+    "description": "Comprueba tu conexión e inténtalo de nuevo."
+  },
+  "loading": "Cargando ajustes",
+  "autosave": {
+    "idle": "Cambios guardados automáticamente",
+    "dirty": "Cambios sin guardar…",
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "error": "No se pudo guardar"
+  },
+  "brand": {
+    "title": "Marca",
+    "description": "Cómo ven tu restaurante los comensales en la tablet, el móvil y los tickets.",
+    "nameMin": "El nombre debe tener al menos 2 caracteres",
+    "name": "Nombre del restaurante",
+    "address": "Dirección",
+    "addressHint": "Aparece en la cuenta impresa y en la ficha de alérgenos.",
+    "color": {
+      "title": "Color de marca",
+      "description": "Se usa en botones y detalles de la carta digital. Elige un color con buen contraste sobre fondo oscuro.",
+      "presets": "Colores sugeridos",
+      "swatch": "Color {color}",
+      "custom": "Color personalizado",
+      "code": "Código de color",
+      "default": "Por defecto"
+    },
+    "preview": {
+      "label": "Vista previa",
+      "fallbackName": "Tu restaurante",
+      "table": "Mesa C4 · 2 adultos",
+      "start": "Empezar a pedir"
+    },
+    "image": {
+      "dropOrClick": "Arrastra o pulsa",
+      "processing": "Procesando…",
+      "change": "Cambiar",
+      "upload": "Subir",
+      "remove": "Quitar"
+    },
+    "logo": {
+      "title": "Logo",
+      "hint": "Cuadrado, mínimo 512 × 512 px.",
+      "changeAria": "Cambiar logo",
+      "uploadAria": "Subir logo",
+      "confirmRemove": "¿Quitar logo?",
+      "uploaded": "Logo actualizado",
+      "removed": "Logo eliminado"
+    },
+    "cover": {
+      "title": "Imagen de portada",
+      "hint": "Panorámica (3:1). Se muestra en la pantalla de bienvenida.",
+      "changeAria": "Cambiar imagen de portada",
+      "uploadAria": "Subir imagen de portada",
+      "confirmRemove": "¿Quitar imagen de portada?",
+      "uploaded": "Portada actualizada",
+      "removed": "Portada eliminada"
+    }
+  },
+  "hours": {
+    "title": "Horarios",
+    "description": "Horario de apertura del local. Se muestra a los clientes y sirve de referencia para las franjas de precio de los menús.",
+    "days": {
+      "mon": "Lunes",
+      "tue": "Martes",
+      "wed": "Miércoles",
+      "thu": "Jueves",
+      "fri": "Viernes",
+      "sat": "Sábado",
+      "sun": "Domingo"
+    },
+    "daysLower": {
+      "mon": "lunes",
+      "tue": "martes",
+      "wed": "miércoles",
+      "thu": "jueves",
+      "fri": "viernes",
+      "sat": "sábado",
+      "sun": "domingo"
+    },
+    "openAria": "{day} abierto",
+    "rangeStart": "{day}, franja {n}, apertura",
+    "rangeEnd": "{day}, franja {n}, cierre",
+    "nextDay": "Cierra al día siguiente",
+    "removeRange": "Quitar franja {n} del {day}",
+    "addRange": "Franja",
+    "closed": "Cerrado",
+    "copy": "Copiar",
+    "copyAria": "Copiar horario del {day}",
+    "copyTo": "Copiar el horario del {day} a…",
+    "allDays": "Todos los días",
+    "weekdays": "De lunes a viernes",
+    "weekend": "Sábado y domingo",
+    "errors": {
+      "format": "Escribe las horas en formato 24 h (p. ej. 13:00)",
+      "same": "Inicio y fin no pueden coincidir",
+      "overlap": "Las franjas se solapan"
+    },
+    "footer": "Abierto {n, plural, one {# día} other {# días}} a la semana. Las franjas que pasan de medianoche (p. ej. 20:00–01:00) se admiten. Los festivos se gestionan en «Festivos» y los precios por franja en cada menú de buffet."
+  },
+  "fiscal": {
+    "title": "Fiscal",
+    "description": "Impuesto y moneda con los que se calculan las cuentas.",
+    "vatError": "Introduce un porcentaje entero entre 0 y 30",
+    "vat": {
+      "title": "IVA aplicado",
+      "description": "Los precios de menús y carta se introducen con IVA incluido. La cuenta muestra el desglose.",
+      "presetsAria": "Tipos de IVA habituales",
+      "other": "Otro porcentaje"
+    },
+    "vatPresets": {
+      "hospitality": "Hostelería",
+      "general": "General",
+      "superReduced": "Superreducido",
+      "igic": "IGIC Canarias",
+      "exempt": "Exento"
+    },
+    "example": "Ejemplo: una cuenta de <b>{total}</b> incluye <b>{vat}</b> de IVA (base imponible {base}).",
+    "currency": {
+      "title": "Moneda",
+      "description": "Cambiarla no convierte los precios ya introducidos.",
+      "aria": "Moneda"
+    },
+    "currencies": {
+      "EUR": "Euro (€)",
+      "GBP": "Libra esterlina (£)",
+      "CHF": "Franco suizo (CHF)",
+      "USD": "Dólar estadounidense ($)"
+    },
+    "note": "BuffetApp genera la pre-cuenta, no facturas fiscales: al cobrar, la cuenta se envía a tu TPV (pestaña Integraciones), que es quien emite la factura. Las mesas ya abiertas conservan el IVA con el que se abrieron."
+  },
+  "locales": {
+    "title": "Idiomas",
+    "description": "Idiomas en los que los comensales pueden ver la carta en la tablet y en el móvil.",
+    "default": "Por defecto",
+    "useDefault": "Usar por defecto",
+    "initial": "Idioma inicial de tablets y móviles",
+    "off": "Desactivado",
+    "switchAria": "{name} activado",
+    "atLeastOne": "Debe haber al menos un idioma activo",
+    "fallbackNote": "Si un plato no tiene traducción en un idioma, se muestra en español. Las traducciones se editan en la Carta.",
+    "panelLanguageHint": "El idioma de este panel se cambia en el menú de usuario, abajo a la izquierda."
+  },
+  "operation": {
+    "title": "Operación",
+    "description": "Cómo se comportan las tablets, los móviles de los comensales, la cocina y las impresoras durante el servicio.",
+    "between": "Entre {min} y {max}",
+    "lateGtWarn": "Debe ser mayor que el aviso de atención",
+    "units": {
+      "min": "min",
+      "s": "s",
+      "devices": "disp."
+    },
+    "staff": {
+      "title": "Personal",
+      "description": "Sesiones de camarero con PIN y PIN de mesa."
+    },
+    "guests": {
+      "title": "Tablets y móviles de comensales",
+      "description": "Unión a la mesa y comportamiento del kiosko."
+    },
+    "kds": {
+      "title": "Cocina (KDS)",
+      "description": "Colores de alerta de las comandas en pantalla."
+    },
+    "printing": {
+      "title": "Impresión",
+      "description": "Qué se imprime automáticamente."
+    },
+    "fields": {
+      "staffInactivityMinutes": {
+        "label": "Cerrar sesión del camarero tras",
+        "hint": "Sin actividad en la tablet de sala, se vuelve a pedir el PIN."
+      },
+      "pinRotationMinutes": {
+        "label": "Rotar el PIN de mesa cada",
+        "hint": "Los comensales nuevos necesitan el PIN vigente para unirse con su móvil."
+      },
+      "kioskIdleSeconds": {
+        "label": "Volver a la portada del kiosko tras",
+        "hint": "Si nadie toca la tablet de mesa, vuelve a la pantalla de inicio."
+      },
+      "maxExtraDevices": {
+        "label": "Móviles extra por mesa",
+        "hint": "Además de uno por comensal (p. ej. para pedir desde dos móviles)."
+      },
+      "allowGuestJoin": {
+        "label": "Permitir pedir desde el móvil",
+        "hint": "Los comensales escanean el QR de la mesa y se unen con el PIN."
+      },
+      "allowCodeEntry": {
+        "label": "Unirse con código de mesa",
+        "hint": "Alternativa al QR: introducir el código de la mesa y su PIN."
+      },
+      "heightHelp": {
+        "label": "Ayuda de altura para niños",
+        "hint": "Muestra la guía de altura/edad al camarero al abrir la mesa."
+      },
+      "kdsWarnMinutes": {
+        "label": "Marcar «atención» a partir de",
+        "hint": "La comanda se pone en ámbar."
+      },
+      "kdsLateMinutes": {
+        "label": "Marcar «con retraso» a partir de",
+        "hint": "La comanda se pone en rojo."
+      },
+      "autoPrintRounds": {
+        "label": "Imprimir cada ronda en cocina",
+        "hint": "Al enviar una ronda se imprime la comanda en su impresora."
+      },
+      "printBillAtCashier": {
+        "label": "Imprimir la cuenta en caja",
+        "hint": "Al pedir la cuenta se imprime en la impresora de caja."
+      },
+      "printWaiterDrinks": {
+        "label": "Imprimir bebidas para el camarero",
+        "hint": "Las bebidas pedidas se imprimen para que el camarero las sirva."
+      },
+      "orderByNumber": {
+        "label": "Pedir por número",
+        "hint": "Botón # para añadir platos tecleando su número de la carta, en tablets y móviles."
+      }
+    }
+  },
+  "security": {
+    "title": "Seguridad",
+    "description": "Señales opcionales para comprobar que quien se une a una mesa desde su móvil está de verdad en el restaurante.",
+    "intro": "Ambas son <b>señales opcionales</b> que complementan el QR y el PIN de mesa que rota; no los sustituyen. Muchos clientes usan datos móviles o no conceden la ubicación, así que úsalas como apoyo y no como única barrera. Las tablets emparejadas del local no se ven afectadas.",
+    "errors": {
+      "radius": "Entre 25 y 5.000 m",
+      "lat": "Latitud no válida (−90 a 90)",
+      "lng": "Longitud no válida (−180 a 180)",
+      "locationRequired": "Indica la ubicación del local para activar la geovalla"
+    },
+    "toast": {
+      "noGeo": "Tu navegador no permite obtener la ubicación",
+      "located": "Ubicación obtenida (precisión ±{m} m)",
+      "denied": "Has denegado el permiso de ubicación. Actívalo en el navegador o escribe las coordenadas.",
+      "locateFailed": "No se pudo obtener la ubicación. Inténtalo de nuevo o escribe las coordenadas.",
+      "invalidIp": "Escribe una IP (p. ej. 83.45.120.7) o un rango CIDR (p. ej. 83.45.120.0/24)",
+      "duplicate": "{ip} ya está en la lista",
+      "max": "Máximo 20 IPs",
+      "mineDuplicate": "Tu IP actual ({ip}) ya está en la lista",
+      "privateIp": "{ip} es una IP de red interna: solo servirá si el servidor está en tu misma red.",
+      "added": "IP {ip} añadida"
+    },
+    "geo": {
+      "title": "Geovalla",
+      "description": "Pide la ubicación del móvil al unirse y comprueba que está dentro del radio del local.",
+      "toggle": "Activar geovalla",
+      "lat": "Latitud",
+      "lng": "Longitud",
+      "useMine": "Usar mi ubicación",
+      "map": "Ver en el mapa",
+      "onSite": "Hazlo desde el propio local para mayor precisión.",
+      "radius": "Radio permitido: {radius} m",
+      "radiusHint": "El GPS en interiores puede desviarse 50–100 m: no uses radios muy pequeños.",
+      "radiusSlider": "Radio de la geovalla en metros",
+      "radiusInput": "Radio en metros"
+    },
+    "ips": {
+      "title": "IPs públicas del local",
+      "description": "Si el móvil se conecta al wifi del restaurante, su IP pública coincide con la del local. Sirve como señal adicional de que el comensal está presente.",
+      "emptyTitle": "Sin IPs configuradas",
+      "emptyDescription": "Conéctate al wifi del restaurante y pulsa «Añadir mi IP actual».",
+      "listAria": "IPs permitidas",
+      "removeAria": "Quitar {ip}",
+      "placeholder": "83.45.120.7 o 83.45.120.0/24",
+      "newAria": "Nueva IP",
+      "add": "Añadir",
+      "addMine": "Añadir mi IP actual"
+    }
+  },
+  "integrations": {
+    "title": "Integraciones",
+    "description": "Conecta BuffetApp con tu TPV para que emita la factura cuando se cobra una mesa.",
+    "urlHttps": "La URL debe empezar por https://",
+    "urlInvalid": "URL no válida",
+    "webhook": {
+      "title": "Webhook del TPV",
+      "description": "Al cobrar una mesa enviamos un <code>POST</code> con la cuenta en JSON (evento <code>bill.paid</code>), firmado con HMAC-SHA256 en la cabecera <code>X-BuffetApp-Signature</code>."
+    },
+    "url": "URL del webhook",
+    "urlHint": "Déjala vacía para desactivar el envío.",
+    "secret": "Secreto de firma",
+    "secretHint": "Compártelo con tu proveedor de TPV para que verifique que el aviso viene de BuffetApp.",
+    "secretPlaceholder": "Sin secreto (no recomendado)",
+    "hideSecret": "Ocultar secreto",
+    "showSecret": "Mostrar secreto",
+    "generate": "Generar",
+    "copySecret": "Copiar secreto",
+    "secretCopied": "Secreto copiado",
+    "sendTest": "Enviar prueba",
+    "testHint": "Envía una cuenta de ejemplo (mesa C4, 2 adultos y 1 niño) con la cabecera <code>X-BuffetApp-Test: 1</code>.",
+    "result": {
+      "http": "HTTP {status} en {ms} ms",
+      "ok": "Respuesta correcta: {result}",
+      "fail": "El TPV respondió con error: {result}",
+      "toastOk": "Prueba enviada · {result}",
+      "toastFail": "El TPV respondió {result}"
+    },
+    "verify": {
+      "title": "Verificar la firma",
+      "description": "Calcula el HMAC-SHA256 del cuerpo recibido (sin modificar) con el secreto y compáralo con la cabecera."
+    },
+    "snippetComment": "Node.js: verifica la firma del webhook de BuffetApp"
+  },
+  "danger": {
+    "title": "Zona de peligro",
+    "description": "Acciones irreversibles sobre este restaurante.",
+    "deleteTitle": "Eliminar el restaurante",
+    "deleteDescription": "Se borran para siempre su carta, menús y precios, mesas y QR, personal, dispositivos emparejados, impresoras y todo el historial de mesas y ventas. Los QR impresos dejarán de funcionar. Tu suscripción y los demás restaurantes no se modifican.",
+    "deleteButton": "Eliminar restaurante",
+    "ownerOnly": "Solo el propietario o un administrador pueden eliminarlo.",
+    "dialogTitle": "¿Eliminar «{name}»?",
+    "dialogDescription": "Esta acción no se puede deshacer. Descarga antes los informes que necesites conservar.",
+    "confirmLabel": "Escribe <b>{name}</b> para confirmar",
+    "deleteForever": "Eliminar para siempre"
+  },
+  "actions": {
+    "invalidTime": "Hora no válida (HH:mm)",
+    "nameMin": "El nombre debe tener al menos 2 caracteres",
+    "max80": "Máximo 80 caracteres",
+    "max160": "Máximo 160 caracteres",
+    "max200": "Máximo 200 caracteres",
+    "invalidColor": "Color no válido",
+    "selectImage": "Selecciona una imagen",
+    "notImage": "El archivo debe ser una imagen (JPG, PNG o WebP)",
+    "tooLarge": "La imagen supera los 8 MB",
+    "badImage": "No se pudo procesar la imagen. Prueba con otro archivo.",
+    "sameStartEnd": "La hora de inicio y fin no pueden coincidir",
+    "maxRanges": "Máximo 4 franjas por día",
+    "vatInt": "El IVA debe ser un número entero",
+    "vatRange": "Entre 0 y 30 %",
+    "atLeastOneLocale": "Activa al menos un idioma",
+    "defaultLocaleActive": "El idioma por defecto debe estar activado",
+    "lateGtWarn": "El aviso «con retraso» debe ser mayor que el de «atención»",
+    "radiusInt": "Radio en metros enteros",
+    "radiusMin": "Mínimo 25 m",
+    "radiusMax": "Máximo 5.000 m",
+    "latInvalid": "Latitud no válida",
+    "lngInvalid": "Longitud no válida",
+    "maxIps": "Máximo 20 IPs",
+    "locationRequired": "Indica la ubicación del local para activar la geovalla",
+    "invalidIp": "«{ip}» no es una IP ni un rango CIDR válido",
+    "noIp": "No hemos podido detectar tu IP. Escríbela a mano (puedes consultarla en cualquier web de «cuál es mi IP»).",
+    "localIp": "Estás accediendo desde este mismo equipo ({ip}). Abre el panel desde la red del restaurante para detectar su IP pública.",
+    "urlHttps": "La URL debe empezar por https://",
+    "urlInvalid": "URL no válida",
+    "urlRequired": "Escribe la URL del webhook",
+    "webhookTimeout": "El TPV no respondió en 8 segundos",
+    "webhookUnreachable": "No se pudo conectar con la URL del webhook",
+    "deleteForbidden": "Solo el propietario o un administrador pueden eliminar un restaurante",
+    "nameMismatch": "El nombre no coincide"
+  }
+}

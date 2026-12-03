@@ -15,35 +15,39 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon; keywords?: string };
+/**
+ * Backoffice navigation. Labels and search keywords live in messages/admin/shell
+ * (`nav.sections.<section>`, `nav.items.<id>.label`, `nav.items.<id>.keywords`).
+ */
+export type NavItem = { id: string; href: string; icon: LucideIcon };
 
 export const NAV: { section: string; items: NavItem[] }[] = [
   {
-    section: "Servicio",
+    section: "service",
     items: [
-      { href: "dashboard", label: "Dashboard", icon: LayoutDashboard, keywords: "inicio kpi en vivo" },
-      { href: "floor", label: "Plano de sala", icon: Map, keywords: "sala mesas plano" },
-      { href: "reports", label: "Informes", icon: BarChart3, keywords: "ventas estadísticas camarero" },
+      { id: "dashboard", href: "dashboard", icon: LayoutDashboard },
+      { id: "floor", href: "floor", icon: Map },
+      { id: "reports", href: "reports", icon: BarChart3 },
     ],
   },
   {
-    section: "Carta y precios",
+    section: "menuPricing",
     items: [
-      { href: "menu", label: "Carta", icon: BookOpen, keywords: "productos platos categorías bebidas" },
-      { href: "buffet-menus", label: "Menús de buffet", icon: Layers, keywords: "precios franjas infinity" },
-      { href: "rules", label: "Reglas", icon: Scale, keywords: "límites rondas minutos" },
-      { href: "allergens", label: "Alérgenos", icon: WheatOff, keywords: "ficha alérgenos pdf" },
-      { href: "holidays", label: "Festivos", icon: CalendarDays, keywords: "festivos vísperas calendario" },
+      { id: "menu", href: "menu", icon: BookOpen },
+      { id: "buffetMenus", href: "buffet-menus", icon: Layers },
+      { id: "rules", href: "rules", icon: Scale },
+      { id: "allergens", href: "allergens", icon: WheatOff },
+      { id: "holidays", href: "holidays", icon: CalendarDays },
     ],
   },
   {
-    section: "Local",
+    section: "venue",
     items: [
-      { href: "tables", label: "Mesas y QR", icon: Grid3x3, keywords: "mesas qr nfc zonas pegatinas" },
-      { href: "devices", label: "Dispositivos", icon: TabletSmartphone, keywords: "tablets emparejar kiosko" },
-      { href: "staff", label: "Personal", icon: Users, keywords: "camareros pin cocina caja" },
-      { href: "printing", label: "Impresión", icon: Printer, keywords: "impresoras comandas agente" },
-      { href: "settings", label: "Ajustes", icon: Settings, keywords: "marca horarios iva seguridad" },
+      { id: "tables", href: "tables", icon: Grid3x3 },
+      { id: "devices", href: "devices", icon: TabletSmartphone },
+      { id: "staff", href: "staff", icon: Users },
+      { id: "printing", href: "printing", icon: Printer },
+      { id: "settings", href: "settings", icon: Settings },
     ],
   },
 ];

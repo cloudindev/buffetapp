@@ -3,13 +3,18 @@ import { requireRestaurant } from "@/server/context";
 import { PageHeader } from "@/components/backoffice/page-header";
 import { tableQrUrl, nfcSunUrlTemplate } from "@/lib/urls";
 import { planOf } from "@/server/services/plan";
+import { getAdminT } from "@/i18n/admin";
 import { TablesManager } from "./tables-manager";
 
-export const metadata = { title: "Mesas y QR" };
+export async function generateMetadata() {
+  const t = await getAdminT("tables");
+  return { title: t("meta.title") };
+}
 
 export default async function TablesPage({ params }: { params: Promise<{ restaurant: string }> }) {
   const { restaurant: slug } = await params;
   const r = await requireRestaurant(slug);
+  const t = await getAdminT("tables");
   const [zones, tables, plan] = await Promise.all([
     r.rdb.zone.findMany({ orderBy: { sortOrder: "asc" } }),
     r.rdb.table.findMany({ orderBy: [{ prefix: "asc" }, { number: "asc" }], include: { sessions: { where: { status: { in: ["OPEN", "BILL_REQUESTED"] } }, select: { id: true, status: true } } } }),
@@ -35,7 +40,7 @@ export default async function TablesPage({ params }: { params: Promise<{ restaur
   );
   return (
     <>
-      <PageHeader title="Mesas y QR" description="Crea las mesas de cada zona. Cada mesa tiene su QR (y su etiqueta NFC) para que los comensales se unan con el móvil cuando el camarero la abra." />
+      <PageHeader title={t("header.title")} description={t("header.description")} />
       <TablesManager
         restaurantId={r.restaurant.id}
         slug={r.restaurant.slug}

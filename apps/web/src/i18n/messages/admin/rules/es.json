@@ -1,1 +1,117 @@
-{}
+{
+  "meta": { "title": "Reglas generales" },
+  "title": "Reglas generales",
+  "description": "Límites de platos, rondas y tiempos que se aplican a todos los menús de buffet. Cada menú puede sobrescribir cualquiera de ellas desde «Menús de buffet».",
+  "loading": "Cargando reglas",
+  "error": {
+    "title": "No se pudieron cargar las reglas",
+    "description": "Comprueba tu conexión e inténtalo de nuevo."
+  },
+  "validation": {
+    "integer": "Número entero",
+    "minDishes": "Mínimo 1 plato",
+    "maxDishes": "Máximo 50 platos",
+    "notNegative": "No puede ser negativo",
+    "maxInterval": "Máximo 120 minutos",
+    "roundsRange": "Entre 1 y 100 rondas",
+    "sessionRange": "Entre 10 y 600 minutos",
+    "maxChars": "Máximo 500 caracteres",
+    "dishesRange": "Entre 1 y 50 platos",
+    "intervalRange": "Entre 0 y 120 minutos",
+    "roundsRangeOrEmpty": "Entre 1 y 100 rondas, o vacío",
+    "sessionRangeOrEmpty": "Entre 10 y 600 minutos, o vacío"
+  },
+  "menuType": { "unlimitedRounds": "Rondas ilimitadas", "fixedQuota": "Cupo fijo", "takeaway": "Para llevar" },
+  "field": {
+    "maxDishesPerPersonPerRound": "Platos por persona y ronda",
+    "roundIntervalMinutes": "Minutos entre rondas",
+    "intervalStartsOn": "El tiempo cuenta desde",
+    "maxRounds": "Máximo de rondas",
+    "maxSessionMinutes": "Duración máxima",
+    "childrenCountForLimit": "Niños suman al límite",
+    "infantsCountForLimit": "Bebés suman al límite",
+    "drinksCountForLimit": "Bebidas cuentan",
+    "dessertsCountForLimit": "Postres cuentan",
+    "wastePolicyText": "Aviso de desperdicio"
+  },
+  "value": {
+    "noNotice": "sin aviso",
+    "noLimit": "sin límite",
+    "yes": "sí",
+    "no": "no",
+    "served": "servido",
+    "sent": "envío",
+    "noWait": "sin espera",
+    "minutes": "{n} min",
+    "quoted": "«{text}»"
+  },
+  "minSuffix": "min",
+  "form": {
+    "recommended": "Valores recomendados",
+    "noRowNotice": "Aún no has guardado reglas propias: se usan los valores recomendados. Cualquier cambio se guarda automáticamente."
+  },
+  "rounds": {
+    "title": "Rondas",
+    "description": "Cuántos platos puede pedir cada comensal en cada ronda y cuánto hay que esperar entre una y otra.",
+    "maxDishes": "Platos por persona y ronda",
+    "maxDishesHint": "Un plato de 2 piezas puede contar doble (se configura en la carta).",
+    "dishesSuffix": "platos",
+    "interval": "Minutos entre rondas",
+    "intervalHint": "0 = se puede pedir la siguiente ronda en cuanto se envía la anterior.",
+    "startsOn": "El tiempo de espera empieza a contar…",
+    "sentTitle": "Al enviar la ronda",
+    "sentText": "Más predecible para el cliente. Recomendado.",
+    "servedTitle": "Cuando cocina la sirve",
+    "servedText": "Evita que se acumulen rondas si la cocina va con retraso."
+  },
+  "count": {
+    "title": "Qué y quién cuenta para el límite",
+    "description": "El límite de la mesa es la suma de los comensales que cuentan, multiplicada por los platos por persona.",
+    "children": "Los niños suman al límite",
+    "childrenHint": "Si lo desactivas, una mesa con niños no gana platos extra por ellos.",
+    "infants": "Los bebés suman al límite",
+    "infantsHint": "Normalmente no: los bebés no pagan ni piden.",
+    "drinks": "Las bebidas cuentan como plato",
+    "drinksHint": "Si está desactivado, pedir bebida no consume platos de la ronda.",
+    "desserts": "Los postres cuentan como plato",
+    "dessertsHint": "Si está desactivado, los postres se pueden pedir aparte del límite."
+  },
+  "limits": {
+    "title": "Límites de la mesa",
+    "description": "Opcionales. Déjalos vacíos si no quieres limitar.",
+    "maxRounds": "Máximo de rondas",
+    "maxRoundsHint": "Vacío = rondas ilimitadas.",
+    "roundsSuffix": "rondas",
+    "noLimit": "Sin límite",
+    "maxSession": "Duración máxima de la mesa",
+    "maxSessionHint": "Desde que se abre la mesa. Vacío = sin límite."
+  },
+  "waste": {
+    "title": "Aviso sobre comida desperdiciada",
+    "description": "Se muestra a los comensales encima de la carta. Cada menú puede tener el suyo o no mostrar ninguno.",
+    "show": "Mostrar el aviso a los comensales",
+    "hint": "{count}/500 · Si lo dejas vacío no se muestra ningún aviso.",
+    "placeholder": "Escribe el aviso…",
+    "off": "Los comensales no ven ningún aviso, salvo en los menús que tengan uno propio."
+  },
+  "preview": {
+    "title": "Vista previa en lenguaje natural",
+    "example": "<label>Ejemplo:</label> una mesa de 2 adultos, 1 niño y 1 bebé puede pedir <b>{dishes} platos</b> por ronda{interval, select, 0 {, sin esperas} other {, una ronda cada <b>{interval} min</b>}}{rounds, select, 0 {} other { y como máximo <b>{rounds} rondas</b>}}."
+  },
+  "overrides": {
+    "title": "Menús que sobrescriben reglas",
+    "description": "Los campos vacíos de cada menú heredan estas reglas generales.",
+    "emptyTitle": "Sin menús de buffet",
+    "emptyDescription": "Crea tu primer menú para definir precios y, si hace falta, reglas propias.",
+    "goToMenus": "Ir a menús",
+    "inherits": "Hereda todas las reglas generales.",
+    "ownRules": "Reglas propias de {name}",
+    "generalTitle": "General: {value}",
+    "generalSuffix": "(general {value})",
+    "quotas": "Cupos: {list}",
+    "quota": "{n} × {label}",
+    "quotaUnits": "unidades",
+    "counts": "cuenta",
+    "notCounts": "no cuenta"
+  }
+}

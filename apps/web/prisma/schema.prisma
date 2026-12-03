@@ -344,6 +344,8 @@ model StaffMember {
   pinHash      String
   /// sha256(restaurantId:pin) — lets us find the staff member by PIN in O(1) and enforce uniqueness
   pinLookup    String
+  /// AES-256-GCM copy of the PIN (src/server/pin.ts) so managers can view it in the backoffice
+  pinEncrypted String?
   avatarUrl    String?
   color        String?
   canDiscount  Boolean        @default(false)

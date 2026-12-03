@@ -101,43 +101,11 @@ export const EMPTY_MENU_RULES: MenuRulesDTO = {
   quotas: [],
 };
 
-export const MENU_TYPE: Record<MenuType, { label: string; short: string; description: string }> = {
-  UNLIMITED_ROUNDS: {
-    label: "Buffet libre por rondas",
-    short: "Por rondas",
-    description: "Los comensales piden en rondas, con un máximo de platos por persona y un tiempo entre rondas.",
-  },
-  FIXED_QUOTA: {
-    label: "Menú cerrado con cupos",
-    short: "Cupos",
-    description: "Cada persona tiene un número fijo de unidades, por ejemplo 4 platos + 1 bebida + café.",
-  },
-  TAKEAWAY: {
-    label: "Para llevar",
-    short: "Takeaway",
-    description: "Un número de platos por persona para llevar. Normalmente sin combinados.",
-  },
-};
-
-export const KIND_LABEL: Record<CategoryKind, string> = { FOOD: "Comida", DRINK: "Bebida", DESSERT: "Postre" };
-
-export const MODE_LABEL: Record<MenuProductMode, string> = {
-  INCLUDED: "Incluido",
-  SUPPLEMENT: "Suplemento",
-  NOT_AVAILABLE: "No disponible",
-};
-
-export const HOLIDAY_LABEL: Record<HolidayMatch, string> = {
-  ANY: "También en festivos",
-  ONLY: "Solo festivos",
-  EXCLUDE: "Excepto festivos",
-};
+/** Menu types in display order (labels: admin.buffetMenus.types.<TYPE>). */
+export const MENU_TYPES: readonly MenuType[] = ["UNLIMITED_ROUNDS", "FIXED_QUOTA", "TAKEAWAY"];
 
 /** Monday-first display order (stored values are 0 = Sunday … 6 = Saturday). */
 export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
-export const DAY_SHORT = ["D", "L", "M", "X", "J", "V", "S"] as const;
-export const DAY_ABBR = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"] as const;
-export const DAY_NAME = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"] as const;
 
 export const MENU_COLORS = ["#FFB4AA", "#7AA7FF", "#5BD69A", "#F06A6A", "#F2B84B", "#C38CFF", "#4FD1C5", "#FF8FB1"];
 

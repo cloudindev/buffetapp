@@ -11,7 +11,7 @@ import { pgConfig } from "../src/server/pg-config";
 import { hashPassword } from "better-auth/crypto";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { seedGlobals, importDemoCatalog, importHolidays, createTables, demoImageImporter, OPENING_HOURS } from "../src/server/seed/demo";
-import { hashPin, pinLookup } from "../src/server/pin";
+import { hashPin, pinLookup, encryptPin } from "../src/server/pin";
 import { processImage } from "../src/server/storage";
 
 const db = new PrismaClient({ adapter: new PrismaPg(pgConfig(process.env.DATABASE_URL!)) });
@@ -78,7 +78,7 @@ async function main() {
     { name: "Pablo", role: "MANAGER" as const, pin: "9999", color: "#F06A6A", canDiscount: true },
   ];
   for (const s of staff) {
-    await db.staffMember.create({ data: { restaurantId: r.id, name: s.name, role: s.role, color: s.color, canDiscount: s.canDiscount ?? false, pinHash: await hashPin(s.pin), pinLookup: pinLookup(r.id, s.pin) } });
+    await db.staffMember.create({ data: { restaurantId: r.id, name: s.name, role: s.role, color: s.color, canDiscount: s.canDiscount ?? false, pinHash: await hashPin(s.pin), pinLookup: pinLookup(r.id, s.pin), pinEncrypted: encryptPin(s.pin) } });
   }
 
   console.log("› Printers and routes");

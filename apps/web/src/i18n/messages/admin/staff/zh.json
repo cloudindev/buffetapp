@@ -1,1 +1,174 @@
-{}
+{
+  "meta": {
+    "title": "员工"
+  },
+  "header": {
+    "description": "每位员工使用个人 PIN 码登录平板。其所有操作都会记录在本人名下：开台、轮次、折扣和收款。"
+  },
+  "loading": "正在加载员工",
+  "roles": {
+    "OWNER": "所有者",
+    "ADMIN": "管理员",
+    "MANAGER": "店长",
+    "WAITER": "服务员",
+    "KITCHEN": "厨房",
+    "CASHIER": "收银台"
+  },
+  "roleHints": {
+    "WAITER": "开台、添加饮品并响应呼叫。",
+    "KITCHEN": "厨房屏幕（KDS）。",
+    "CASHIER": "收款并关台。",
+    "MANAGER": "全部权限，包括折扣和作废。"
+  },
+  "list": {
+    "newStaff": "新增员工",
+    "filterAria": "筛选员工",
+    "activeTab": "在职 · {n}",
+    "inactiveTab": "已停用 · {n}",
+    "statsPeriod": "最近 {days} 天的统计",
+    "emptyTitle": "还没有员工",
+    "emptyDescription": "添加你的服务员、厨房和收银台员工。每人都会有一个 4 到 6 位数的 PIN 码，用于在平板上识别身份。",
+    "noActiveTitle": "没有在职员工",
+    "noActiveDescription": "从「已停用」中重新启用员工，或新增一名员工。"
+  },
+  "card": {
+    "discounts": "折扣",
+    "actionsAria": "{name} 的操作",
+    "resetPin": "重置 PIN 码",
+    "deactivateConfirm": "停用 {name}？其将无法使用 PIN 码登录，PIN 码也会被释放。历史记录会保留。",
+    "deactivated": "已停用 {name}",
+    "deactivate": "停用",
+    "reactivateWithPin": "使用新 PIN 码重新启用",
+    "statTables": "餐桌",
+    "statGuests": "顾客",
+    "statRevenue": "营业额",
+    "recentActivity": "最近活动",
+    "noActivity": "尚无使用其 PIN 码的活动。",
+    "pin": "PIN 码",
+    "reactivate": "重新启用",
+    "viewReport": "查看报表"
+  },
+  "time": {
+    "justNow": "刚刚"
+  },
+  "audit": {
+    "session": {
+      "open": "开台",
+      "update_guests": "修改了顾客人数",
+      "change_menu": "更换了套餐",
+      "move_table": "换了餐桌",
+      "merge_table": "合并了餐桌",
+      "request_bill": "请求结账",
+      "pay": "收款并关台",
+      "cancel": "作废了餐桌",
+      "reopen": "重新开台",
+      "pin_rotated": "餐桌 PIN 码已更换"
+    },
+    "device": {
+      "join": "设备已加入",
+      "join_failed": "加入失败",
+      "kick": "移除了一台设备",
+      "pair": "配对了设备",
+      "revoke": "撤销了设备",
+      "assign": "将平板分配到餐桌"
+    },
+    "round": {
+      "sent": "发送了一轮"
+    },
+    "order": {
+      "item_cancel": "作废了一行",
+      "item_status": "修改了菜品状态",
+      "served": "标记为已上菜"
+    },
+    "extra": {
+      "add": "添加了一项费用",
+      "void": "作废了一项费用"
+    },
+    "discount": {
+      "add": "应用了折扣",
+      "remove": "移除了折扣"
+    },
+    "call": {
+      "create": "呼叫了服务员",
+      "resolve": "响应了呼叫"
+    },
+    "print": {
+      "reprint": "重新打印了厨房单",
+      "test": "打印了测试页"
+    },
+    "table": {
+      "qr_rotate": "重新生成了二维码",
+      "nfc_register": "登记了 NFC 标签"
+    },
+    "product": {
+      "sold_out": "标记为已售罄"
+    },
+    "staff": {
+      "create": "新增员工",
+      "pin_reset": "重置了 PIN 码",
+      "deactivate": "停用了员工",
+      "login": "使用 PIN 码登录",
+      "login_failed": "PIN 码错误",
+      "pin_viewed": "查看了 PIN 码"
+    }
+  },
+  "auditDetail": {
+    "table": "餐桌 {table}",
+    "items": "{first} 等 {more} 项"
+  },
+  "dialog": {
+    "updated": "员工已更新",
+    "created": "已添加 {name}",
+    "editTitle": "编辑 {name}",
+    "newTitle": "新增员工",
+    "editDescription": "如需更改 PIN 码，请使用「重置 PIN 码」。",
+    "newDescription": "选择其角色和用于登录平板的 PIN 码。",
+    "namePlaceholder": "例如：Laura",
+    "role": "角色",
+    "avatarColor": "头像颜色",
+    "colorAria": "颜色 {color}",
+    "canDiscount": "可以应用折扣",
+    "canDiscountManager": "店长始终可以应用折扣。",
+    "canDiscountHint": "可在服务员平板或收银台操作，并记录在其名下。",
+    "submitNew": "添加"
+  },
+  "pin": {
+    "legend": "PIN 码",
+    "personal": "个人 PIN 码",
+    "modeAria": "如何分配 PIN 码",
+    "generate": "自动生成",
+    "manual": "手动输入",
+    "length": "长度：",
+    "digits": "{n} 位",
+    "autoHint": "系统会生成一个未使用的 PIN 码，保存时仅显示一次。",
+    "manualLabel": "PIN 码（4 到 6 位数字）",
+    "manualHint": "不能与其他员工的 PIN 码相同。",
+    "reactivated": "已重新启用 {name}",
+    "reset": "PIN 码已重置",
+    "reactivateTitle": "重新启用 {name}",
+    "resetTitle": "为 {name} 设置新 PIN 码",
+    "reactivateDescription": "停用时其 PIN 码已被释放，因此需要一个新的 PIN 码。",
+    "resetDescription": "原 PIN 码将失效，其在平板上的已打开会话也会被关闭。",
+    "reactivateSubmit": "重新启用",
+    "resetSubmit": "更改 PIN 码",
+    "revealTitle": "{name} 的 PIN 码",
+    "revealDescription": "请立即记下或告诉对方：出于安全考虑，之后将不再显示。",
+    "revealAria": "PIN 码 {digits}",
+    "copied": "PIN 码已复制"
+  },
+  "errors": {
+    "duplicatePin": "该 PIN 码已被其他员工使用",
+    "pinFormat": "PIN 码必须为 4 到 6 位数字",
+    "invalidColor": "颜色无效",
+    "nameRequired": "姓名为必填项",
+    "nameMax": "最多 40 个字符",
+    "pinExhausted": "无法生成未使用的 PIN 码。请尝试 6 位数字。",
+    "notFound": "未找到该员工",
+    "pinUnavailable": "无法显示此 PIN 码。请通过“重置 PIN 码”设置新的 PIN 码。"
+  },
+  "peek": {
+    "masked": "PIN 码已隐藏",
+    "show": "查看 {name} 的 PIN 码",
+    "hide": "隐藏 {name} 的 PIN 码"
+  }
+}

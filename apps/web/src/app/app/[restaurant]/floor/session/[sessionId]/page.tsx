@@ -7,32 +7,36 @@ import { computeBill } from "@/domain/bill";
 import { can } from "@/lib/permissions";
 import { formatMoney } from "@/lib/money";
 import { formatLocal } from "@/lib/time";
-import { sessionTimeline, METHOD_LABEL, CALL_REASON_LABEL } from "@/server/services/reports";
+import { sessionTimeline } from "@/server/services/reports";
+import { getAdminLocale, getAdminT, type AdminT } from "@/i18n/admin";
+import { ADMIN_INTL_LOCALE } from "@/i18n/admin-config";
 import { PageHeader } from "@/components/backoffice/page-header";
 import { LiveRefresh } from "@/components/backoffice/live-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SessionTimeline } from "../../timeline";
 
-export const metadata = { title: "Ficha de mesa" };
+export async function generateMetadata() {
+  const t = await getAdminT("floor");
+  return { title: t("meta.sessionTitle") };
+}
 
-const STATUS: Record<string, { label: string; variant: "accent" | "warning" | "success" | "danger" }> = {
-  OPEN: { label: "Abierta", variant: "accent" },
-  BILL_REQUESTED: { label: "Pide la cuenta", variant: "warning" },
-  PAID: { label: "Cobrada", variant: "success" },
-  CANCELLED: { label: "Anulada", variant: "danger" },
-};
-const ITEM_STATUS: Record<string, string> = { PENDING: "Pendiente", PREPARING: "Preparando", READY: "Listo", SERVED: "Servido", CANCELLED: "Anulado" };
-const JOIN_LABEL: Record<string, string> = { KIOSK: "Tablet de mesa", QR_PIN: "QR + PIN", NFC_SUN: "NFC", STAFF: "Camarero", CODE_PIN: "Código + PIN" };
+const STATUS_VARIANT: Record<string, "accent" | "warning" | "success" | "danger"> = { OPEN: "accent", BILL_REQUESTED: "warning", PAID: "success", CANCELLED: "danger" };
 
-function duration(from: Date, to: Date) {
+/** Translated label of `prefix.<value>`, or the raw value when there is no key for it. */
+const label = (t: AdminT, prefix: string, value: string) => (t.has(`${prefix}.${value}`) ? t(`${prefix}.${value}`) : value);
+
+function duration(t: AdminT, from: Date, to: Date) {
   const m = Math.max(0, Math.round((to.getTime() - from.getTime()) / 60_000));
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+  return m < 60 ? t("session.duration.minutes", { m }) : t("session.duration.hours", { h: Math.floor(m / 60), mm: String(m % 60).padStart(2, "0") });
 }
 
 export default async function SessionPage({ params, searchParams }: { params: Promise<{ restaurant: string; sessionId: string }>; searchParams: Promise<{ from?: string }> }) {
   const [{ restaurant: slug, sessionId }, sp] = await Promise.all([params, searchParams]);
   const r = await requireRestaurant(slug);
+  const [tr, locale] = await Promise.all([getAdminT("floor"), getAdminLocale()]);
+  const tc = await getAdminT("common");
+  const intl = ADMIN_INTL_LOCALE[locale];
   const tz = r.restaurant.timezone;
   const s = await r.rdb.tableSession.findFirst({
     where: { id: sessionId },
@@ -51,11 +55,13 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
   const names = new Map(staff.map((x) => [x.id, x.name]));
   const items = s.orders.flatMap((o) => (o.status === "CANCELLED" ? [] : o.items.filter((i) => i.status !== "CANCELLED")));
   const bill = computeBill({ session: s, items, extras: s.extraCharges, discounts: s.discounts, payments: s.payments });
-  const st = STATUS[s.status] ?? STATUS.OPEN;
+  const st = STATUS_VARIANT[s.status] ? { label: tr(`session.status.${s.status}`), variant: STATUS_VARIANT[s.status] } : { label: tr("session.status.OPEN"), variant: STATUS_VARIANT.OPEN };
   const live = s.status === "OPEN" || s.status === "BILL_REQUESTED";
-  const back = sp.from === "reports" ? { href: `/app/${slug}/reports?tab=staff${s.openedByStaffId ? `&staff=${s.openedByStaffId}` : ""}`, label: "Volver a informes" } : { href: `/app/${slug}/floor`, label: "Volver al plano" };
+  const back = sp.from === "reports" ? { href: `/app/${slug}/reports?tab=staff${s.openedByStaffId ? `&staff=${s.openedByStaffId}` : ""}`, label: tr("session.backReports") } : { href: `/app/${slug}/floor`, label: tr("session.backFloor") };
   const closer = [...timeline].reverse().find((e) => e.action === "session.pay" || e.action === "session.cancel")?.actor;
-  const fmt = (d: Date) => formatLocal(d, tz, "es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const fmt = (d: Date) => formatLocal(d, tz, intl, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const time = (d: Date) => formatLocal(d, tz, intl);
+  const employee = (id: string) => names.get(id) ?? tr("session.employee");
 
   return (
     <>
@@ -66,17 +72,17 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
       <PageHeader
         title={
           <span className="flex flex-wrap items-center gap-3">
-            Mesa {s.table.code}
+            {tr("tableCode", { code: s.table.code })}
             <Badge variant={st.variant} className="text-sm" data-testid="session-status">
               {st.label}
             </Badge>
           </span>
         }
-        description={`${s.menuNameSnapshot}${s.priceLabelSnapshot ? ` · ${s.priceLabelSnapshot}` : ""} · abierta el ${fmt(s.openedAt)}`}
+        description={`${s.menuNameSnapshot}${s.priceLabelSnapshot ? ` · ${s.priceLabelSnapshot}` : ""} · ${tr("session.openedOn", { date: fmt(s.openedAt) })}`}
         actions={
           can(r.role, "reports.view") && s.openedByStaffId ? (
             <Button asChild variant="secondary">
-              <Link href={`/app/${slug}/reports?tab=staff&staff=${s.openedByStaffId}`}>Informe de {names.get(s.openedByStaffId) ?? "camarero"}</Link>
+              <Link href={`/app/${slug}/reports?tab=staff&staff=${s.openedByStaffId}`}>{tr("session.reportOf", { name: names.get(s.openedByStaffId) ?? tr("session.waiterFallback") })}</Link>
             </Button>
           ) : null
         }
@@ -85,25 +91,25 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
           <section className="surface-card grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
-            <Info label="Comensales" value={String(s.adults + s.children + s.infants)} hint={`${s.adults} adultos · ${s.children} niños · ${s.infants} bebés`} />
-            <Info label="Duración" value={duration(s.openedAt, s.closedAt ?? t)} hint={s.closedAt ? `cerrada ${fmt(s.closedAt)}` : "en curso"} />
-            <Info label="Abrió" value={s.openedByStaffId ? names.get(s.openedByStaffId) ?? "Empleado" : "Backoffice"} hint={fmt(s.openedAt)} />
-            <Info label="Cerró" value={s.closedByStaffId ? names.get(s.closedByStaffId) ?? "Empleado" : s.closedAt ? closer ?? "Backoffice" : "—"} hint={s.closedAt ? fmt(s.closedAt) : "—"} />
+            <Info label={tr("session.guests")} value={String(s.adults + s.children + s.infants)} hint={tr("session.guestsHint", { adults: s.adults, children: s.children, infants: s.infants })} />
+            <Info label={tr("session.durationLabel")} value={duration(tr, s.openedAt, s.closedAt ?? t)} hint={s.closedAt ? tr("session.closedAt", { date: fmt(s.closedAt) }) : tr("session.ongoing")} />
+            <Info label={tr("session.openedBy")} value={s.openedByStaffId ? employee(s.openedByStaffId) : tr("backoffice")} hint={fmt(s.openedAt)} />
+            <Info label={tr("session.closedBy")} value={s.closedByStaffId ? employee(s.closedByStaffId) : s.closedAt ? closer ?? tr("backoffice") : "—"} hint={s.closedAt ? fmt(s.closedAt) : "—"} />
           </section>
 
           <section className="surface-card p-5">
-            <h2 className="mb-4 font-display text-xl">Rondas</h2>
+            <h2 className="mb-4 font-display text-xl">{tr("session.rounds")}</h2>
             {s.orders.length === 0 ? (
-              <p className="text-sm text-muted">No se ha enviado ninguna ronda.</p>
+              <p className="text-sm text-muted">{tr("session.noRounds")}</p>
             ) : (
               <div className="space-y-4">
                 {s.orders.map((o) => (
                   <div key={o.id} className="rounded-xl border border-border p-4">
                     <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
-                      <b className="font-medium">{o.sentByStaffId ? "Añadido por camarero" : `Ronda ${o.roundNumber}`}</b>
-                      <span className="tabular text-muted">{formatLocal(o.sentAt, tz)}</span>
-                      {o.sentByStaffId && <span className="text-xs text-muted">· {names.get(o.sentByStaffId) ?? "Empleado"}</span>}
-                      {o.status === "CANCELLED" && <Badge variant="danger">Anulada</Badge>}
+                      <b className="font-medium">{o.sentByStaffId ? tr("session.addedByWaiter") : tr("session.round", { n: o.roundNumber })}</b>
+                      <span className="tabular text-muted">{time(o.sentAt)}</span>
+                      {o.sentByStaffId && <span className="text-xs text-muted">· {employee(o.sentByStaffId)}</span>}
+                      {o.status === "CANCELLED" && <Badge variant="danger">{tr("session.cancelled")}</Badge>}
                       <span className="ml-auto font-mono text-xs text-subtle">{o.shortCode}</span>
                     </div>
                     <ul className="divide-y divide-border text-sm">
@@ -116,7 +122,7 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
                             {i.note && <span className="block text-xs text-muted">“{i.note}”</span>}
                           </span>
                           {i.priceMode !== "INCLUDED" && i.unitPrice > 0 && <span className="tabular text-xs text-muted">{formatMoney(i.unitPrice * i.qty)}</span>}
-                          <Badge variant={i.status === "CANCELLED" ? "danger" : i.status === "SERVED" ? "success" : i.status === "READY" ? "info" : "neutral"}>{ITEM_STATUS[i.status] ?? i.status}</Badge>
+                          <Badge variant={i.status === "CANCELLED" ? "danger" : i.status === "SERVED" ? "success" : i.status === "READY" ? "info" : "neutral"}>{label(tr, "session.itemStatus", i.status)}</Badge>
                         </li>
                       ))}
                     </ul>
@@ -127,14 +133,14 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
           </section>
 
           <section className="surface-card p-5">
-            <h2 className="mb-4 font-display text-xl">Línea de tiempo</h2>
+            <h2 className="mb-4 font-display text-xl">{tr("session.timeline")}</h2>
             <SessionTimeline entries={timeline} timezone={tz} />
           </section>
         </div>
 
         <div className="space-y-6">
           <section className="surface-card p-5">
-            <h2 className="mb-4 font-display text-xl">Cuenta</h2>
+            <h2 className="mb-4 font-display text-xl">{tr("session.bill")}</h2>
             <ul className="space-y-1.5 text-sm">
               {bill.lines.map((l, i) => (
                 <li key={i} className="flex gap-3">
@@ -152,20 +158,20 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
               ))}
             </ul>
             <div className="mt-4 flex items-baseline justify-between border-t border-border pt-3">
-              <span className="text-muted">Total</span>
+              <span className="text-muted">{tc("total")}</span>
               <span className="tabular font-display text-2xl" data-testid="session-total">
                 {formatMoney(bill.total)}
               </span>
             </div>
             <p className="mt-1 text-right text-xs text-subtle">
-              IVA {bill.vatRate}% incluido: {formatMoney(bill.vatAmount)}
+              {tr("session.vat", { rate: String(bill.vatRate), amount: formatMoney(bill.vatAmount) })}
             </p>
             {s.payments.length > 0 && (
               <ul className="mt-4 space-y-1 border-t border-border pt-3 text-sm">
                 {s.payments.map((p) => (
                   <li key={p.id} className="flex gap-2">
                     <span className="flex-1 text-muted">
-                      {METHOD_LABEL[p.method] ?? p.method} · {p.staffId ? names.get(p.staffId) ?? "Empleado" : "Backoffice"} · {formatLocal(p.paidAt, tz)}
+                      {label(tr, "session.method", p.method)} · {p.staffId ? employee(p.staffId) : tr("backoffice")} · {time(p.paidAt)}
                     </span>
                     <span className="tabular">{formatMoney(p.amount)}</span>
                   </li>
@@ -175,9 +181,9 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
           </section>
 
           <section className="surface-card p-5">
-            <h2 className="mb-4 font-display text-xl">Dispositivos</h2>
+            <h2 className="mb-4 font-display text-xl">{tr("session.devices")}</h2>
             {s.devices.length === 0 ? (
-              <p className="text-sm text-muted">Ningún dispositivo se unió a esta mesa.</p>
+              <p className="text-sm text-muted">{tr("session.noDevices")}</p>
             ) : (
               <ul className="space-y-2 text-sm">
                 {s.devices.map((d) => (
@@ -185,12 +191,12 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
                     {d.kind === "KIOSK" ? <Tablet className="size-4 text-muted" /> : <Smartphone className="size-4 text-muted" />}
                     <span className="flex-1 truncate">
                       {d.emoji ? `${d.emoji} ` : ""}
-                      {d.nickname ?? (d.kind === "KIOSK" ? "Tablet de mesa" : "Comensal")}
+                      {d.nickname ?? (d.kind === "KIOSK" ? tr("join.KIOSK") : tr("diner"))}
                       <span className="block text-xs text-subtle">
-                        {JOIN_LABEL[d.joinedVia] ?? d.joinedVia} · {formatLocal(d.joinedAt, tz)}
+                        {label(tr, "join", d.joinedVia)} · {time(d.joinedAt)}
                       </span>
                     </span>
-                    {d.revokedAt ? <Badge>Desconectado</Badge> : <Badge variant="success">Activo</Badge>}
+                    {d.revokedAt ? <Badge>{tr("session.disconnected")}</Badge> : <Badge variant="success">{tc("active")}</Badge>}
                   </li>
                 ))}
               </ul>
@@ -199,18 +205,26 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
 
           {s.waiterCalls.length > 0 && (
             <section className="surface-card p-5">
-              <h2 className="mb-4 font-display text-xl">Avisos al camarero</h2>
+              <h2 className="mb-4 font-display text-xl">{tr("session.calls")}</h2>
               <ul className="space-y-2 text-sm">
                 {s.waiterCalls.map((c) => (
                   <li key={c.id} className="flex items-center gap-2">
                     <span className="flex-1">
-                      {CALL_REASON_LABEL[c.reason] ?? c.reason}
+                      {label(tr, "session.callReason", c.reason)}
                       <span className="block text-xs text-subtle">
-                        {formatLocal(c.createdAt, tz)}
-                        {c.resolvedAt ? (c.resolvedByStaffId ? ` · atendido en ${duration(c.createdAt, c.resolvedAt)} por ${names.get(c.resolvedByStaffId) ?? "empleado"}` : " · cerrado al cerrar la mesa") : ""}
+                        {time(c.createdAt)}
+                        {c.resolvedAt
+                          ? ` · ${c.resolvedByStaffId ? tr("session.callResolved", { duration: duration(tr, c.createdAt, c.resolvedAt), name: names.get(c.resolvedByStaffId) ?? tr("session.employeeLower") }) : tr("session.callAutoClosed")}`
+                          : ""}
                       </span>
                     </span>
-                    {c.status !== "RESOLVED" ? <Badge variant="danger">Pendiente</Badge> : c.resolvedByStaffId ? <Badge variant="success">Atendido</Badge> : <Badge>Cerrado</Badge>}
+                    {c.status !== "RESOLVED" ? (
+                      <Badge variant="danger">{tr("session.callPending")}</Badge>
+                    ) : c.resolvedByStaffId ? (
+                      <Badge variant="success">{tr("session.callAttended")}</Badge>
+                    ) : (
+                      <Badge>{tr("session.callClosed")}</Badge>
+                    )}
                   </li>
                 ))}
               </ul>

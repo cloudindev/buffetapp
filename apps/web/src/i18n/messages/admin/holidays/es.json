@@ -1,1 +1,78 @@
-{}
+{
+  "meta": {
+    "title": "Festivos"
+  },
+  "header": {
+    "description": "Los días festivos y sus vísperas pueden tener un precio de buffet distinto. Configura aquí el calendario de tu local; las tarifas se ajustan en «Menús de buffet»."
+  },
+  "loading": "Cargando festivos",
+  "scopes": {
+    "NATIONAL": {
+      "label": "Nacional",
+      "hint": "Toda España"
+    },
+    "REGIONAL": {
+      "label": "Autonómico",
+      "hint": "Tu comunidad autónoma"
+    },
+    "LOCAL": {
+      "label": "Local",
+      "hint": "Tu municipio"
+    }
+  },
+  "relative": {
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "days": "En {n} días",
+    "weeks": "{n, plural, one {En 1 semana} other {En # semanas}}",
+    "months": "{n, plural, one {En 1 mes} other {En # meses}}"
+  },
+  "toast": {
+    "preloaded": "{created} festivos añadidos",
+    "preloadedSkipped": "{created} festivos añadidos ({skipped} ya estaban)",
+    "preloadedNone": "Ya tenías todos los festivos del calendario",
+    "deleted": "Festivo eliminado",
+    "updated": "Festivo actualizado",
+    "added": "Festivo añadido"
+  },
+  "list": {
+    "yearAria": "Año",
+    "preload": "Precargar festivos",
+    "add": "Añadir festivo",
+    "emptyTitle": "Sin festivos en {year}",
+    "emptyDescription": "Precarga los festivos nacionales, de Asturias y de Oviedo, o añade los de tu localidad a mano.",
+    "past": "Pasado",
+    "today": "Hoy",
+    "dateLine": "{date} · víspera {eve}",
+    "dateLineEveHoliday": "{date} · víspera {eve} (también festivo)",
+    "actionsAria": "Acciones de {name}",
+    "deleteConfirm": "¿Eliminar «{name}» ({date})?"
+  },
+  "upcoming": {
+    "title": "Próximos días especiales",
+    "empty": "No hay festivos próximos en el calendario. Añádelos para que las tarifas de festivo y víspera se apliquen solas.",
+    "holiday": "Festivo · {name}",
+    "eveOf": "Víspera de {name}"
+  },
+  "info": {
+    "eves": "<b>Las vísperas se calculan solas.</b> El día anterior a cada festivo cuenta como víspera; no hace falta darlo de alta.",
+    "rates": "En «Menús de buffet», cada tarifa puede aplicarse solo en festivos, excluirlos, o incluir o excluir las vísperas (por ejemplo, precio de fin de semana la noche antes de un festivo).",
+    "live": "Los cambios se aplican al momento: el precio se calcula al abrir cada mesa."
+  },
+  "scopesTitle": "Ámbitos",
+  "dialog": {
+    "editTitle": "Editar festivo",
+    "newTitle": "Nuevo festivo",
+    "description": "Un día por festivo. Si cae en domingo y tu comunidad lo traslada al lunes, añade el lunes.",
+    "date": "Fecha",
+    "dateHint": "{date} · víspera el {eve}",
+    "namePlaceholder": "San Mateo",
+    "scope": "Ámbito"
+  },
+  "errors": {
+    "duplicate": "Ya hay un festivo ese día: «{name}»",
+    "invalidDate": "Fecha no válida",
+    "nameRequired": "Pon un nombre al festivo",
+    "nameMax": "Máximo 80 caracteres"
+  }
+}

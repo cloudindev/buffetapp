@@ -1,1 +1,283 @@
-{}
+{
+  "meta": {
+    "title": "餐厅平面图",
+    "sessionTitle": "餐桌详情"
+  },
+  "header": {
+    "title": "餐厅平面图",
+    "description": "实时查看每张餐桌的状态。切换到编辑模式，在平面图上拖动餐桌即可摆放。"
+  },
+  "loadingAria": "正在加载餐厅平面图",
+  "tableCode": "餐桌 {code}",
+  "backoffice": "后台",
+  "diner": "顾客",
+  "errors": {
+    "tableNotFound": "未找到餐桌",
+    "zoneNotFound": "未找到区域",
+    "minSeats": "至少 1 个座位",
+    "maxSeats": "最多 40 个座位"
+  },
+  "shapes": {
+    "SQUARE": "方形",
+    "ROUND": "圆形",
+    "RECT": "长方形"
+  },
+  "calls": {
+    "HELP": "求助",
+    "DRINKS": "饮料",
+    "BILL": "结账",
+    "OTHER": "呼叫"
+  },
+  "join": {
+    "KIOSK": "桌面平板",
+    "QR_PIN": "二维码 + PIN",
+    "NFC_SUN": "NFC",
+    "STAFF": "服务员",
+    "CODE_PIN": "代码 + PIN"
+  },
+  "state": {
+    "free": "空闲",
+    "open": "已开台",
+    "pending": "厨房制作中",
+    "bill": "请求结账",
+    "call": "呼叫",
+    "ready": "{n} 份已备好",
+    "inKitchen": "制作中",
+    "freeSeats": "空闲 · {seats}",
+    "mergedInto": "已并入 {code}"
+  },
+  "time": {
+    "minutes": "{m} 分钟",
+    "hours": "{h} 小时 {mm} 分",
+    "ago": "{time}前",
+    "since": "自 {time} 起"
+  },
+  "zones": {
+    "none": "无区域",
+    "default": "大厅"
+  },
+  "empty": {
+    "title": "还没有餐桌",
+    "description": "先创建店内的餐桌和区域，之后即可在平面图上拖动摆放。",
+    "action": "创建餐桌"
+  },
+  "toolbar": {
+    "modeAria": "平面图模式",
+    "live": "实时",
+    "edit": "编辑平面图",
+    "summary": "<b>{open}</b> 桌已开台 · <b>{guests}</b> 位顾客 · <b>{free}</b> 桌空闲",
+    "calls": "{n, plural, other {# 个呼叫}}",
+    "arrange": "按网格排列"
+  },
+  "zoneBar": {
+    "aria": "区域",
+    "add": "区域",
+    "rename": "重命名",
+    "delete": "删除区域"
+  },
+  "canvas": {
+    "emptyEdit": "此区域没有餐桌。可从其他区域的面板将餐桌移到这里，或在<link>餐桌与二维码</link>中创建。",
+    "emptyLive": "此区域没有餐桌。请在<link>餐桌与二维码</link>中创建。",
+    "tableAria": "餐桌 {code}：{state}",
+    "tableAriaGuests": "餐桌 {code}：{state}，{n} 位顾客",
+    "editHint": "拖动餐桌进行摆放（自动对齐 20 px 网格）。选中餐桌后可用方向键移动；按住 Shift 每次移动 100 px。"
+  },
+  "panel": {
+    "aria": "餐桌详情",
+    "hintLive": "选择一张餐桌，查看其服务情况：顾客、轮次、账单和设备。",
+    "hintEdit": "选择一张餐桌，修改其形状、座位数或区域。",
+    "close": "关闭面板"
+  },
+  "toast": {
+    "zoneRenamed": "区域已重命名",
+    "zoneCreated": "区域已创建",
+    "zoneDeleted": "区域已删除。其餐桌变为无区域。",
+    "tableMoved": "餐桌 {code} 已移至 {zone}"
+  },
+  "save": {
+    "idle": "更改会自动保存",
+    "pending": "有未保存的更改…",
+    "saved": "平面图已保存",
+    "error": "无法保存"
+  },
+  "edit": {
+    "position": "位置 {x} × {y} px",
+    "shape": "形状",
+    "shapeAria": "餐桌形状",
+    "seats": "座位",
+    "removeSeat": "减少座位",
+    "addSeat": "增加座位",
+    "zone": "区域",
+    "zoneHint": "更改后，餐桌会移到该区域的标签页。",
+    "tablesLink": "在“餐桌与二维码”中设置代码、二维码和 NFC"
+  },
+  "live": {
+    "free": "空闲餐桌 · {seats} 个座位。",
+    "openFromStaff": "在服务员平板上开台",
+    "merged": "此桌已并入餐桌 {code}，其服务在该桌处理。",
+    "viewHost": "查看餐桌 {code}",
+    "guests": "顾客",
+    "adultsShort": "{n} 成人",
+    "children": "{n} 儿童",
+    "infants": "{n} 婴儿",
+    "time": "用餐时长",
+    "rounds": "轮次",
+    "lastRound": "上一轮在 {time}前",
+    "noRounds": "暂无轮次",
+    "dishes": "菜品",
+    "inKitchen": "{n} 份制作中",
+    "ready": "{n} 份已备好",
+    "nothingPending": "无待处理",
+    "menu": "套餐",
+    "openedBy": "开台人",
+    "viewReport": "查看报表",
+    "billTotal": "账单总额",
+    "paid": "已收 {amount}",
+    "calls": "呼叫",
+    "devices": "已连接设备（{n}）",
+    "noDevices": "没有设备加入。",
+    "timeline": "详情与时间线"
+  },
+  "pin": {
+    "label": "手机加入用 PIN 码",
+    "retry": "加载失败。重试",
+    "changesIn": "更换倒计时<br></br>{n} 分钟"
+  },
+  "kiosk": {
+    "linked": "已绑定的自助点餐平板：<b>{name}</b>",
+    "online": "在线",
+    "offline": "离线"
+  },
+  "zoneDialog": {
+    "deleteTitle": "删除区域“{name}”",
+    "deleteDescription": "此区域的餐桌不会被删除：它们会变为“无区域”并保留原位置。",
+    "renameTitle": "重命名区域",
+    "newTitle": "新建区域",
+    "example": "例如：大厅、露台、包间。"
+  },
+  "session": {
+    "status": {
+      "OPEN": "已开台",
+      "BILL_REQUESTED": "请求结账",
+      "PAID": "已结账",
+      "CANCELLED": "已作废"
+    },
+    "itemStatus": {
+      "PENDING": "待处理",
+      "PREPARING": "制作中",
+      "READY": "已备好",
+      "SERVED": "已上菜",
+      "CANCELLED": "已取消"
+    },
+    "method": {
+      "CASH": "现金",
+      "CARD": "银行卡",
+      "OTHER": "其他"
+    },
+    "callReason": {
+      "HELP": "求助",
+      "DRINKS": "饮料",
+      "BILL": "结账",
+      "OTHER": "其他"
+    },
+    "duration": {
+      "minutes": "{m} 分钟",
+      "hours": "{h} 小时 {mm} 分钟"
+    },
+    "backReports": "返回报表",
+    "backFloor": "返回平面图",
+    "openedOn": "开台于 {date}",
+    "reportOf": "{name} 的报表",
+    "waiterFallback": "服务员",
+    "guests": "顾客",
+    "guestsHint": "{adults} 成人 · {children} 儿童 · {infants} 婴儿",
+    "durationLabel": "时长",
+    "closedAt": "关台于 {date}",
+    "ongoing": "进行中",
+    "openedBy": "开台人",
+    "closedBy": "关台人",
+    "employee": "员工",
+    "employeeLower": "员工",
+    "rounds": "轮次",
+    "noRounds": "尚未发送任何轮次。",
+    "addedByWaiter": "服务员添加",
+    "round": "第 {n} 轮",
+    "cancelled": "已作废",
+    "timeline": "时间线",
+    "bill": "账单",
+    "vat": "含增值税 {rate}%：{amount}",
+    "devices": "设备",
+    "noDevices": "没有设备加入此桌。",
+    "disconnected": "已断开",
+    "calls": "呼叫服务员",
+    "callResolved": "{name} 在 {duration} 内处理",
+    "callAutoClosed": "随餐桌关闭",
+    "callPending": "待处理",
+    "callAttended": "已处理",
+    "callClosed": "已关闭"
+  },
+  "timeline": {
+    "empty": "此餐桌没有记录任何事件。",
+    "system": "系统"
+  },
+  "audit": {
+    "session": {
+      "open": "开台",
+      "update_guests": "修改了顾客人数",
+      "change_menu": "更换了套餐",
+      "move_table": "换桌",
+      "merge_table": "合并餐桌",
+      "request_bill": "请求结账",
+      "pay": "收款并关台",
+      "cancel": "作废餐桌",
+      "reopen": "重新开台",
+      "pin_rotated": "餐桌 PIN 码已更换"
+    },
+    "device": {
+      "join": "设备已加入",
+      "join_failed": "加入失败",
+      "kick": "移除了设备",
+      "pair": "配对了设备",
+      "revoke": "撤销了设备",
+      "assign": "将平板分配给餐桌"
+    },
+    "round": {
+      "sent": "发送了一轮"
+    },
+    "order": {
+      "item_cancel": "取消了一项",
+      "item_status": "更改了菜品状态",
+      "served": "标记为已上菜"
+    },
+    "extra": {
+      "add": "添加了附加费用",
+      "void": "作废了附加费用"
+    },
+    "discount": {
+      "add": "应用了折扣",
+      "remove": "移除了折扣"
+    },
+    "call": {
+      "create": "呼叫服务员",
+      "resolve": "处理了呼叫"
+    },
+    "print": {
+      "reprint": "重新打印了厨房单",
+      "test": "打印了测试页"
+    },
+    "table": {
+      "qr_rotate": "重新生成了二维码",
+      "nfc_register": "登记了 NFC 标签"
+    },
+    "product": {
+      "sold_out": "标记为已售罄"
+    },
+    "staff": {
+      "create": "新增员工",
+      "pin_reset": "重置了 PIN 码",
+      "deactivate": "停用了员工",
+      "login": "使用 PIN 码登录",
+      "login_failed": "PIN 码错误"
+    }
+  }
+}

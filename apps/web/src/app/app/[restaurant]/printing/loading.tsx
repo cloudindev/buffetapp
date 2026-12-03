@@ -1,8 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { getAdminT } from "@/i18n/admin";
 
-export default function Loading() {
+export default async function Loading() {
+  const t = await getAdminT("printing");
   return (
-    <div aria-busy="true" aria-label="Cargando impresión">
+    <div aria-busy="true" aria-label={t("loading")}>
       <div className="mb-6 pl-12 md:pl-0">
         <Skeleton className="h-10 w-44" />
         <Skeleton className="mt-3 h-4 w-full max-w-xl" />

@@ -5,9 +5,13 @@ import { can } from "@/lib/permissions";
 import { buildReport, resolveRange, staffSessions, REPORT_TABS, type ReportTab } from "@/server/services/reports";
 import { PageHeader } from "@/components/backoffice/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
+import { getAdminT } from "@/i18n/admin";
 import { ReportsView } from "./reports-view";
 
-export const metadata = { title: "Informes" };
+export async function generateMetadata() {
+  const t = await getAdminT("reports");
+  return { title: t("meta.title") };
+}
 
 type SP = { tab?: string; preset?: string; from?: string; to?: string; staff?: string };
 
@@ -15,10 +19,11 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
   const [{ restaurant: slug }, sp] = await Promise.all([params, searchParams]);
   const r = await requireRestaurant(slug);
   if (!can(r.role, "reports.view")) {
+    const t = await getAdminT("reports");
     return (
       <>
-        <PageHeader title="Informes" />
-        <EmptyState icon={<ShieldAlert />} title="Sin acceso a informes" description="Tu rol no incluye el permiso para ver informes. Pide acceso al propietario de la cuenta." />
+        <PageHeader title={t("title")} />
+        <EmptyState icon={<ShieldAlert />} title={t("noAccess.title")} description={t("noAccess.description")} />
       </>
     );
   }

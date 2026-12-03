@@ -1,8 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { getAdminT } from "@/i18n/admin";
 
-export default function Loading() {
+export default async function Loading() {
+  const t = await getAdminT("holidays");
   return (
-    <div aria-busy="true" aria-label="Cargando festivos">
+    <div aria-busy="true" aria-label={t("loading")}>
       <Skeleton className="mb-2 h-10 w-44" />
       <Skeleton className="mb-6 h-4 w-full max-w-xl" />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">

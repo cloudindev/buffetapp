@@ -2,13 +2,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronsUpDown, CreditCard, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search, Store, ExternalLink, ShieldCheck } from "lucide-react";
 import { BrandLogo, BrandMark } from "@/components/brand";
 import { AdminLocaleMenuItems } from "./admin-locale-switcher";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
 import { cn, initials } from "@/lib/utils";
-import { ROLE_LABEL } from "@/lib/permissions";
 import { NAV } from "./nav";
 import { switchOrg } from "./actions";
 
@@ -22,6 +22,8 @@ type Props = {
 };
 
 export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) {
+  const t = useTranslations("admin.shell");
+  const tc = useTranslations("admin.common");
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
@@ -42,7 +44,7 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
         <Link href={`${base}/dashboard`} className="flex items-center gap-2 overflow-hidden" aria-label="BuffetApp">
           {collapsed ? <BrandLogo className="size-7 shrink-0" /> : <BrandMark className="h-7 shrink-0" />}
         </Link>
-        <button onClick={toggle} className="hidden size-8 place-items-center rounded-lg text-subtle hover:bg-surface-2 hover:text-text md:grid" aria-label={collapsed ? "Expandir menú" : "Contraer menú"}>
+        <button onClick={toggle} className="hidden size-8 place-items-center rounded-lg text-subtle hover:bg-surface-2 hover:text-text md:grid" aria-label={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}>
           {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
         </button>
       </div>
@@ -63,7 +65,7 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-64">
-          <DropdownMenuLabel>Restaurantes</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("sidebar.restaurants")}</DropdownMenuLabel>
           {restaurants.map((r) => (
             <DropdownMenuItem key={r.id} onSelect={() => router.push(`/app/${r.slug}/dashboard`)}>
               <Store /> {r.name}
@@ -71,13 +73,13 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
           ))}
           {(role === "OWNER" || role === "ADMIN") && (
             <DropdownMenuItem onSelect={() => router.push("/app/new-restaurant")}>
-              <Plus /> Nuevo restaurante
+              <Plus /> {t("sidebar.newRestaurant")}
             </DropdownMenuItem>
           )}
           {orgs.length > 1 && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel>Organizaciones</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("sidebar.organizations")}</DropdownMenuLabel>
               {orgs.map((o) => (
                 <DropdownMenuItem key={o.organizationId} onSelect={async () => { await switchOrg(o.organizationId); router.push("/app"); router.refresh(); }}>
                   {o.name}
@@ -95,7 +97,7 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
         <Search className="size-4" />
         {!collapsed && (
           <>
-            <span className="flex-1 text-left">Buscar…</span>
+            <span className="flex-1 text-left">{tc("searchPlaceholder")}</span>
             <kbd className="rounded border border-border px-1.5 text-[10px]">⌘K</kbd>
           </>
         )}
@@ -104,8 +106,9 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
       <nav className="flex flex-1 flex-col gap-4 overflow-y-auto py-2" aria-label="Backoffice">
         {NAV.map((g) => (
           <div key={g.section} className="flex flex-col gap-0.5">
-            {!collapsed && <span className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-subtle">{g.section}</span>}
-            {g.items.map(({ href, label, icon: Icon }) => {
+            {!collapsed && <span className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-subtle">{t(`nav.sections.${g.section}`)}</span>}
+            {g.items.map(({ id, href, icon: Icon }) => {
+              const label = t(`nav.items.${id}.label`);
               const active = pathname.startsWith(`${base}/${href}`);
               return (
                 <Link
@@ -132,7 +135,7 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
       <div className="flex flex-col gap-1 border-t border-border pt-2">
         {!collapsed && (
           <div className="flex gap-1 px-1 pb-1">
-            {[["/staff", "Camarero"], ["/kds", "Cocina"], ["/cashier", "Caja"]].map(([h, l]) => (
+            {[["/staff", t("sidebar.apps.waiter")], ["/kds", t("sidebar.apps.kitchen")], ["/cashier", t("sidebar.apps.cashier")]].map(([h, l]) => (
               <a key={h} href={h} target="_blank" rel="noreferrer" className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-border py-1.5 text-[11px] text-muted hover:bg-surface-2 hover:text-text">
                 {l} <ExternalLink className="size-3" />
               </a>
@@ -145,7 +148,7 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
             {!collapsed && (
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm">{user.name}</span>
-                <span className="block truncate text-xs text-subtle">{ROLE_LABEL[role as keyof typeof ROLE_LABEL]}</span>
+                <span className="block truncate text-xs text-subtle">{t(`roles.${role}`)}</span>
               </span>
             )}
           </DropdownMenuTrigger>
@@ -153,17 +156,17 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
             <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
             {role === "OWNER" && (
               <DropdownMenuItem onSelect={() => router.push("/app/billing")}>
-                <CreditCard /> Plan y facturación
+                <CreditCard /> {t("sidebar.billing")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem onSelect={() => router.push("/app/account")}>
-              <ShieldCheck /> Cuenta y seguridad
+              <ShieldCheck /> {t("sidebar.account")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <AdminLocaleMenuItems />
             <DropdownMenuSeparator />
             <DropdownMenuItem danger onSelect={async () => { await authClient.signOut(); router.push("/login"); }}>
-              <LogOut /> Cerrar sesión
+              <LogOut /> {t("sidebar.signOut")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -173,7 +176,7 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
 
   return (
     <>
-      <button className="fixed left-3 top-3 z-40 grid size-10 place-items-center rounded-full border border-border bg-surface md:hidden" onClick={() => setMobileOpen(true)} aria-label="Abrir menú">
+      <button className="fixed left-3 top-3 z-40 grid size-10 place-items-center rounded-full border border-border bg-surface md:hidden" onClick={() => setMobileOpen(true)} aria-label={t("sidebar.open")}>
         <PanelLeftOpen className="size-5" />
       </button>
       {mobileOpen && <div className="fixed inset-0 z-40 bg-black/60 md:hidden" onClick={() => setMobileOpen(false)} />}

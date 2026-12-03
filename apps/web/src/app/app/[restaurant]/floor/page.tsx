@@ -4,15 +4,20 @@ import { can } from "@/lib/permissions";
 import { computeBill } from "@/domain/bill";
 import { PageHeader } from "@/components/backoffice/page-header";
 import { LiveRefresh } from "@/components/backoffice/live-refresh";
+import { getAdminT } from "@/i18n/admin";
 import { FloorPlan, type FloorTableData } from "./floor-plan";
 
-export const metadata = { title: "Plano de sala" };
+export async function generateMetadata() {
+  const t = await getAdminT("floor");
+  return { title: t("meta.title") };
+}
 
 export default async function FloorPage({ params }: { params: Promise<{ restaurant: string }> }) {
   const { restaurant: slug } = await params;
   const r = await requireRestaurant(slug);
   const rid = r.restaurant.id;
   const t = await now();
+  const tr = await getAdminT("floor");
   const [zones, tables, sessions, calls, kiosks, staff] = await Promise.all([
     r.rdb.zone.findMany({ orderBy: { sortOrder: "asc" } }),
     r.rdb.table.findMany({ where: { active: true }, orderBy: [{ prefix: "asc" }, { number: "asc" }] }),
@@ -85,7 +90,7 @@ export default async function FloorPage({ params }: { params: Promise<{ restaura
   return (
     <>
       <LiveRefresh restaurantId={rid} />
-      <PageHeader title="Plano de sala" description="Estado de cada mesa en tiempo real. Cambia a modo edición para colocar las mesas arrastrándolas sobre el plano." />
+      <PageHeader title={tr("header.title")} description={tr("header.description")} />
       <FloorPlan
         restaurantId={rid}
         slug={r.restaurant.slug}

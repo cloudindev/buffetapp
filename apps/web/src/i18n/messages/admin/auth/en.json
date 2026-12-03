@@ -1,1 +1,73 @@
-{}
+{
+  "layout": {
+    "legal": "By continuing you accept the <legal>legal notice</legal> and the <privacy>privacy policy</privacy>.",
+    "quote": "“Since we started using BuffetApp, the kitchen knows exactly what to send out and the floor staff no longer run around with scraps of paper.”",
+    "quoteFooter": "Built for high-turnover all-you-can-eat buffets"
+  },
+  "google": "Continue with Google",
+  "fields": {
+    "email": "Email",
+    "password": "Password"
+  },
+  "login": {
+    "meta": { "title": "Sign in" },
+    "title": "Welcome back",
+    "subtitle": "Sign in to your restaurant's panel.",
+    "magicTab": "Email link",
+    "submit": "Sign in",
+    "magicSent": "We've sent you a sign-in link. Check your inbox (it expires in 15 minutes).",
+    "magicSubmit": "Send me a link",
+    "noAccount": "Don't have an account yet?",
+    "tryFree": "Try it free for 14 days",
+    "errors": {
+      "invalidCredentials": "Incorrect email or password",
+      "failed": "Couldn't sign in",
+      "magicFailed": "Couldn't send the link"
+    }
+  },
+  "twoFactor": {
+    "title": "Two-step verification",
+    "subtitle": "Enter the 6-digit code from your authenticator app.",
+    "code": "Code",
+    "submit": "Verify",
+    "invalidCode": "Incorrect code"
+  },
+  "signup": {
+    "meta": { "title": "Create account" },
+    "title": "Start for free",
+    "subtitle": "14-day free trial, no card required. Set up your buffet in an afternoon.",
+    "name": "Your name",
+    "passwordHint": "At least 8 characters",
+    "submit": "Create account",
+    "haveAccount": "Already have an account?",
+    "errors": {
+      "passwordTooShort": "Password must be at least 8 characters long",
+      "userExists": "An account with that email already exists",
+      "failed": "Couldn't create the account"
+    }
+  },
+  "onboarding": {
+    "meta": { "title": "Set up your restaurant" },
+    "title": "Set up your buffet",
+    "subtitle": "Three details and you're ready. You can change everything later.",
+    "step1": "1. Your company",
+    "orgName": "Company or organization name",
+    "orgNamePlaceholder": "Sakura Group",
+    "step2": "2. Your first restaurant",
+    "restaurantName": "Restaurant name",
+    "restaurantNamePlaceholder": "Sakura Oviedo",
+    "address": "Address",
+    "addressPlaceholder": "Calle Uría 10, Oviedo",
+    "timezone": "Time zone",
+    "step3": "3. Menu",
+    "demoAria": "Import demo template",
+    "demoTitle": "Import the demo menu template",
+    "demoDescription": "168 Japanese buffet dishes with allergens and translations, plus Infinity, Daily set menu and Takeaway menus. You can edit or delete it.",
+    "submitting": "Preparing your restaurant…",
+    "submit": "Create restaurant",
+    "defaultZone": "Dining room",
+    "errors": {
+      "nameTooShort": "Name too short"
+    }
+  }
+}

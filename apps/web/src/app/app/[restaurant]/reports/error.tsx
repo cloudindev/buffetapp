@@ -1,6 +1,8 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { PageError } from "@/components/backoffice/page-error";
 
 export default function ErrorPage({ error, reset, retry }: { error: Error & { digest?: string }; reset: () => void; retry?: () => void }) {
-  return <PageError title="Informes" error={error} retry={retry ?? reset} />;
+  const t = useTranslations("admin.reports");
+  return <PageError title={t("title")} error={error} retry={retry ?? reset} />;
 }

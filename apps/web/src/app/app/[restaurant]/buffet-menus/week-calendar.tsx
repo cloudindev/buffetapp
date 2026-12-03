@@ -1,19 +1,21 @@
 "use client";
 import { Layers } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { formatMoney } from "@/lib/money";
 import { formatHHmm } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { daySegments, safeMinutes } from "./lib";
-import { DAY_ABBR, RULE_COLORS, WEEK_ORDER, type PriceRuleDTO } from "./types";
+import { RULE_COLORS, WEEK_ORDER, type PriceRuleDTO } from "./types";
 
 const HOUR_PX = 36;
 
 /** Weekly view: 7 day columns (+ festivos) × hours, with the winning rule per time segment. */
 export function WeekCalendar({ rules, currency, onSelect }: { rules: PriceRuleDTO[]; currency: string; onSelect: (id: string) => void }) {
+  const t = useTranslations("admin.buffetMenus");
   const showHoliday = rules.some((r) => r.onHolidays === "ONLY" || (r.daysOfWeek.length === 0 && r.onHolidays !== "EXCLUDE"));
   const columns: { key: string; label: string; day: number | "holiday" }[] = [
-    ...WEEK_ORDER.map((d) => ({ key: String(d), label: DAY_ABBR[d]!, day: d as number })),
-    ...(showHoliday ? [{ key: "h", label: "Festivo", day: "holiday" as const }] : []),
+    ...WEEK_ORDER.map((d) => ({ key: String(d), label: t(`days.abbr.${d}`), day: d as number })),
+    ...(showHoliday ? [{ key: "h", label: t("calendar.holiday"), day: "holiday" as const }] : []),
   ];
   const segs = columns.map((c) => daySegments(rules, c.day));
   const all = segs.flat();
@@ -33,8 +35,8 @@ export function WeekCalendar({ rules, currency, onSelect }: { rules: PriceRuleDT
     <section aria-labelledby="cal-title" className="surface-card flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h3 id="cal-title" className="font-display text-xl">Semana tipo</h3>
-          <p className="text-sm text-muted">Qué franja se aplica cada día y hora en una semana sin festivos. Pulsa un bloque para editarlo.</p>
+          <h3 id="cal-title" className="font-display text-xl">{t("calendar.title")}</h3>
+          <p className="text-sm text-muted">{t("calendar.description")}</p>
         </div>
       </div>
       <div className="overflow-x-auto">
@@ -59,7 +61,13 @@ export function WeekCalendar({ rules, currency, onSelect }: { rules: PriceRuleDT
                 const color = RULE_COLORS[s.ruleIndex % RULE_COLORS.length]!;
                 const top = ((s.start - from) / 60) * HOUR_PX;
                 const h = ((s.end - s.start) / 60) * HOUR_PX;
-                const label = `${s.rule.label}: ${formatHHmm(s.start)}–${formatHHmm(s.end % 1440 === 0 ? 1440 : s.end)} · adulto ${formatMoney(s.rule.adultPrice, currency)}, niño ${formatMoney(s.rule.childPrice, currency)}${s.contested ? " · coincide con otras franjas, gana por prioridad" : ""}`;
+                const label = t(s.contested ? "calendar.blockContested" : "calendar.block", {
+                  label: s.rule.label,
+                  from: formatHHmm(s.start),
+                  to: formatHHmm(s.end % 1440 === 0 ? 1440 : s.end),
+                  adult: formatMoney(s.rule.adultPrice, currency),
+                  child: formatMoney(s.rule.childPrice, currency),
+                });
                 return (
                   <button
                     key={`${s.rule.id}-${s.start}`}
@@ -87,17 +95,17 @@ export function WeekCalendar({ rules, currency, onSelect }: { rules: PriceRuleDT
             <button key={r.id} type="button" onClick={() => onSelect(r.id)} className="flex items-center gap-1.5 hover:text-text">
               <span className="size-2.5 rounded-sm" style={{ background: RULE_COLORS[i % RULE_COLORS.length] }} aria-hidden />
               {r.label}
-              {!valid && <span className="text-danger">(horario no válido)</span>}
+              {!valid && <span className="text-danger">{t("calendar.invalidTime")}</span>}
             </button>
           );
         })}
       </div>
       {(anyContested || eveNotes.length > 0 || showHoliday) && (
         <ul className="flex flex-col gap-1 border-t border-border pt-3 text-xs text-subtle">
-          {anyContested && <li className="flex items-center gap-1.5"><Layers className="size-3" /> Varias franjas coinciden: se muestra la que gana por prioridad.</li>}
-          {showHoliday && <li>«Festivo»: cualquier festivo del calendario, con las franjas válidas todos los días o solo en festivos.</li>}
+          {anyContested && <li className="flex items-center gap-1.5"><Layers className="size-3" /> {t("calendar.contestedNote")}</li>}
+          {showHoliday && <li>{t("calendar.holidayNote")}</li>}
           {eveNotes.map((r) => (
-            <li key={r.id}>«{r.label}» {r.excludeHolidayEve ? "no se aplica en vísperas de festivo" : "también se aplica en vísperas de festivo"}.</li>
+            <li key={r.id}>{t(r.excludeHolidayEve ? "calendar.excludeEveNote" : "calendar.includeEveNote", { label: r.label })}</li>
           ))}
         </ul>
       )}

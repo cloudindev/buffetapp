@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AlertTriangle, CalendarClock, ChevronDown, Moon, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,8 +13,8 @@ import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { createPriceRule, deletePriceRule, updatePriceRule } from "./actions";
 import { IntInput, MoneyInput, TimeInput } from "./fields";
-import { daysLabel, isOvernight, ruleSummary } from "./lib";
-import { DAY_NAME, DAY_SHORT, HOLIDAY_LABEL, RULE_COLORS, TIME_RE, WEEK_ORDER, type MenuDTO, type PageData, type PriceRuleDTO } from "./types";
+import { dayName, daysLabel, isOvernight, ruleSummary } from "./lib";
+import { RULE_COLORS, TIME_RE, WEEK_ORDER, type MenuDTO, type PageData, type PriceRuleDTO } from "./types";
 import { WeekCalendar } from "./week-calendar";
 import { PriceSimulator } from "./simulator";
 
@@ -22,6 +23,7 @@ export function PricesTab({ menu, data }: { menu: MenuDTO; data: PageData }) {
   const [drafts, setDrafts] = useState<Record<string, PriceRuleDTO>>({});
   const [open, setOpen] = useState<Set<string>>(new Set());
   const { pending, act } = useAct();
+  const t = useTranslations("admin.buffetMenus");
   const rules = menu.priceRules.map((r) => drafts[r.id] ?? r);
   const toggle = (id: string, force?: boolean) =>
     setOpen((s) => {
@@ -42,19 +44,19 @@ export function PricesTab({ menu, data }: { menu: MenuDTO; data: PageData }) {
         <section aria-labelledby="rules-title" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h3 id="rules-title" className="font-display text-xl">Franjas de precio</h3>
-              <p className="text-sm text-muted">Días, horas y festivos en los que aplica cada precio. Si varias coinciden, gana la de mayor prioridad.</p>
+              <h3 id="rules-title" className="font-display text-xl">{t("prices.title")}</h3>
+              <p className="text-sm text-muted">{t("prices.description")}</p>
             </div>
-            <Button size="sm" loading={pending} onClick={() => act(createPriceRule({ restaurantId: data.restaurantId, menuId: menu.id }), "Franja añadida", (d) => toggle(d.id, true))}>
-              <Plus /> Añadir franja
+            <Button size="sm" loading={pending} onClick={() => act(createPriceRule({ restaurantId: data.restaurantId, menuId: menu.id }), t("prices.added"), (d) => toggle(d.id, true))}>
+              <Plus /> {t("prices.add")}
             </Button>
           </div>
           {rules.length === 0 ? (
             <EmptyState
               icon={<CalendarClock />}
-              title="Este menú aún no tiene precios"
-              description="Añade al menos una franja (por ejemplo «Mediodía L–V» de 13:00 a 16:30). Sin franjas no se puede abrir una mesa con este menú."
-              action={<Button loading={pending} onClick={() => act(createPriceRule({ restaurantId: data.restaurantId, menuId: menu.id }), "Franja añadida", (d) => toggle(d.id, true))}><Plus /> Añadir la primera franja</Button>}
+              title={t("prices.emptyTitle")}
+              description={t("prices.emptyDescription")}
+              action={<Button loading={pending} onClick={() => act(createPriceRule({ restaurantId: data.restaurantId, menuId: menu.id }), t("prices.added"), (d) => toggle(d.id, true))}><Plus /> {t("prices.addFirst")}</Button>}
             />
           ) : (
             <ul className="flex flex-col gap-2">
@@ -110,6 +112,7 @@ function tiedOverlaps(rules: PriceRuleDTO[]) {
 function PriceRuleCard({ rule, color, open, onToggle, restaurantId, currency, tie, onDraft }: { rule: PriceRuleDTO; color: string; open: boolean; onToggle: () => void; restaurantId: string; currency: string; tie?: string; onDraft: (r: PriceRuleDTO) => void }) {
   const { status, schedule, fieldErrors } = useAutosave((r: PriceRuleDTO) => updatePriceRule({ restaurantId, ...r }));
   const { pending, act } = useAct();
+  const t = useTranslations("admin.buffetMenus");
   const set = (patch: Partial<PriceRuleDTO>) => {
     const next = { ...rule, ...patch };
     onDraft(next);
@@ -118,7 +121,7 @@ function PriceRuleCard({ rule, color, open, onToggle, restaurantId, currency, ti
   const toggleDay = (d: number) => {
     const cur = rule.daysOfWeek.length ? rule.daysOfWeek : [0, 1, 2, 3, 4, 5, 6];
     const next = cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d];
-    if (next.length === 0) return void toast.info("Selecciona al menos un día");
+    if (next.length === 0) return void toast.info(t("prices.selectOneDay"));
     set({ daysOfWeek: next.length === 7 ? [] : next.sort() });
   };
   const sameTime = rule.startTime === rule.endTime;
@@ -131,33 +134,33 @@ function PriceRuleCard({ rule, color, open, onToggle, restaurantId, currency, ti
         <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={bodyId} className="flex min-w-0 flex-1 items-center gap-3 text-left">
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2">
-              <span className="truncate font-medium">{rule.label || "Sin nombre"}</span>
-              {isOvernight(rule) && <Moon className="size-3.5 shrink-0 text-info" aria-label="Cruza la medianoche" />}
-              {tie && <AlertTriangle className="size-3.5 shrink-0 text-warning" aria-label="Empate de prioridad" />}
+              <span className="truncate font-medium">{rule.label || t("untitled")}</span>
+              {isOvernight(rule) && <Moon className="size-3.5 shrink-0 text-info" aria-label={t("prices.overnightAria")} />}
+              {tie && <AlertTriangle className="size-3.5 shrink-0 text-warning" aria-label={t("prices.tieAria")} />}
             </span>
-            <span className="block truncate text-xs text-muted">{ruleSummary(rule)}</span>
+            <span className="block truncate text-xs text-muted">{ruleSummary(t, rule)}</span>
           </span>
           <span className="hidden text-right sm:block">
             <span className="block font-semibold tabular">{formatMoney(rule.adultPrice, currency)}</span>
-            <span className="block text-xs text-muted tabular">niño {formatMoney(rule.childPrice, currency)}</span>
+            <span className="block text-xs text-muted tabular">{t("prices.childPrice", { price: formatMoney(rule.childPrice, currency) })}</span>
           </span>
-          <Badge variant="outline" className="hidden md:inline-flex" title="Prioridad">P{rule.priority}</Badge>
+          <Badge variant="outline" className="hidden md:inline-flex" title={t("prices.priority")}>P{rule.priority}</Badge>
           <ChevronDown className={cn("size-4 shrink-0 text-subtle transition-transform", open && "rotate-180")} />
         </button>
       </div>
       {open && (
         <div id={bodyId} className="flex flex-col gap-5 border-t border-border p-4">
           <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
-            <Field label="Nombre de la franja" htmlFor={`label-${rule.id}`} error={fieldErrors.label}>
-              <Input id={`label-${rule.id}`} value={rule.label} maxLength={40} onChange={(e) => set({ label: e.target.value })} placeholder="Fin de semana" />
+            <Field label={t("prices.name")} htmlFor={`label-${rule.id}`} error={fieldErrors.label}>
+              <Input id={`label-${rule.id}`} value={rule.label} maxLength={40} onChange={(e) => set({ label: e.target.value })} placeholder={t("prices.namePlaceholder")} />
             </Field>
-            <Field label="Prioridad" htmlFor={`prio-${rule.id}`} hint="Mayor gana">
+            <Field label={t("prices.priority")} htmlFor={`prio-${rule.id}`} hint={t("prices.priorityHint")}>
               <IntInput id={`prio-${rule.id}`} value={rule.priority} min={-100} max={1000} onChange={(v) => v != null && set({ priority: v })} />
             </Field>
           </div>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">Días · <span className="font-normal text-muted">{daysLabel(rule.daysOfWeek)}</span></legend>
+            <legend className="mb-2 text-sm font-medium">{t("prices.days")} · <span className="font-normal text-muted">{daysLabel(t, rule.daysOfWeek)}</span></legend>
             <div className="flex flex-wrap items-center gap-1.5">
               {WEEK_ORDER.map((d) => {
                 const on = rule.daysOfWeek.length === 0 || rule.daysOfWeek.includes(d);
@@ -166,55 +169,57 @@ function PriceRuleCard({ rule, color, open, onToggle, restaurantId, currency, ti
                     key={d}
                     type="button"
                     aria-pressed={on}
-                    aria-label={DAY_NAME[d]}
+                    aria-label={dayName(t, d)}
                     onClick={() => toggleDay(d)}
                     className={cn("press grid size-10 place-items-center rounded-full border text-sm font-medium", on ? "border-accent/50 bg-accent-soft text-accent" : "border-border bg-surface-2 text-subtle hover:text-text")}
                   >
-                    {DAY_SHORT[d]}
+                    {t(`days.short.${d}`)}
                   </button>
                 );
               })}
               <span className="mx-1 h-6 w-px bg-border" aria-hidden />
-              {[
-                ["L–V", [1, 2, 3, 4, 5]],
-                ["L–J", [1, 2, 3, 4]],
-                ["Fin de semana", [0, 6]],
-                ["Todos", []],
-              ].map(([l, days]) => (
-                <Button key={l as string} type="button" size="sm" variant="ghost" onClick={() => set({ daysOfWeek: days as number[] })}>
-                  {l as string}
+              {(
+                [
+                  ["monFri", [1, 2, 3, 4, 5]],
+                  ["monThu", [1, 2, 3, 4]],
+                  ["weekend", [0, 6]],
+                  ["all", []],
+                ] as const
+              ).map(([k, days]) => (
+                <Button key={k} type="button" size="sm" variant="ghost" onClick={() => set({ daysOfWeek: [...days] })}>
+                  {t(`days.${k}`)}
                 </Button>
               ))}
             </div>
           </fieldset>
 
           <div className="grid grid-cols-2 gap-4 sm:max-w-xs">
-            <Field label="Desde" htmlFor={`start-${rule.id}`} error={fieldErrors.startTime}>
+            <Field label={t("prices.from")} htmlFor={`start-${rule.id}`} error={fieldErrors.startTime}>
               <TimeInput id={`start-${rule.id}`} value={rule.startTime} onChange={(v) => set({ startTime: v })} />
             </Field>
-            <Field label="Hasta" htmlFor={`end-${rule.id}`} error={fieldErrors.endTime ?? (sameTime ? "Inicio y fin no pueden coincidir" : undefined)}>
+            <Field label={t("prices.to")} htmlFor={`end-${rule.id}`} error={fieldErrors.endTime ?? (sameTime ? t("prices.sameTime") : undefined)}>
               <TimeInput id={`end-${rule.id}`} value={rule.endTime} onChange={(v) => set({ endTime: v })} />
             </Field>
           </div>
           {isOvernight(rule) && !sameTime && (
-            <p className="-mt-3 flex items-center gap-1.5 text-xs text-info"><Moon className="size-3.5" /> Cruza la medianoche: de {rule.startTime} a {rule.endTime} del día siguiente cuenta como servicio del día en que empieza.</p>
+            <p className="-mt-3 flex items-center gap-1.5 text-xs text-info"><Moon className="size-3.5" /> {t("prices.overnightHint", { start: rule.startTime, end: rule.endTime })}</p>
           )}
 
           <div className="grid grid-cols-3 gap-3">
-            <Field label="Adulto" htmlFor={`adult-${rule.id}`} error={fieldErrors.adultPrice}>
+            <Field label={t("adult")} htmlFor={`adult-${rule.id}`} error={fieldErrors.adultPrice}>
               <MoneyInput id={`adult-${rule.id}`} value={rule.adultPrice} currency={currency} onChange={(c) => c != null && set({ adultPrice: c })} />
             </Field>
-            <Field label="Niño" htmlFor={`child-${rule.id}`} error={fieldErrors.childPrice}>
+            <Field label={t("child")} htmlFor={`child-${rule.id}`} error={fieldErrors.childPrice}>
               <MoneyInput id={`child-${rule.id}`} value={rule.childPrice} currency={currency} onChange={(c) => c != null && set({ childPrice: c })} />
             </Field>
-            <Field label="Bebé" htmlFor={`infant-${rule.id}`} error={fieldErrors.infantPrice} hint={rule.infantPrice === 0 ? "Gratis" : undefined}>
+            <Field label={t("infant")} htmlFor={`infant-${rule.id}`} error={fieldErrors.infantPrice} hint={rule.infantPrice === 0 ? t("free") : undefined}>
               <MoneyInput id={`infant-${rule.id}`} value={rule.infantPrice} currency={currency} onChange={(c) => c != null && set({ infantPrice: c })} />
             </Field>
           </div>
 
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 text-sm font-medium">Festivos</legend>
-            <div role="radiogroup" aria-label="Festivos" className="inline-flex w-fit flex-wrap gap-1 rounded-2xl border border-border bg-surface-2 p-1">
+            <legend className="mb-2 text-sm font-medium">{t("prices.holidays")}</legend>
+            <div role="radiogroup" aria-label={t("prices.holidays")} className="inline-flex w-fit flex-wrap gap-1 rounded-2xl border border-border bg-surface-2 p-1">
               {(["ANY", "EXCLUDE", "ONLY"] as const).map((h) => (
                 <button
                   key={h}
@@ -224,25 +229,25 @@ function PriceRuleCard({ rule, color, open, onToggle, restaurantId, currency, ti
                   onClick={() => set({ onHolidays: h })}
                   className={cn("press rounded-xl px-3 py-1.5 text-sm", rule.onHolidays === h ? "bg-surface-3 text-text" : "text-muted hover:text-text")}
                 >
-                  {HOLIDAY_LABEL[h]}
+                  {t(`holidays.${h}`)}
                 </button>
               ))}
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <label className="flex items-start gap-3 rounded-xl border border-border p-3">
-                <Switch checked={rule.excludeHolidayEve} onCheckedChange={(v) => set({ excludeHolidayEve: v, includeHolidayEve: v ? false : rule.includeHolidayEve })} aria-label="No aplicar en vísperas de festivo" />
-                <span className="text-sm"><span className="font-medium">No aplicar en vísperas</span><span className="block text-xs text-muted">El día antes de un festivo esta franja no cuenta (p. ej. menú del día).</span></span>
+                <Switch checked={rule.excludeHolidayEve} onCheckedChange={(v) => set({ excludeHolidayEve: v, includeHolidayEve: v ? false : rule.includeHolidayEve })} aria-label={t("prices.excludeEveAria")} />
+                <span className="text-sm"><span className="font-medium">{t("prices.excludeEve")}</span><span className="block text-xs text-muted">{t("prices.excludeEveHint")}</span></span>
               </label>
               <label className="flex items-start gap-3 rounded-xl border border-border p-3">
-                <Switch checked={rule.includeHolidayEve} onCheckedChange={(v) => set({ includeHolidayEve: v, excludeHolidayEve: v ? false : rule.excludeHolidayEve })} aria-label="Aplicar también en vísperas de festivo" />
-                <span className="text-sm"><span className="font-medium">También en vísperas</span><span className="block text-xs text-muted">Aplica cualquier víspera de festivo aunque no sea uno de los días marcados («viernes noche y vísperas»).</span></span>
+                <Switch checked={rule.includeHolidayEve} onCheckedChange={(v) => set({ includeHolidayEve: v, excludeHolidayEve: v ? false : rule.excludeHolidayEve })} aria-label={t("prices.includeEveAria")} />
+                <span className="text-sm"><span className="font-medium">{t("prices.includeEve")}</span><span className="block text-xs text-muted">{t("prices.includeEveHint")}</span></span>
               </label>
             </div>
           </fieldset>
 
           {tie && (
             <p className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" /> Coincide con «{tie}» con la misma prioridad: ganará la que aparezca antes en la lista. Sube la prioridad de la que deba prevalecer.
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {t("prices.tieWarning", { other: tie })}
             </p>
           )}
 
@@ -254,10 +259,10 @@ function PriceRuleCard({ rule, color, open, onToggle, restaurantId, currency, ti
               variant="danger"
               loading={pending}
               onClick={() => {
-                if (confirm(`¿Eliminar la franja «${rule.label}»? Las mesas abiertas conservan el precio con el que se abrieron.`)) act(deletePriceRule(restaurantId, rule.id), "Franja eliminada");
+                if (confirm(t("prices.confirmDelete", { label: rule.label }))) act(deletePriceRule(restaurantId, rule.id), t("prices.deleted"));
               }}
             >
-              <Trash2 /> Eliminar franja
+              <Trash2 /> {t("prices.delete")}
             </Button>
           </div>
         </div>

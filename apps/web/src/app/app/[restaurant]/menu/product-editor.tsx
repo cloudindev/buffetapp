@@ -2,6 +2,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -10,7 +11,7 @@ import { SwitchField } from "@/components/ui/switch";
 import { Stepper } from "@/components/ui/stepper";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AllergenBadge, TagBadge, ALLERGEN_CODES, TAG_CODES, type AllergenCode, type TagCode } from "@/components/icons/allergen-icons";
-import { LOCALES, LOCALE_NAMES } from "@/i18n/config";
+import { LOCALES } from "@/i18n/config";
 import { centsToInput, parseMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { saveProduct, uploadProductImage } from "./actions";
@@ -40,6 +41,8 @@ export function ProductEditor({
   products: ProductRow[];
   onClose: () => void;
 }) {
+  const t = useTranslations("admin.menu");
+  const tc = useTranslations("admin.common");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [locale, setLocale] = useState<(typeof LOCALES)[number]>("es");
@@ -79,19 +82,19 @@ export function ProductEditor({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
-    if (!name.es.trim()) errs["name.es"] = "El nombre en español es obligatorio";
+    if (!name.es.trim()) errs["name.es"] = t("errors.nameEsRequired");
     let cents: number | null = null;
     if (price.trim()) {
       try {
         cents = parseMoney(price);
         if (cents < 0) throw new Error();
       } catch {
-        errs.aLaCartePrice = "Precio no válido (ej. 2,50)";
+        errs.aLaCartePrice = t("errors.priceInvalidExample");
       }
     }
     const num = number.trim() ? Number(number) : null;
-    if (num != null && (!Number.isInteger(num) || num < 0)) errs.number = "Número no válido";
-    if (!categoryId) errs.categoryId = "Elige una categoría";
+    if (num != null && (!Number.isInteger(num) || num < 0)) errs.number = t("errors.numberInvalid");
+    if (!categoryId) errs.categoryId = t("errors.chooseCategory");
     setErrors(errs);
     if (Object.keys(errs).length) {
       if (errs["name.es"]) setLocale("es");
@@ -126,9 +129,9 @@ export function ProductEditor({
         fd.set("file", photo.file);
         if (photo.crop) fd.set("crop", JSON.stringify(photo.crop));
         const up = await uploadProductImage(fd);
-        if (!up.ok) toast.error(`Producto guardado, pero la foto no: ${up.error}`);
+        if (!up.ok) toast.error(t("editor.photoFailed", { error: up.error }));
       }
-      toast.success(product ? "Producto actualizado" : "Producto creado");
+      toast.success(product ? t("editor.updated") : t("editor.created"));
       router.refresh();
       onClose();
     });
@@ -139,12 +142,12 @@ export function ProductEditor({
       <DialogContent side="right" className="max-w-2xl" aria-describedby="product-editor-desc">
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
           <DialogHeader>
-            <DialogTitle>{product ? `Editar ${product.number != null ? `nº ${product.number} · ` : ""}${product.name.es}` : "Nuevo producto"}</DialogTitle>
-            <DialogDescription id="product-editor-desc">Lo que verán los comensales en la tablet o el móvil, en su idioma.</DialogDescription>
+            <DialogTitle>{product ? (product.number != null ? t("editor.titleEditNumbered", { number: String(product.number), name: product.name.es }) : t("editor.titleEdit", { name: product.name.es })) : t("editor.titleNew")}</DialogTitle>
+            <DialogDescription id="product-editor-desc">{t("editor.description")}</DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-7">
             <section aria-labelledby="pe-photo" className="flex flex-col gap-2">
-              <h3 id="pe-photo" className="text-sm font-medium">Foto</h3>
+              <h3 id="pe-photo" className="text-sm font-medium">{t("editor.photo")}</h3>
               <PhotoField
                 currentUrl={product?.images?.card ?? product?.imageUrl ?? null}
                 removed={removed}
@@ -156,23 +159,23 @@ export function ProductEditor({
             </section>
 
             <section aria-labelledby="pe-text" className="flex flex-col gap-3">
-              <h3 id="pe-text" className="text-sm font-medium">Nombre y descripción</h3>
+              <h3 id="pe-text" className="text-sm font-medium">{t("editor.text")}</h3>
               <Tabs value={locale} onValueChange={(v) => setLocale(v as typeof locale)}>
-                <TabsList aria-label="Idioma">
+                <TabsList aria-label={t("editor.language")}>
                   {LOCALES.map((l) => (
                     <TabsTrigger key={l} value={l} className="relative">
-                      {LOCALE_NAMES[l]}
-                      {l !== "es" && !name[l].trim() && <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-warning" aria-label="sin traducir" />}
+                      {t(`locales.${l}`)}
+                      {l !== "es" && !name[l].trim() && <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-warning" aria-label={t("editor.untranslated")} />}
                     </TabsTrigger>
                   ))}
                 </TabsList>
                 {LOCALES.map((l) => (
                   <TabsContent key={l} value={l} className="flex flex-col gap-4">
-                    <Field label={`Nombre${l === "es" ? " *" : ""}`} htmlFor={`pe-name-${l}`} error={l === "es" ? errors["name.es"] : undefined} hint={l !== "es" ? "Si lo dejas vacío se mostrará en español." : undefined}>
-                      <Input id={`pe-name-${l}`} value={name[l]} maxLength={120} onChange={(e) => setName({ ...name, [l]: e.target.value })} placeholder={l === "es" ? "Nigiri de salmón" : name.es} aria-invalid={l === "es" && !!errors["name.es"]} autoFocus={l === "es" && !product} />
+                    <Field label={`${t("editor.name")}${l === "es" ? " *" : ""}`} htmlFor={`pe-name-${l}`} error={l === "es" ? errors["name.es"] : undefined} hint={l !== "es" ? t("editor.nameFallbackHint") : undefined}>
+                      <Input id={`pe-name-${l}`} value={name[l]} maxLength={120} onChange={(e) => setName({ ...name, [l]: e.target.value })} placeholder={l === "es" ? t("editor.namePlaceholder") : name.es} aria-invalid={l === "es" && !!errors["name.es"]} autoFocus={l === "es" && !product} />
                     </Field>
-                    <Field label="Descripción" htmlFor={`pe-desc-${l}`}>
-                      <Textarea id={`pe-desc-${l}`} value={description[l]} maxLength={600} rows={3} onChange={(e) => setDescription({ ...description, [l]: e.target.value })} placeholder={l === "es" ? "Arroz, salmón noruego y un toque de wasabi" : description.es} />
+                    <Field label={tc("description")} htmlFor={`pe-desc-${l}`}>
+                      <Textarea id={`pe-desc-${l}`} value={description[l]} maxLength={600} rows={3} onChange={(e) => setDescription({ ...description, [l]: e.target.value })} placeholder={l === "es" ? t("editor.descriptionPlaceholder") : description.es} />
                     </Field>
                   </TabsContent>
                 ))}
@@ -180,32 +183,31 @@ export function ProductEditor({
             </section>
 
             <section aria-labelledby="pe-data" className="grid grid-cols-2 gap-4">
-              <h3 id="pe-data" className="col-span-2 text-sm font-medium">Datos</h3>
-              <Field label="Número en carta" htmlFor="pe-number" error={errors.number} hint={numberClash ? `Ojo: el nº ${number} ya lo usa «${numberClash.name.es}»` : "Opcional. Ayuda a pedir rápido."}>
+              <h3 id="pe-data" className="col-span-2 text-sm font-medium">{t("editor.data")}</h3>
+              <Field label={t("editor.number")} htmlFor="pe-number" error={errors.number} hint={numberClash ? t("editor.numberClash", { number, name: numberClash.name.es }) : t("editor.numberHint")}>
                 <Input id="pe-number" inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value.replace(/\D/g, ""))} className="tabular" aria-invalid={!!errors.number} />
               </Field>
-              <Field label="Categoría *" htmlFor="pe-cat" error={errors.categoryId}>
+              <Field label={t("editor.category")} htmlFor="pe-cat" error={errors.categoryId}>
                 <NativeSelect id="pe-cat" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name.es}
-                      {c.active ? "" : " (oculta)"}
+                      {c.active ? c.name.es : t("editor.hiddenCategoryOption", { name: c.name.es })}
                     </option>
                   ))}
                 </NativeSelect>
               </Field>
-              <Field label="Unidades" htmlFor="pe-units" hint="Ej. «2 uds», «4 piezas», «33 cl».">
+              <Field label={t("editor.units")} htmlFor="pe-units" hint={t("editor.unitsHint")}>
                 <Input id="pe-units" value={unitsLabel} maxLength={40} onChange={(e) => setUnitsLabel(e.target.value)} />
               </Field>
-              <Field label="Precio a la carta" htmlFor="pe-price" error={errors.aLaCartePrice} hint="Para menús que no lo incluyen. Vacío = sin precio.">
+              <Field label={t("editor.price")} htmlFor="pe-price" error={errors.aLaCartePrice} hint={t("editor.priceHint")}>
                 <div className="relative">
-                  <Input id="pe-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d,.]/g, ""))} placeholder="Sin precio" className="pr-8 text-right tabular" aria-invalid={!!errors.aLaCartePrice} />
+                  <Input id="pe-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d,.]/g, ""))} placeholder={t("editor.pricePlaceholder")} className="pr-8 text-right tabular" aria-invalid={!!errors.aLaCartePrice} />
                   <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-subtle">€</span>
                 </div>
               </Field>
-              <Field label="Estación de cocina (KDS)" htmlFor="pe-station" className="col-span-2 sm:col-span-1">
+              <Field label={t("editor.station")} htmlFor="pe-station" className="col-span-2 sm:col-span-1">
                 <NativeSelect id="pe-station" value={kdsStationId} onChange={(e) => setKdsStationId(e.target.value)}>
-                  <option value="">Según categoría{inheritedStation ? ` (${inheritedStation.name})` : ""}</option>
+                  <option value="">{inheritedStation ? t("editor.stationInheritNamed", { name: inheritedStation.name }) : t("editor.stationInherit")}</option>
                   {stations.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name}
@@ -214,15 +216,15 @@ export function ProductEditor({
                 </NativeSelect>
               </Field>
               <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-1">
-                <span className="text-sm font-medium">Cuenta como</span>
-                <Stepper size="md" value={countsAsDishes} onChange={setCountsAsDishes} min={0} max={20} label={<span className="text-sm text-muted">{countsAsDishes === 1 ? "plato" : "platos"}</span>} hint="en el límite por ronda" />
+                <span className="text-sm font-medium">{t("editor.countsAs")}</span>
+                <Stepper size="md" value={countsAsDishes} onChange={setCountsAsDishes} min={0} max={20} label={<span className="text-sm text-muted">{t("editor.dishes", { n: countsAsDishes })}</span>} hint={t("editor.dishesHint")} />
               </div>
             </section>
 
             <section aria-labelledby="pe-allergens" className="flex flex-col gap-3">
               <div className="flex items-baseline justify-between">
-                <h3 id="pe-allergens" className="text-sm font-medium">Alérgenos</h3>
-                <span className="text-xs text-subtle">{selAllergens.size ? `${selAllergens.size} declarados` : "Ninguno declarado"}</span>
+                <h3 id="pe-allergens" className="text-sm font-medium">{t("editor.allergens")}</h3>
+                <span className="text-xs text-subtle">{selAllergens.size ? t("editor.allergensDeclared", { n: selAllergens.size }) : t("editor.allergensNone")}</span>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {ALLERGEN_CODES.map((code) => {
@@ -246,11 +248,11 @@ export function ProductEditor({
                   );
                 })}
               </div>
-              <p className="text-xs text-subtle">Los 14 alérgenos de declaración obligatoria (Reglamento UE 1169/2011). Aparecen en la carta y en la ficha de alérgenos.</p>
+              <p className="text-xs text-subtle">{t("editor.allergensNote")}</p>
             </section>
 
             <section aria-labelledby="pe-tags" className="flex flex-col gap-3">
-              <h3 id="pe-tags" className="text-sm font-medium">Etiquetas</h3>
+              <h3 id="pe-tags" className="text-sm font-medium">{t("editor.tags")}</h3>
               <div className="flex flex-wrap gap-2">
                 {TAG_CODES.map((code) => {
                   const on = selTags.has(code);
@@ -264,17 +266,17 @@ export function ProductEditor({
               </div>
             </section>
 
-            <section aria-label="Opciones" className="flex flex-col divide-y divide-border rounded-xl border border-border px-4">
-              <SwitchField label="Visible en la carta" description="Si lo desactivas, desaparece de todas las tablets y móviles." checked={active} onCheckedChange={setActive} />
-              <SwitchField label="Plato mixto" description="Bandejas o combinados. Los menús que excluyen mixtos no lo ofrecerán." checked={isMixed} onCheckedChange={setIsMixed} />
+            <section aria-label={t("editor.options")} className="flex flex-col divide-y divide-border rounded-xl border border-border px-4">
+              <SwitchField label={t("editor.visible")} description={t("editor.visibleHint")} checked={active} onCheckedChange={setActive} />
+              <SwitchField label={t("editor.mixed")} description={t("editor.mixedHint")} checked={isMixed} onCheckedChange={setIsMixed} />
             </section>
           </DialogBody>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
-              Cancelar
+              {tc("cancel")}
             </Button>
             <Button type="submit" loading={pending} data-testid="product-save">
-              {photo && pending ? "Subiendo foto…" : "Guardar"}
+              {photo && pending ? t("editor.uploadingPhoto") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

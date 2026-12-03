@@ -3,13 +3,14 @@ import { now } from "@/server/clock";
 import { can } from "@/lib/permissions";
 import { buildReport, resolveRange } from "@/server/services/reports";
 import { renderReportSummary } from "@/server/pdf/report-summary";
+import { getAdminT } from "@/i18n/admin";
 import { rangeLabel } from "../format";
 
 /** GET ?preset=7d | ?preset=custom&from=YYYY-MM-DD&to=YYYY-MM-DD → A4 PDF summary of the reports. */
 export async function GET(req: Request, { params }: { params: Promise<{ restaurant: string }> }) {
   const { restaurant: slug } = await params;
   const r = await requireRestaurant(slug);
-  if (!can(r.role, "reports.view")) return new Response("No tienes permiso para ver informes", { status: 403 });
+  if (!can(r.role, "reports.view")) return new Response((await getAdminT("reports"))("pdfForbidden"), { status: 403 });
   const url = new URL(req.url);
   const tz = r.restaurant.timezone;
   const t = await now();

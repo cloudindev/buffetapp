@@ -1,1 +1,136 @@
-{}
+{
+  "meta": {
+    "title": "设备"
+  },
+  "header": {
+    "description": "桌面平板（自助点餐）、服务员平板、厨房屏幕和收银台。设备通过一次性代码配对，你可以随时撤销。"
+  },
+  "loading": "正在加载设备",
+  "types": {
+    "KIOSK": {
+      "label": "桌面平板（自助点餐）",
+      "plural": "桌面平板（自助点餐）",
+      "text": "放在餐桌上供顾客点餐的平板。"
+    },
+    "STAFF": {
+      "label": "服务员",
+      "plural": "服务员平板",
+      "text": "开台、饮品、呼叫和结账。"
+    },
+    "KDS": {
+      "label": "厨房屏幕",
+      "plural": "厨房屏幕",
+      "text": "按工作站显示菜品的 KDS。"
+    },
+    "CASHIER": {
+      "label": "收银台",
+      "plural": "收银台",
+      "text": "收款、预结单和日结。"
+    }
+  },
+  "time": {
+    "justNow": "刚刚",
+    "expired": "已过期",
+    "seconds": "{s} 秒",
+    "minutes": "{m}:{ss} 分钟",
+    "hours": "{h} 小时",
+    "days": "{d} 天"
+  },
+  "list": {
+    "pair": "配对设备",
+    "online": "{online} / {total} 在线",
+    "emptyTitle": "还没有已配对的设备",
+    "emptyDescription": "配对桌面平板、服务员平板、厨房屏幕和收银台。只需在平板上打开一个网页并输入代码。",
+    "revokeConfirm": "撤销「{name}」？该平板将立即断开连接，需要重新配对。",
+    "revoked": "已撤销「{name}」"
+  },
+  "pending": {
+    "title": "待使用的代码",
+    "table": "餐桌 {code}",
+    "roaming": "流动",
+    "expiresIn": "{time}后过期",
+    "cancelAria": "取消代码 {code}",
+    "cancelConfirm": "取消代码 {code}？取消后将无法用于配对。",
+    "cancelled": "代码已取消"
+  },
+  "card": {
+    "online": "在线",
+    "seen": "最后在线：{time}",
+    "neverConnected": "从未连接",
+    "actionsAria": "{name} 的操作",
+    "revoke": "撤销",
+    "fixedTable": "固定 · 餐桌 {code}",
+    "fixedNoTable": "固定 · 未分配餐桌",
+    "roamingAt": "流动 · 当前在 {code}",
+    "roamingFree": "流动 · 空闲",
+    "allStations": "所有工作站",
+    "paired": "配对时间：{time}",
+    "charging": "充电中",
+    "notCharging": "未充电",
+    "batteryAria": "电量 {level}%",
+    "batteryChargingAria": "电量 {level}%，充电中"
+  },
+  "placement": {
+    "kioskMode": "平板模式",
+    "fixedTitle": "固定在一张餐桌",
+    "fixedText": "始终在同一张餐桌；开台时自动启用。",
+    "roamingTitle": "流动",
+    "roamingText": "服务员将其带到所开的餐桌。",
+    "table": "餐桌",
+    "noTablesHint": "请先在「餐桌和二维码」中创建餐桌。",
+    "chooseTable": "选择餐桌…",
+    "tableOption": "餐桌 {code}",
+    "station": "厨房工作站",
+    "stationHint": "屏幕只会显示该工作站的菜品。",
+    "allStations": "所有工作站"
+  },
+  "suggested": {
+    "kioskTable": "餐桌 {code} 平板",
+    "kiosk": "桌面平板",
+    "kioskRoaming": "流动平板",
+    "kdsStation": "{name} 屏幕",
+    "kds": "厨房屏幕",
+    "staff": "服务员平板",
+    "cashier": "收银台"
+  },
+  "pair": {
+    "pairedToast": "「{name}」已配对",
+    "title": "配对设备",
+    "description": "选择这台平板的用途。我们将生成一个 30 分钟内有效的一次性代码。",
+    "type": "设备类型",
+    "nameHint": "便于在此列表中识别。",
+    "generate": "生成代码",
+    "doneTitle": "设备已配对！",
+    "doneDescription": "「{name}」已连接到餐厅。",
+    "doneHint": "它将出现在列表中，并显示状态和电量。",
+    "codeTitle": "「{name}」的代码",
+    "codeDescription": "在平板上打开 <b>{host}/pair</b> 并输入代码，或用平板的摄像头扫描二维码。",
+    "codeAria": "代码 {digits}",
+    "codeCopied": "代码已复制",
+    "copyCode": "复制代码",
+    "expired": "代码已过期",
+    "cancelled": "代码已取消",
+    "waiting": "正在等待平板… <em>{time}</em>后过期",
+    "qrAria": "配对二维码",
+    "keepActive": "你可以关闭此窗口：代码在过期前会一直显示在「待使用的代码」中。",
+    "another": "生成新代码"
+  },
+  "edit": {
+    "updated": "设备已更新",
+    "titles": {
+      "KIOSK": "编辑桌面平板",
+      "STAFF": "编辑服务员平板",
+      "KDS": "编辑厨房屏幕",
+      "CASHIER": "编辑收银台"
+    },
+    "description": "更改会立即同步到平板。"
+  },
+  "errors": {
+    "tableRequired": "请为固定平板选择餐桌",
+    "tableNotFound": "未找到餐桌",
+    "stationNotFound": "未找到工作站",
+    "nameRequiredDevice": "请为设备命名",
+    "codeUsed": "代码已被使用或不存在",
+    "nameRequired": "名称为必填项"
+  }
+}

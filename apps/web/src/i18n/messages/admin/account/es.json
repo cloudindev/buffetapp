@@ -1,1 +1,136 @@
-{}
+{
+  "meta": { "title": "Mi cuenta" },
+  "title": "Mi cuenta",
+  "description": "Tus datos de acceso al panel de gestión. El personal de sala entra con su PIN y no necesita cuenta.",
+  "loading": "Cargando",
+  "roles": {
+    "OWNER": "Propietario",
+    "ADMIN": "Administrador",
+    "MANAGER": "Encargado"
+  },
+  "fields": {
+    "password": "Contraseña"
+  },
+  "errors": {
+    "nameTooShort": "El nombre debe tener al menos 2 caracteres",
+    "max80": "Máximo 80 caracteres",
+    "min8": "Mínimo 8 caracteres",
+    "max128": "Máximo 128 caracteres",
+    "passwordAlreadySet": "Tu cuenta ya tiene contraseña",
+    "sessionNotFreshSetPassword": "Por seguridad, cierra sesión y vuelve a entrar antes de crear la contraseña",
+    "setPasswordFailed": "No se pudo guardar la contraseña"
+  },
+  "authErrors": {
+    "INVALID_PASSWORD": "La contraseña no es correcta",
+    "INVALID_CODE": "Código incorrecto. Comprueba que la hora del móvil es correcta y usa el código actual.",
+    "SESSION_NOT_FRESH": "Por seguridad, cierra sesión y vuelve a entrar antes de cambiar esto.",
+    "PASSWORD_TOO_SHORT": "La contraseña debe tener al menos 8 caracteres",
+    "PASSWORD_TOO_LONG": "La contraseña es demasiado larga",
+    "TOTP_ALREADY_ENABLED": "La verificación en dos pasos ya está activada",
+    "CREDENTIAL_ACCOUNT_NOT_FOUND": "Tu cuenta no tiene contraseña",
+    "tooManyRequests": "Demasiados intentos. Espera un minuto."
+  },
+  "profile": {
+    "title": "Perfil",
+    "description": "Tu nombre aparece en el registro de actividad y en el menú del panel.",
+    "roleInOrg": "{role} · {org}",
+    "name": "Nombre",
+    "email": "Email",
+    "emailHint": "Para cambiar el email de acceso escribe a soporte@buffetapp.es.",
+    "signInWith": "Accedes con:",
+    "providers": {
+      "credential": "Email y contraseña",
+      "google": "Google",
+      "magicLink": "Enlace por email"
+    },
+    "since": "Desde {date}"
+  },
+  "password": {
+    "title": "Contraseña",
+    "description": "Usa al menos 8 caracteres. Mejor una frase que solo tú recuerdes.",
+    "current": "Contraseña actual",
+    "new": "Nueva contraseña",
+    "confirm": "Repite la nueva",
+    "revoke": "Cerrar sesión en los demás dispositivos",
+    "revokeHint": "Recomendado si crees que alguien conoce tu contraseña.",
+    "submit": "Cambiar contraseña",
+    "changed": "Contraseña cambiada",
+    "changedRevoked": "Contraseña cambiada. Se han cerrado tus otras sesiones.",
+    "errors": {
+      "mismatchNew": "Las contraseñas nuevas no coinciden",
+      "newTooShort": "La nueva contraseña debe tener al menos 8 caracteres",
+      "sameAsCurrent": "La nueva contraseña debe ser distinta de la actual",
+      "failed": "No se pudo cambiar la contraseña"
+    }
+  },
+  "setPassword": {
+    "title": "Crear contraseña",
+    "description": "Ahora entras con Google o con un enlace por email. Crea una contraseña para poder entrar también con ella y activar la verificación en dos pasos.",
+    "password": "Contraseña",
+    "confirm": "Repítela",
+    "created": "Contraseña creada",
+    "errors": {
+      "mismatch": "Las contraseñas no coinciden"
+    }
+  },
+  "twoFactor": {
+    "title": "Verificación en dos pasos (2FA)",
+    "on": "Activada",
+    "off": "Desactivada",
+    "description": "Además de la contraseña, al entrar te pediremos un código de 6 dígitos de una app como Google Authenticator, 1Password o Authy.",
+    "recommendedTitle": "Recomendado para tu rol.",
+    "recommendedText": "Como propietario o administrador puedes cambiar precios, ver la caja y gestionar la facturación. Activa la verificación en dos pasos para que nadie pueda entrar solo con tu contraseña.",
+    "needsPassword": "Para activarla, primero crea una contraseña.",
+    "enable": "Activar verificación en dos pasos",
+    "disable": "Desactivar",
+    "enableDescription": "Confirma tu contraseña para empezar. Necesitarás el móvil con una app de autenticación.",
+    "continue": "Continuar",
+    "scanTitle": "Escanea el código QR",
+    "scanDescription": "Abre tu app de autenticación, añade una cuenta y escanea el código. Después escribe el código de 6 dígitos que aparece.",
+    "qrAlt": "Código QR para la app de autenticación",
+    "manualKey": "¿No puedes escanearlo? Introduce esta clave manualmente (tipo «basada en tiempo»):",
+    "copyKey": "Copiar clave",
+    "keyCopied": "Clave copiada",
+    "codeLabel": "Código de 6 dígitos",
+    "verifyAndEnable": "Verificar y activar",
+    "enabledToast": "Verificación en dos pasos activada",
+    "disableTitle": "Desactivar verificación en dos pasos",
+    "disableDescription": "Tu cuenta quedará protegida solo por la contraseña. Confírmala para continuar.",
+    "disabledToast": "Verificación en dos pasos desactivada",
+    "errors": {
+      "startFailed": "No se pudo iniciar la activación",
+      "verifyFailed": "No se pudo verificar el código",
+      "disableFailed": "No se pudo desactivar"
+    }
+  },
+  "backupCodes": {
+    "title": "Códigos de respaldo.",
+    "hint": "Guárdalos en un lugar seguro: cada uno sirve una vez si pierdes el móvil.",
+    "aria": "Códigos de respaldo",
+    "copied": "Códigos copiados",
+    "download": "Descargar .txt",
+    "fileHeader": "BuffetApp · códigos de respaldo 2FA",
+    "fileName": "buffetapp-codigos-respaldo.txt",
+    "regenerate": "Nuevos códigos de respaldo",
+    "oldInvalid": "Los códigos anteriores ya no funcionan.",
+    "willInvalidate": "Se invalidarán los códigos anteriores. Confirma tu contraseña.",
+    "generate": "Generar",
+    "errors": {
+      "generateFailed": "No se pudieron generar los códigos"
+    }
+  },
+  "sessions": {
+    "title": "Sesiones",
+    "description": "¿Has entrado desde un ordenador compartido o has perdido el móvil? Cierra las demás sesiones.",
+    "revokeOthers": "Cerrar las demás sesiones",
+    "revoked": "Se han cerrado las demás sesiones",
+    "signOut": "Cerrar sesión",
+    "errors": {
+      "revokeFailed": "No se pudieron cerrar las sesiones"
+    }
+  },
+  "language": {
+    "title": "Idioma del panel",
+    "description": "Idioma en el que ves el panel de gestión en este navegador. No cambia los idiomas de la carta para los comensales."
+  }
+}

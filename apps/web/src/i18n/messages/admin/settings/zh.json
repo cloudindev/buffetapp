@@ -1,1 +1,376 @@
-{}
+{
+  "meta": {
+    "title": "设置"
+  },
+  "header": {
+    "title": "设置",
+    "description": "本餐厅的品牌、营业时间、税费、语言，以及平板、厨房和收银台的运行方式。更改会自动保存。"
+  },
+  "tabs": {
+    "aria": "设置分区",
+    "brand": "品牌",
+    "hours": "营业时间",
+    "fiscal": "税务",
+    "locales": "语言",
+    "operation": "运营",
+    "security": "安全",
+    "integrations": "集成",
+    "danger": "危险操作"
+  },
+  "error": {
+    "title": "无法加载设置",
+    "description": "请检查网络连接后重试。"
+  },
+  "loading": "正在加载设置",
+  "autosave": {
+    "idle": "更改已自动保存",
+    "dirty": "有未保存的更改…",
+    "saving": "正在保存…",
+    "saved": "已保存",
+    "error": "保存失败"
+  },
+  "brand": {
+    "title": "品牌",
+    "description": "顾客在平板、手机和小票上看到的餐厅形象。",
+    "nameMin": "名称至少需要 2 个字符",
+    "name": "餐厅名称",
+    "address": "地址",
+    "addressHint": "显示在打印的账单和过敏原信息表上。",
+    "color": {
+      "title": "品牌颜色",
+      "description": "用于电子菜单的按钮和细节。请选择在深色背景上对比度良好的颜色。",
+      "presets": "推荐颜色",
+      "swatch": "颜色 {color}",
+      "custom": "自定义颜色",
+      "code": "颜色代码",
+      "default": "默认"
+    },
+    "preview": {
+      "label": "预览",
+      "fallbackName": "您的餐厅",
+      "table": "餐桌 C4 · 2 位成人",
+      "start": "开始点餐"
+    },
+    "image": {
+      "dropOrClick": "拖放或点击",
+      "processing": "正在处理…",
+      "change": "更换",
+      "upload": "上传",
+      "remove": "移除"
+    },
+    "logo": {
+      "title": "Logo",
+      "hint": "正方形，至少 512 × 512 像素。",
+      "changeAria": "更换 Logo",
+      "uploadAria": "上传 Logo",
+      "confirmRemove": "移除 Logo？",
+      "uploaded": "Logo 已更新",
+      "removed": "Logo 已移除"
+    },
+    "cover": {
+      "title": "封面图片",
+      "hint": "宽幅（3:1）。显示在欢迎页面上。",
+      "changeAria": "更换封面图片",
+      "uploadAria": "上传封面图片",
+      "confirmRemove": "移除封面图片？",
+      "uploaded": "封面已更新",
+      "removed": "封面已移除"
+    }
+  },
+  "hours": {
+    "title": "营业时间",
+    "description": "餐厅的营业时间。会展示给顾客，并作为套餐分时定价的参考。",
+    "days": {
+      "mon": "星期一",
+      "tue": "星期二",
+      "wed": "星期三",
+      "thu": "星期四",
+      "fri": "星期五",
+      "sat": "星期六",
+      "sun": "星期日"
+    },
+    "daysLower": {
+      "mon": "星期一",
+      "tue": "星期二",
+      "wed": "星期三",
+      "thu": "星期四",
+      "fri": "星期五",
+      "sat": "星期六",
+      "sun": "星期日"
+    },
+    "openAria": "{day}营业",
+    "rangeStart": "{day}，时段 {n}，开始",
+    "rangeEnd": "{day}，时段 {n}，结束",
+    "nextDay": "次日结束营业",
+    "removeRange": "移除{day}的时段 {n}",
+    "addRange": "时段",
+    "closed": "休息",
+    "copy": "复制",
+    "copyAria": "复制{day}的营业时间",
+    "copyTo": "将{day}的营业时间复制到…",
+    "allDays": "每天",
+    "weekdays": "星期一至星期五",
+    "weekend": "星期六和星期日",
+    "errors": {
+      "format": "请按 24 小时制输入时间（例如 13:00）",
+      "same": "开始和结束时间不能相同",
+      "overlap": "时段有重叠"
+    },
+    "footer": "每周营业 {n, plural, other {# 天}}。允许跨午夜的时段（例如 20:00–01:00）。节假日在“节假日”中管理，分时价格在各个自助餐套餐中设置。"
+  },
+  "fiscal": {
+    "title": "税务",
+    "description": "计算账单所用的税率和货币。",
+    "vatError": "请输入 0 到 30 之间的整数百分比",
+    "vat": {
+      "title": "适用增值税",
+      "description": "套餐和菜单价格均为含增值税价格。账单会显示明细。",
+      "presetsAria": "常用增值税税率",
+      "other": "其他百分比"
+    },
+    "vatPresets": {
+      "hospitality": "餐饮业",
+      "general": "标准",
+      "superReduced": "超低税率",
+      "igic": "IGIC（加那利群岛）",
+      "exempt": "免税"
+    },
+    "example": "示例：<b>{total}</b> 的账单包含 <b>{vat}</b> 增值税（税基 {base}）。",
+    "currency": {
+      "title": "货币",
+      "description": "更改货币不会换算已输入的价格。",
+      "aria": "货币"
+    },
+    "currencies": {
+      "EUR": "欧元（€）",
+      "GBP": "英镑（£）",
+      "CHF": "瑞士法郎（CHF）",
+      "USD": "美元（$）"
+    },
+    "note": "BuffetApp 生成预结账单，而非税务发票：结账时，账单会发送到您的 POS 系统（“集成”选项卡），由其开具发票。已开台的餐桌保留开台时的增值税税率。"
+  },
+  "locales": {
+    "title": "语言",
+    "description": "顾客在平板和手机上查看菜单时可用的语言。",
+    "default": "默认",
+    "useDefault": "设为默认",
+    "initial": "平板和手机的初始语言",
+    "off": "已停用",
+    "switchAria": "已启用{name}",
+    "atLeastOne": "必须至少启用一种语言",
+    "fallbackNote": "如果菜品没有某种语言的翻译，将以西班牙语显示。翻译在“菜单”中编辑。",
+    "panelLanguageHint": "本管理面板的语言可在左下角的用户菜单中更改。"
+  },
+  "operation": {
+    "title": "运营",
+    "description": "营业期间平板、顾客手机、厨房和打印机的运行方式。",
+    "between": "介于 {min} 和 {max} 之间",
+    "lateGtWarn": "必须大于“注意”提醒时间",
+    "units": {
+      "min": "分钟",
+      "s": "秒",
+      "devices": "台"
+    },
+    "staff": {
+      "title": "员工",
+      "description": "服务员 PIN 登录会话和餐桌 PIN 码。"
+    },
+    "guests": {
+      "title": "顾客平板和手机",
+      "description": "加入餐桌和自助点餐模式的行为。"
+    },
+    "kds": {
+      "title": "厨房（KDS）",
+      "description": "屏幕上厨房单的提醒颜色。"
+    },
+    "printing": {
+      "title": "打印",
+      "description": "自动打印的内容。"
+    },
+    "fields": {
+      "staffInactivityMinutes": {
+        "label": "服务员自动登出时间",
+        "hint": "大厅平板无操作后，需要重新输入 PIN。"
+      },
+      "pinRotationMinutes": {
+        "label": "餐桌 PIN 码更换间隔",
+        "hint": "新顾客需要当前有效的 PIN 码才能用手机加入。"
+      },
+      "kioskIdleSeconds": {
+        "label": "自助点餐返回首页时间",
+        "hint": "如果无人触碰桌面平板，将返回开始页面。"
+      },
+      "maxExtraDevices": {
+        "label": "每桌额外手机数",
+        "hint": "在每位顾客一台之外的数量（例如用两部手机点餐）。"
+      },
+      "allowGuestJoin": {
+        "label": "允许用手机点餐",
+        "hint": "顾客扫描餐桌二维码并输入 PIN 码加入。"
+      },
+      "allowCodeEntry": {
+        "label": "使用餐桌代码加入",
+        "hint": "二维码的替代方式：输入餐桌代码及其 PIN 码。"
+      },
+      "heightHelp": {
+        "label": "儿童身高指引",
+        "hint": "开台时向服务员显示身高/年龄指引。"
+      },
+      "kdsWarnMinutes": {
+        "label": "标记为“注意”的时间",
+        "hint": "厨房单变为琥珀色。"
+      },
+      "kdsLateMinutes": {
+        "label": "标记为“延迟”的时间",
+        "hint": "厨房单变为红色。"
+      },
+      "autoPrintRounds": {
+        "label": "在厨房打印每一轮",
+        "hint": "提交一轮后，在对应打印机上打印厨房单。"
+      },
+      "printBillAtCashier": {
+        "label": "在收银台打印账单",
+        "hint": "请求结账时，在收银台打印机上打印。"
+      },
+      "printWaiterDrinks": {
+        "label": "为服务员打印饮品",
+        "hint": "点的饮品会被打印出来，方便服务员上饮品。"
+      },
+      "orderByNumber": {
+        "label": "按编号点餐",
+        "hint": "在平板和手机上显示 # 按钮，输入菜品编号即可加入。"
+      }
+    }
+  },
+  "security": {
+    "title": "安全",
+    "description": "可选的验证信号，用于确认用手机加入餐桌的人确实在餐厅内。",
+    "intro": "两者都是<b>可选信号</b>，用于补充二维码和定期更换的餐桌 PIN 码，而不是替代它们。很多顾客使用移动数据或不授予位置权限，因此请将其作为辅助手段，而不是唯一屏障。餐厅已配对的平板不受影响。",
+    "errors": {
+      "radius": "介于 25 和 5,000 米之间",
+      "lat": "纬度无效（−90 到 90）",
+      "lng": "经度无效（−180 到 180）",
+      "locationRequired": "请设置餐厅位置以启用地理围栏"
+    },
+    "toast": {
+      "noGeo": "您的浏览器无法获取位置",
+      "located": "已获取位置（精度 ±{m} 米）",
+      "denied": "您拒绝了位置权限。请在浏览器中启用，或手动输入坐标。",
+      "locateFailed": "无法获取位置。请重试或手动输入坐标。",
+      "invalidIp": "请输入 IP（例如 83.45.120.7）或 CIDR 范围（例如 83.45.120.0/24）",
+      "duplicate": "{ip} 已在列表中",
+      "max": "最多 20 个 IP",
+      "mineDuplicate": "您当前的 IP（{ip}）已在列表中",
+      "privateIp": "{ip} 是内网 IP：只有当服务器与您处于同一网络时才有效。",
+      "added": "已添加 IP {ip}"
+    },
+    "geo": {
+      "title": "地理围栏",
+      "description": "加入时请求手机位置，并检查其是否在餐厅半径范围内。",
+      "toggle": "启用地理围栏",
+      "lat": "纬度",
+      "lng": "经度",
+      "useMine": "使用我的位置",
+      "map": "在地图上查看",
+      "onSite": "请在餐厅现场操作，以获得更高精度。",
+      "radius": "允许半径：{radius} 米",
+      "radiusHint": "室内 GPS 可能偏差 50–100 米：请勿使用过小的半径。",
+      "radiusSlider": "地理围栏半径（米）",
+      "radiusInput": "半径（米）"
+    },
+    "ips": {
+      "title": "餐厅公网 IP",
+      "description": "如果手机连接餐厅的 Wi-Fi，其公网 IP 会与餐厅的一致。可作为顾客在场的额外信号。",
+      "emptyTitle": "未配置 IP",
+      "emptyDescription": "连接餐厅的 Wi-Fi，然后点击“添加我当前的 IP”。",
+      "listAria": "允许的 IP",
+      "removeAria": "移除 {ip}",
+      "placeholder": "83.45.120.7 或 83.45.120.0/24",
+      "newAria": "新 IP",
+      "add": "添加",
+      "addMine": "添加我当前的 IP"
+    }
+  },
+  "integrations": {
+    "title": "集成",
+    "description": "将 BuffetApp 与您的 POS 系统连接，在餐桌结账时开具发票。",
+    "urlHttps": "URL 必须以 https:// 开头",
+    "urlInvalid": "URL 无效",
+    "webhook": {
+      "title": "POS Webhook",
+      "description": "餐桌结账时，我们会发送一个 <code>POST</code> 请求，以 JSON 格式附带账单（事件 <code>bill.paid</code>），并在 <code>X-BuffetApp-Signature</code> 请求头中使用 HMAC-SHA256 签名。"
+    },
+    "url": "Webhook URL",
+    "urlHint": "留空即停用发送。",
+    "secret": "签名密钥",
+    "secretHint": "请与您的 POS 服务商共享，以便其验证通知来自 BuffetApp。",
+    "secretPlaceholder": "无密钥（不推荐）",
+    "hideSecret": "隐藏密钥",
+    "showSecret": "显示密钥",
+    "generate": "生成",
+    "copySecret": "复制密钥",
+    "secretCopied": "密钥已复制",
+    "sendTest": "发送测试",
+    "testHint": "发送一张示例账单（餐桌 C4，2 位成人和 1 名儿童），附带 <code>X-BuffetApp-Test: 1</code> 请求头。",
+    "result": {
+      "http": "HTTP {status}，耗时 {ms} 毫秒",
+      "ok": "响应正常：{result}",
+      "fail": "POS 返回错误：{result}",
+      "toastOk": "测试已发送 · {result}",
+      "toastFail": "POS 返回 {result}"
+    },
+    "verify": {
+      "title": "验证签名",
+      "description": "使用密钥计算收到的（未修改的）请求体的 HMAC-SHA256，并与请求头进行比较。"
+    },
+    "snippetComment": "Node.js：验证 BuffetApp webhook 的签名"
+  },
+  "danger": {
+    "title": "危险操作区",
+    "description": "对本餐厅的不可逆操作。",
+    "deleteTitle": "删除餐厅",
+    "deleteDescription": "将永久删除其菜单、套餐和价格、餐桌和二维码、员工、已配对设备、打印机以及全部餐桌和销售记录。已打印的二维码将失效。您的订阅和其他餐厅不受影响。",
+    "deleteButton": "删除餐厅",
+    "ownerOnly": "只有所有者或管理员可以删除。",
+    "dialogTitle": "删除“{name}”？",
+    "dialogDescription": "此操作无法撤销。请先下载需要保留的报表。",
+    "confirmLabel": "输入 <b>{name}</b> 以确认",
+    "deleteForever": "永久删除"
+  },
+  "actions": {
+    "invalidTime": "时间无效（HH:mm）",
+    "nameMin": "名称至少需要 2 个字符",
+    "max80": "最多 80 个字符",
+    "max160": "最多 160 个字符",
+    "max200": "最多 200 个字符",
+    "invalidColor": "颜色无效",
+    "selectImage": "请选择一张图片",
+    "notImage": "文件必须是图片（JPG、PNG 或 WebP）",
+    "tooLarge": "图片超过 8 MB",
+    "badImage": "无法处理该图片。请尝试其他文件。",
+    "sameStartEnd": "开始和结束时间不能相同",
+    "maxRanges": "每天最多 4 个时段",
+    "vatInt": "增值税必须是整数",
+    "vatRange": "介于 0 和 30 % 之间",
+    "atLeastOneLocale": "请至少启用一种语言",
+    "defaultLocaleActive": "默认语言必须处于启用状态",
+    "lateGtWarn": "“延迟”提醒时间必须大于“注意”提醒时间",
+    "radiusInt": "半径必须为整数米",
+    "radiusMin": "至少 25 米",
+    "radiusMax": "最多 5,000 米",
+    "latInvalid": "纬度无效",
+    "lngInvalid": "经度无效",
+    "maxIps": "最多 20 个 IP",
+    "locationRequired": "请设置餐厅位置以启用地理围栏",
+    "invalidIp": "“{ip}”不是有效的 IP 或 CIDR 范围",
+    "noIp": "无法检测到您的 IP。请手动输入（可在任何“我的 IP 是多少”网站上查询）。",
+    "localIp": "您正在从本机访问（{ip}）。请在餐厅网络中打开管理面板以检测其公网 IP。",
+    "urlHttps": "URL 必须以 https:// 开头",
+    "urlInvalid": "URL 无效",
+    "urlRequired": "请输入 webhook URL",
+    "webhookTimeout": "POS 在 8 秒内没有响应",
+    "webhookUnreachable": "无法连接到 webhook URL",
+    "deleteForbidden": "只有所有者或管理员可以删除餐厅",
+    "nameMismatch": "名称不匹配"
+  }
+}

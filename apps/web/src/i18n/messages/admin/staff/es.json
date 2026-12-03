@@ -1,1 +1,174 @@
-{}
+{
+  "meta": {
+    "title": "Personal"
+  },
+  "header": {
+    "description": "Cada empleado entra en las tablets con su PIN personal. Lo que hace queda registrado a su nombre: mesas abiertas, rondas, descuentos y cobros."
+  },
+  "loading": "Cargando personal",
+  "roles": {
+    "OWNER": "Propietario",
+    "ADMIN": "Administrador",
+    "MANAGER": "Encargado",
+    "WAITER": "Camarero",
+    "KITCHEN": "Cocina",
+    "CASHIER": "Caja"
+  },
+  "roleHints": {
+    "WAITER": "Abre mesas, añade bebidas y atiende llamadas.",
+    "KITCHEN": "Pantalla de cocina (KDS).",
+    "CASHIER": "Cobra y cierra mesas.",
+    "MANAGER": "Todo, incluidos descuentos y anulaciones."
+  },
+  "list": {
+    "newStaff": "Nuevo empleado",
+    "filterAria": "Filtrar empleados",
+    "activeTab": "Activos · {n}",
+    "inactiveTab": "Inactivos · {n}",
+    "statsPeriod": "Estadísticas de los últimos {days} días",
+    "emptyTitle": "Aún no hay personal",
+    "emptyDescription": "Da de alta a tus camareros, cocina y caja. Cada uno tendrá un PIN de 4 a 6 cifras para identificarse en las tablets.",
+    "noActiveTitle": "No hay empleados activos",
+    "noActiveDescription": "Reactiva a alguien desde «Inactivos» o da de alta a un empleado nuevo."
+  },
+  "card": {
+    "discounts": "Descuentos",
+    "actionsAria": "Acciones de {name}",
+    "resetPin": "Restablecer PIN",
+    "deactivateConfirm": "¿Desactivar a {name}? No podrá entrar con su PIN y su PIN quedará libre. Su historial se conserva.",
+    "deactivated": "{name} desactivado",
+    "deactivate": "Desactivar",
+    "reactivateWithPin": "Reactivar con PIN nuevo",
+    "statTables": "Mesas",
+    "statGuests": "Comensales",
+    "statRevenue": "Facturado",
+    "recentActivity": "Actividad reciente",
+    "noActivity": "Sin actividad con su PIN todavía.",
+    "pin": "PIN",
+    "reactivate": "Reactivar",
+    "viewReport": "Ver informe"
+  },
+  "time": {
+    "justNow": "ahora mismo"
+  },
+  "audit": {
+    "session": {
+      "open": "Abrió la mesa",
+      "update_guests": "Cambió comensales",
+      "change_menu": "Cambió el menú",
+      "move_table": "Cambió de mesa",
+      "merge_table": "Unió mesas",
+      "request_bill": "Pidió la cuenta",
+      "pay": "Cobró y cerró la mesa",
+      "cancel": "Anuló la mesa",
+      "reopen": "Reabrió la mesa",
+      "pin_rotated": "PIN de mesa rotado"
+    },
+    "device": {
+      "join": "Dispositivo unido",
+      "join_failed": "Intento de unión fallido",
+      "kick": "Expulsó un dispositivo",
+      "pair": "Emparejó dispositivo",
+      "revoke": "Revocó dispositivo",
+      "assign": "Asignó tablet a mesa"
+    },
+    "round": {
+      "sent": "Envió una ronda"
+    },
+    "order": {
+      "item_cancel": "Anuló una línea",
+      "item_status": "Cambió estado de plato",
+      "served": "Marcó como servido"
+    },
+    "extra": {
+      "add": "Añadió un cargo",
+      "void": "Anuló un cargo"
+    },
+    "discount": {
+      "add": "Aplicó un descuento",
+      "remove": "Quitó un descuento"
+    },
+    "call": {
+      "create": "Llamó al camarero",
+      "resolve": "Atendió la llamada"
+    },
+    "print": {
+      "reprint": "Reimprimió una comanda",
+      "test": "Imprimió prueba"
+    },
+    "table": {
+      "qr_rotate": "Regeneró el QR",
+      "nfc_register": "Registró etiqueta NFC"
+    },
+    "product": {
+      "sold_out": "Marcó agotado"
+    },
+    "staff": {
+      "create": "Alta de empleado",
+      "pin_reset": "Restableció PIN",
+      "deactivate": "Desactivó empleado",
+      "login": "Entró con PIN",
+      "login_failed": "PIN incorrecto",
+      "pin_viewed": "Consultó el PIN"
+    }
+  },
+  "auditDetail": {
+    "table": "Mesa {table}",
+    "items": "{first} y {more} más"
+  },
+  "dialog": {
+    "updated": "Empleado actualizado",
+    "created": "{name} dado de alta",
+    "editTitle": "Editar a {name}",
+    "newTitle": "Nuevo empleado",
+    "editDescription": "Para cambiar el PIN usa «Restablecer PIN».",
+    "newDescription": "Elige su rol y su PIN para entrar en las tablets.",
+    "namePlaceholder": "Ej. Laura",
+    "role": "Rol",
+    "avatarColor": "Color del avatar",
+    "colorAria": "Color {color}",
+    "canDiscount": "Puede aplicar descuentos",
+    "canDiscountManager": "Los encargados siempre pueden aplicar descuentos.",
+    "canDiscountHint": "Desde la tablet de camarero o la caja, quedará registrado a su nombre.",
+    "submitNew": "Dar de alta"
+  },
+  "pin": {
+    "legend": "PIN",
+    "personal": "PIN personal",
+    "modeAria": "Cómo asignar el PIN",
+    "generate": "Generar",
+    "manual": "Escribirlo",
+    "length": "Longitud:",
+    "digits": "{n} cifras",
+    "autoHint": "Se genera un PIN libre y se muestra una sola vez al guardar.",
+    "manualLabel": "PIN (4 a 6 cifras)",
+    "manualHint": "No puede coincidir con el de otro empleado.",
+    "reactivated": "{name} reactivado",
+    "reset": "PIN restablecido",
+    "reactivateTitle": "Reactivar a {name}",
+    "resetTitle": "Nuevo PIN para {name}",
+    "reactivateDescription": "Al desactivarlo se liberó su PIN, así que necesita uno nuevo.",
+    "resetDescription": "El PIN anterior deja de funcionar y se cierran sus sesiones abiertas en las tablets.",
+    "reactivateSubmit": "Reactivar",
+    "resetSubmit": "Cambiar PIN",
+    "revealTitle": "PIN de {name}",
+    "revealDescription": "Apúntalo o díselo ahora: por seguridad no se volverá a mostrar.",
+    "revealAria": "PIN {digits}",
+    "copied": "PIN copiado"
+  },
+  "errors": {
+    "duplicatePin": "Ese PIN ya lo usa otro empleado",
+    "pinFormat": "El PIN debe tener de 4 a 6 cifras",
+    "invalidColor": "Color no válido",
+    "nameRequired": "Nombre obligatorio",
+    "nameMax": "Máximo 40 caracteres",
+    "pinExhausted": "No se ha podido generar un PIN libre. Prueba con 6 cifras.",
+    "notFound": "Empleado no encontrado",
+    "pinUnavailable": "No se puede mostrar este PIN. Asígnale uno nuevo con «Restablecer PIN»."
+  },
+  "peek": {
+    "masked": "PIN oculto",
+    "show": "Ver PIN de {name}",
+    "hide": "Ocultar PIN de {name}"
+  }
+}

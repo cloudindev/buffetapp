@@ -1,1 +1,73 @@
-{}
+{
+  "layout": {
+    "legal": "继续即表示您接受<legal>法律声明</legal>和<privacy>隐私政策</privacy>。",
+    "quote": "「自从使用 BuffetApp，厨房清楚知道该出什么菜，前厅也不再拿着小纸条来回跑了。」",
+    "quoteFooter": "专为高翻台率的自助餐厅打造"
+  },
+  "google": "使用 Google 继续",
+  "fields": {
+    "email": "邮箱",
+    "password": "密码"
+  },
+  "login": {
+    "meta": { "title": "登录" },
+    "title": "欢迎回来",
+    "subtitle": "登录您餐厅的管理后台。",
+    "magicTab": "邮件链接",
+    "submit": "登录",
+    "magicSent": "我们已向您发送登录链接。请查收邮件（链接 15 分钟后失效）。",
+    "magicSubmit": "给我发送链接",
+    "noAccount": "还没有账户？",
+    "tryFree": "免费试用 14 天",
+    "errors": {
+      "invalidCredentials": "邮箱或密码错误",
+      "failed": "登录失败",
+      "magicFailed": "无法发送链接"
+    }
+  },
+  "twoFactor": {
+    "title": "两步验证",
+    "subtitle": "请输入身份验证器应用中的 6 位验证码。",
+    "code": "验证码",
+    "submit": "验证",
+    "invalidCode": "验证码错误"
+  },
+  "signup": {
+    "meta": { "title": "创建账户" },
+    "title": "免费开始",
+    "subtitle": "14 天免费试用，无需绑卡。一个下午即可配置好您的自助餐厅。",
+    "name": "您的姓名",
+    "passwordHint": "至少 8 个字符",
+    "submit": "创建账户",
+    "haveAccount": "已有账户？",
+    "errors": {
+      "passwordTooShort": "密码至少需要 8 个字符",
+      "userExists": "该邮箱已注册账户",
+      "failed": "无法创建账户"
+    }
+  },
+  "onboarding": {
+    "meta": { "title": "配置您的餐厅" },
+    "title": "配置您的自助餐厅",
+    "subtitle": "只需三项信息即可开始。之后可随时修改。",
+    "step1": "1. 您的公司",
+    "orgName": "公司或组织名称",
+    "orgNamePlaceholder": "樱花集团",
+    "step2": "2. 您的第一家餐厅",
+    "restaurantName": "餐厅名称",
+    "restaurantNamePlaceholder": "Sakura Oviedo",
+    "address": "地址",
+    "addressPlaceholder": "Calle Uría 10, Oviedo",
+    "timezone": "时区",
+    "step3": "3. 菜单",
+    "demoAria": "导入演示模板",
+    "demoTitle": "导入演示菜单模板",
+    "demoDescription": "168 道日式自助餐菜品，含过敏原和多语言翻译，以及 Infinity、每日套餐和外带菜单。您可以编辑或删除。",
+    "submitting": "正在准备您的餐厅…",
+    "submit": "创建餐厅",
+    "defaultZone": "大厅",
+    "errors": {
+      "nameTooShort": "名称太短"
+    }
+  }
+}

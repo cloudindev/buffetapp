@@ -1,1 +1,136 @@
-{}
+{
+  "meta": { "title": "My account" },
+  "title": "My account",
+  "description": "Your sign-in details for the management panel. Floor staff sign in with their PIN and don't need an account.",
+  "loading": "Loading",
+  "roles": {
+    "OWNER": "Owner",
+    "ADMIN": "Admin",
+    "MANAGER": "Manager"
+  },
+  "fields": {
+    "password": "Password"
+  },
+  "errors": {
+    "nameTooShort": "Name must be at least 2 characters long",
+    "max80": "Maximum 80 characters",
+    "min8": "At least 8 characters",
+    "max128": "Maximum 128 characters",
+    "passwordAlreadySet": "Your account already has a password",
+    "sessionNotFreshSetPassword": "For security, sign out and sign back in before creating the password",
+    "setPasswordFailed": "Couldn't save the password"
+  },
+  "authErrors": {
+    "INVALID_PASSWORD": "The password is incorrect",
+    "INVALID_CODE": "Incorrect code. Check that your phone's clock is correct and use the current code.",
+    "SESSION_NOT_FRESH": "For security, sign out and sign back in before changing this.",
+    "PASSWORD_TOO_SHORT": "Password must be at least 8 characters long",
+    "PASSWORD_TOO_LONG": "The password is too long",
+    "TOTP_ALREADY_ENABLED": "Two-step verification is already on",
+    "CREDENTIAL_ACCOUNT_NOT_FOUND": "Your account has no password",
+    "tooManyRequests": "Too many attempts. Wait a minute."
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "Your name appears in the activity log and in the panel menu.",
+    "roleInOrg": "{role} · {org}",
+    "name": "Name",
+    "email": "Email",
+    "emailHint": "To change your sign-in email, write to soporte@buffetapp.es.",
+    "signInWith": "You sign in with:",
+    "providers": {
+      "credential": "Email and password",
+      "google": "Google",
+      "magicLink": "Email link"
+    },
+    "since": "Since {date}"
+  },
+  "password": {
+    "title": "Password",
+    "description": "Use at least 8 characters. Ideally a phrase only you will remember.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Repeat the new one",
+    "revoke": "Sign out on other devices",
+    "revokeHint": "Recommended if you think someone knows your password.",
+    "submit": "Change password",
+    "changed": "Password changed",
+    "changedRevoked": "Password changed. Your other sessions have been signed out.",
+    "errors": {
+      "mismatchNew": "The new passwords don't match",
+      "newTooShort": "The new password must be at least 8 characters long",
+      "sameAsCurrent": "The new password must be different from the current one",
+      "failed": "Couldn't change the password"
+    }
+  },
+  "setPassword": {
+    "title": "Create password",
+    "description": "You currently sign in with Google or an email link. Create a password so you can also sign in with it and turn on two-step verification.",
+    "password": "Password",
+    "confirm": "Repeat it",
+    "created": "Password created",
+    "errors": {
+      "mismatch": "The passwords don't match"
+    }
+  },
+  "twoFactor": {
+    "title": "Two-step verification (2FA)",
+    "on": "On",
+    "off": "Off",
+    "description": "Besides your password, when you sign in we'll ask for a 6-digit code from an app such as Google Authenticator, 1Password or Authy.",
+    "recommendedTitle": "Recommended for your role.",
+    "recommendedText": "As an owner or admin you can change prices, see the cash desk and manage billing. Turn on two-step verification so nobody can sign in with just your password.",
+    "needsPassword": "To turn it on, first create a password.",
+    "enable": "Turn on two-step verification",
+    "disable": "Turn off",
+    "enableDescription": "Confirm your password to start. You'll need your phone with an authenticator app.",
+    "continue": "Continue",
+    "scanTitle": "Scan the QR code",
+    "scanDescription": "Open your authenticator app, add an account and scan the code. Then enter the 6-digit code it shows.",
+    "qrAlt": "QR code for the authenticator app",
+    "manualKey": "Can't scan it? Enter this key manually (\"time-based\" type):",
+    "copyKey": "Copy key",
+    "keyCopied": "Key copied",
+    "codeLabel": "6-digit code",
+    "verifyAndEnable": "Verify and turn on",
+    "enabledToast": "Two-step verification turned on",
+    "disableTitle": "Turn off two-step verification",
+    "disableDescription": "Your account will be protected by your password only. Confirm it to continue.",
+    "disabledToast": "Two-step verification turned off",
+    "errors": {
+      "startFailed": "Couldn't start the setup",
+      "verifyFailed": "Couldn't verify the code",
+      "disableFailed": "Couldn't turn it off"
+    }
+  },
+  "backupCodes": {
+    "title": "Backup codes.",
+    "hint": "Keep them somewhere safe: each one works once if you lose your phone.",
+    "aria": "Backup codes",
+    "copied": "Codes copied",
+    "download": "Download .txt",
+    "fileHeader": "BuffetApp · 2FA backup codes",
+    "fileName": "buffetapp-backup-codes.txt",
+    "regenerate": "New backup codes",
+    "oldInvalid": "The previous codes no longer work.",
+    "willInvalidate": "The previous codes will stop working. Confirm your password.",
+    "generate": "Generate",
+    "errors": {
+      "generateFailed": "Couldn't generate the codes"
+    }
+  },
+  "sessions": {
+    "title": "Sessions",
+    "description": "Signed in on a shared computer or lost your phone? Sign out of all other sessions.",
+    "revokeOthers": "Sign out other sessions",
+    "revoked": "Other sessions have been signed out",
+    "signOut": "Sign out",
+    "errors": {
+      "revokeFailed": "Couldn't sign out the sessions"
+    }
+  },
+  "language": {
+    "title": "Panel language",
+    "description": "The language of the management panel in this browser. It doesn't change the menu languages for diners."
+  }
+}

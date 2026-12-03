@@ -1,1 +1,78 @@
-{}
+{
+  "meta": {
+    "title": "节假日"
+  },
+  "header": {
+    "description": "节假日及节假日前夕可以设置不同的自助餐价格。在此配置你店铺的日历；价格在「自助餐套餐」中调整。"
+  },
+  "loading": "正在加载节假日",
+  "scopes": {
+    "NATIONAL": {
+      "label": "全国",
+      "hint": "西班牙全境"
+    },
+    "REGIONAL": {
+      "label": "自治区",
+      "hint": "你所在的自治区"
+    },
+    "LOCAL": {
+      "label": "地方",
+      "hint": "你所在的市镇"
+    }
+  },
+  "relative": {
+    "today": "今天",
+    "tomorrow": "明天",
+    "days": "{n} 天后",
+    "weeks": "{n, plural, other {# 周后}}",
+    "months": "{n, plural, other {# 个月后}}"
+  },
+  "toast": {
+    "preloaded": "已添加 {created} 个节假日",
+    "preloadedSkipped": "已添加 {created} 个节假日（{skipped} 个已存在）",
+    "preloadedNone": "日历中的节假日你已全部拥有",
+    "deleted": "节假日已删除",
+    "updated": "节假日已更新",
+    "added": "节假日已添加"
+  },
+  "list": {
+    "yearAria": "年份",
+    "preload": "预加载节假日",
+    "add": "添加节假日",
+    "emptyTitle": "{year} 年没有节假日",
+    "emptyDescription": "预加载全国、阿斯图里亚斯和奥维耶多的节假日，或手动添加你所在地的节假日。",
+    "past": "已过",
+    "today": "今天",
+    "dateLine": "{date} · 前夕 {eve}",
+    "dateLineEveHoliday": "{date} · 前夕 {eve}（也是节假日）",
+    "actionsAria": "{name} 的操作",
+    "deleteConfirm": "删除「{name}」（{date}）？"
+  },
+  "upcoming": {
+    "title": "即将到来的特殊日子",
+    "empty": "日历中没有即将到来的节假日。添加后，节假日和节假日前夕的价格会自动生效。",
+    "holiday": "节假日 · {name}",
+    "eveOf": "{name}前夕"
+  },
+  "info": {
+    "eves": "<b>节假日前夕会自动计算。</b>每个节假日的前一天即为前夕，无需单独添加。",
+    "rates": "在「自助餐套餐」中，每个价格可以设置为仅在节假日适用、排除节假日，或包含/排除节假日前夕（例如在节假日前一晚使用周末价格）。",
+    "live": "更改立即生效：价格在每张餐桌开台时计算。"
+  },
+  "scopesTitle": "范围",
+  "dialog": {
+    "editTitle": "编辑节假日",
+    "newTitle": "新增节假日",
+    "description": "每个节假日填写一天。如果节假日落在周日且你所在的自治区将其调至周一，请添加周一。",
+    "date": "日期",
+    "dateHint": "{date} · 前夕为 {eve}",
+    "namePlaceholder": "地方节日",
+    "scope": "范围"
+  },
+  "errors": {
+    "duplicate": "该日已有节假日：「{name}」",
+    "invalidDate": "日期无效",
+    "nameRequired": "请为节假日命名",
+    "nameMax": "最多 80 个字符"
+  }
+}

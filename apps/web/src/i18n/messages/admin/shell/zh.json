@@ -1,1 +1,73 @@
-{}
+{
+  "nav": {
+    "sections": {
+      "service": "营业",
+      "menuPricing": "菜单与价格",
+      "venue": "门店"
+    },
+    "items": {
+      "dashboard": { "label": "仪表盘", "keywords": "首页 kpi 实时" },
+      "floor": { "label": "餐厅平面图", "keywords": "餐厅 餐桌 平面图" },
+      "reports": { "label": "报表", "keywords": "销售 统计 服务员" },
+      "menu": { "label": "菜单", "keywords": "产品 菜品 分类 饮品" },
+      "buffetMenus": { "label": "自助餐套餐", "keywords": "价格 时段 infinity" },
+      "rules": { "label": "规则", "keywords": "限制 轮 分钟" },
+      "allergens": { "label": "过敏原", "keywords": "过敏原表 pdf" },
+      "holidays": { "label": "节假日", "keywords": "节假日 前夕 日历" },
+      "tables": { "label": "餐桌与二维码", "keywords": "餐桌 二维码 qr nfc 区域 贴纸" },
+      "devices": { "label": "设备", "keywords": "平板 配对 自助点餐" },
+      "staff": { "label": "员工", "keywords": "服务员 pin 厨房 收银台" },
+      "printing": { "label": "打印", "keywords": "打印机 厨房单 代理" },
+      "settings": { "label": "设置", "keywords": "品牌 营业时间 增值税 安全" }
+    }
+  },
+  "roles": {
+    "OWNER": "所有者",
+    "ADMIN": "管理员",
+    "MANAGER": "店长"
+  },
+  "sidebar": {
+    "expand": "展开菜单",
+    "collapse": "收起菜单",
+    "open": "打开菜单",
+    "restaurants": "餐厅",
+    "newRestaurant": "新建餐厅",
+    "organizations": "组织",
+    "apps": {
+      "waiter": "服务员",
+      "kitchen": "厨房",
+      "cashier": "收银台"
+    },
+    "billing": "套餐与账单",
+    "account": "账户与安全",
+    "signOut": "退出登录"
+  },
+  "palette": {
+    "placeholder": "前往…（餐桌、菜单、报表）",
+    "restaurantKeyword": "餐厅"
+  },
+  "alerts": {
+    "billRequested": "餐桌 {table} 请求结账"
+  },
+  "pageError": {
+    "title": "无法加载此页面",
+    "description": "可能是与服务器的连接问题。请重试；如果问题仍然存在，请联系客服。",
+    "descriptionWithCode": "可能是与服务器的连接问题。请重试；如果问题仍然存在，请联系客服并提供代码 <code>{digest}</code>。"
+  },
+  "save": {
+    "dirty": "有未保存的更改…",
+    "error": "保存失败"
+  },
+  "standalone": {
+    "account": "账户",
+    "billing": "账单",
+    "homeAria": "BuffetApp · 返回后台",
+    "back": "返回后台"
+  },
+  "trial": {
+    "daysLeft": "试用期：还剩 {days, plural, other {# 天}}。",
+    "choosePlan": "选择套餐",
+    "problem": "您的订阅出现问题。",
+    "reviewBilling": "查看账单"
+  }
+}

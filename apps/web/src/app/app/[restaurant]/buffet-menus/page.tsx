@@ -3,11 +3,15 @@ import { now } from "@/server/clock";
 import { PageHeader } from "@/components/backoffice/page-header";
 import { DEFAULT_RESTAURANT_RULES, type QuotaGroup, type RestaurantRulesInput } from "@/domain/menu";
 import { tr } from "@/i18n/config";
+import { getAdminT } from "@/i18n/admin";
 import { localParts } from "@/lib/time";
 import { BuffetMenusManager } from "./buffet-menus-manager";
 import type { I18n, MenuDTO, PageData } from "./types";
 
-export const metadata = { title: "Menús de buffet" };
+export async function generateMetadata() {
+  const t = await getAdminT("buffetMenus");
+  return { title: t("meta.title") };
+}
 
 function quotasOf(extra: unknown): QuotaGroup[] {
   const q = extra && typeof extra === "object" ? (extra as { quotas?: unknown }).quotas : null;
@@ -26,7 +30,7 @@ export default async function BuffetMenusPage({ params, searchParams }: { params
   const { restaurant: slug } = await params;
   const sp = await searchParams;
   const r = await requireRestaurant(slug);
-  const [menus, categories, products, holidays, rules, t] = await Promise.all([
+  const [menus, categories, products, holidays, rules, t, tm] = await Promise.all([
     r.rdb.buffetMenu.findMany({
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       include: {
@@ -43,6 +47,7 @@ export default async function BuffetMenusPage({ params, searchParams }: { params
     r.rdb.holiday.findMany({ orderBy: { date: "asc" }, select: { date: true, name: true } }),
     r.rdb.restaurantRules.findFirst({ where: { restaurantId: r.restaurant.id } }),
     now(),
+    getAdminT("buffetMenus"),
   ]);
 
   const restaurantRules: RestaurantRulesInput = rules
@@ -122,8 +127,8 @@ export default async function BuffetMenusPage({ params, searchParams }: { params
   return (
     <>
       <PageHeader
-        title="Menús de buffet"
-        description="Define cada menú (Infinity, menú del día, takeaway…), sus precios por franja horaria y festivos, y qué productos incluye, cobra como suplemento o no ofrece."
+        title={tm("meta.title")}
+        description={tm("page.description")}
       />
       <BuffetMenusManager
         data={data}

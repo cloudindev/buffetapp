@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowUpRight,
   BellRing,
@@ -35,6 +36,7 @@ import { useNow } from "@/lib/use-now";
 import { formatMoney } from "@/lib/money";
 import { formatLocal } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { ADMIN_INTL_LOCALE, type AdminLocale } from "@/i18n/admin-config";
 import { deleteZone, saveZone } from "../tables/actions";
 import { getTablePin, saveLayout, updateTableLayout } from "./actions";
 
@@ -79,26 +81,35 @@ type Zone = { id: string; name: string };
 const GRID = 20;
 const NO_ZONE = "none";
 const SIZE: Record<Shape, { w: number; h: number }> = { SQUARE: { w: 100, h: 100 }, ROUND: { w: 100, h: 100 }, RECT: { w: 120, h: 80 } };
-const SHAPES: { value: Shape; label: string; icon: React.ReactNode }[] = [
-  { value: "SQUARE", label: "Cuadrada", icon: <Square /> },
-  { value: "ROUND", label: "Redonda", icon: <Circle /> },
-  { value: "RECT", label: "Rectangular", icon: <RectangleHorizontal /> },
+const SHAPES: { value: Shape; icon: React.ReactNode }[] = [
+  { value: "SQUARE", icon: <Square /> },
+  { value: "ROUND", icon: <Circle /> },
+  { value: "RECT", icon: <RectangleHorizontal /> },
 ];
 const snap = (v: number) => Math.max(0, Math.round(v / GRID) * GRID);
 
-const CALL_LABEL: Record<string, string> = { HELP: "Ayuda", DRINKS: "Bebidas", BILL: "Cuenta", OTHER: "Aviso" };
-const JOIN_LABEL: Record<string, string> = { KIOSK: "Tablet de mesa", QR_PIN: "QR + PIN", NFC_SUN: "NFC", STAFF: "Camarero", CODE_PIN: "Código + PIN" };
+/** Translator of the `admin.floor` namespace. */
+type Tr = ReturnType<typeof useTranslations>;
+
+const callLabel = (tr: Tr, reason: string) => (tr.has(`calls.${reason}`) ? tr(`calls.${reason}`) : null);
+const joinLabel = (tr: Tr, via: string) => (tr.has(`join.${via}`) ? tr(`join.${via}`) : via);
 
 type StateKey = "free" | "open" | "pending" | "bill" | "call";
 
 /** Same state precedence and colours as the waiter tablet. */
-function tableState(t: FloorTableData): { key: StateKey; label: string } {
-  const pendingCall = t.calls.find((c) => c.status === "PENDING");
-  if (pendingCall) return { key: "call", label: CALL_LABEL[pendingCall.reason] ?? "Aviso" };
-  if (!t.session) return { key: "free", label: "Libre" };
-  if (t.session.status === "BILL_REQUESTED") return { key: "bill", label: "Pide la cuenta" };
-  if (t.session.pendingItems > 0 || t.session.readyItems > 0) return { key: "pending", label: t.session.readyItems ? `${t.session.readyItems} listos` : "Ronda en cocina" };
-  return { key: "open", label: "Abierta" };
+function tableStateKey(t: FloorTableData): StateKey {
+  if (t.calls.some((c) => c.status === "PENDING")) return "call";
+  if (!t.session) return "free";
+  if (t.session.status === "BILL_REQUESTED") return "bill";
+  if (t.session.pendingItems > 0 || t.session.readyItems > 0) return "pending";
+  return "open";
+}
+
+function tableState(t: FloorTableData, tr: Tr): { key: StateKey; label: string } {
+  const key = tableStateKey(t);
+  if (key === "call") return { key, label: callLabel(tr, t.calls.find((c) => c.status === "PENDING")!.reason) ?? tr("calls.OTHER") };
+  if (key === "pending" && t.session?.readyItems) return { key, label: tr("state.ready", { n: t.session.readyItems }) };
+  return { key, label: tr(`state.${key}`) };
 }
 
 const STATE_STYLE: Record<StateKey, string> = {
@@ -108,12 +119,12 @@ const STATE_STYLE: Record<StateKey, string> = {
   bill: "border-warning/70 bg-warning/15 text-text",
   call: "border-danger bg-danger/20 text-text animate-pulse-ring",
 };
-const STATE_LABEL: Record<StateKey, string> = { free: "Libre", open: "Abierta", pending: "Ronda en cocina", bill: "Pide la cuenta", call: "Llamada" };
+const STATE_KEYS: StateKey[] = ["free", "open", "pending", "bill", "call"];
 const STATE_BADGE: Record<StateKey, "neutral" | "accent" | "info" | "warning" | "danger"> = { free: "neutral", open: "accent", pending: "info", bill: "warning", call: "danger" };
 
-function elapsed(fromIso: string, nowMs: number) {
+function elapsed(fromIso: string, nowMs: number, tr: Tr) {
   const m = Math.max(0, Math.floor((nowMs - new Date(fromIso).getTime()) / 60_000));
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
+  return m < 60 ? tr("time.minutes", { m }) : tr("time.hours", { h: Math.floor(m / 60), mm: String(m % 60).padStart(2, "0") });
 }
 
 type SaveState = "idle" | "pending" | "saving" | "saved" | "error";
@@ -137,6 +148,7 @@ export function FloorPlan({
   zones: Zone[];
   tables: FloorTableData[];
 }) {
+  const tr = useTranslations("admin.floor");
   const nowMs = useNow(serverNow, 15_000);
   const { act, pending } = useAct();
   const [mode, setMode] = useState<"live" | "edit">("live");
@@ -154,7 +166,7 @@ export function FloorPlan({
   // ── Zones as tabs
   const zoneIds = useMemo(() => new Set(zones.map((z) => z.id)), [zones]);
   const hasUnzoned = tables.some((t) => !t.zoneId || !zoneIds.has(t.zoneId));
-  const tabs: Zone[] = [...zones, ...(hasUnzoned || zones.length === 0 ? [{ id: NO_ZONE, name: zones.length ? "Sin zona" : "Sala" }] : [])];
+  const tabs: Zone[] = [...zones, ...(hasUnzoned || zones.length === 0 ? [{ id: NO_ZONE, name: zones.length ? tr("zones.none") : tr("zones.default") }] : [])];
   const activeZone = tabs.find((z) => z.id === zoneSel) ?? (pendingZoneName ? tabs.find((z) => z.name === pendingZoneName) : undefined) ?? tabs[0];
   const inZone = (t: FloorTableData, zoneId: string) => (zoneId === NO_ZONE ? !t.zoneId || !zoneIds.has(t.zoneId) : t.zoneId === zoneId);
   const zoneTables = tables.filter((t) => inZone(t, activeZone.id));
@@ -257,7 +269,7 @@ export function FloorPlan({
       free: tables.filter((t) => !t.session).length,
       guests: open.reduce((s, t) => s + t.session!.adults + t.session!.children + t.session!.infants, 0),
       calls: tables.reduce((s, t) => s + t.calls.filter((c) => c.status === "PENDING").length, 0),
-      byState: tables.reduce<Record<StateKey, number>>((acc, t) => ({ ...acc, [tableState(t).key]: acc[tableState(t).key] + 1 }), { free: 0, open: 0, pending: 0, bill: 0, call: 0 }),
+      byState: tables.reduce<Record<StateKey, number>>((acc, t) => ({ ...acc, [tableStateKey(t)]: acc[tableStateKey(t)] + 1 }), { free: 0, open: 0, pending: 0, bill: 0, call: 0 }),
     };
   }, [tables]);
 
@@ -265,11 +277,11 @@ export function FloorPlan({
     return (
       <EmptyState
         icon={<LayoutGrid />}
-        title="Aún no hay mesas"
-        description="Crea las mesas y zonas de tu local; después podrás colocarlas en el plano arrastrándolas."
+        title={tr("empty.title")}
+        description={tr("empty.description")}
         action={
           <Button asChild>
-            <Link href={`/app/${slug}/tables`}>Crear mesas</Link>
+            <Link href={`/app/${slug}/tables`}>{tr("empty.action")}</Link>
           </Button>
         }
       />
@@ -281,11 +293,11 @@ export function FloorPlan({
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-3">
         {canEdit && (
-          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-surface p-1" role="radiogroup" aria-label="Modo del plano">
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-surface p-1" role="radiogroup" aria-label={tr("toolbar.modeAria")}>
             {(
               [
-                ["live", "En vivo", <Radio key="i" className="size-4" />],
-                ["edit", "Editar plano", <Pencil key="i" className="size-4" />],
+                ["live", tr("toolbar.live"), <Radio key="i" className="size-4" />],
+                ["edit", tr("toolbar.edit"), <Pencil key="i" className="size-4" />],
               ] as const
             ).map(([m, label, icon]) => (
               <button
@@ -308,18 +320,18 @@ export function FloorPlan({
         )}
         {mode === "live" ? (
           <p className="tabular text-sm text-muted">
-            <b className="font-medium text-text">{counts.open}</b> abiertas · <b className="font-medium text-text">{counts.guests}</b> comensales · <b className="font-medium text-text">{counts.free}</b> libres
+            {tr.rich("toolbar.summary", { open: counts.open, guests: counts.guests, free: counts.free, b: (c) => <b className="font-medium text-text">{c}</b> })}
             {counts.calls > 0 && (
               <Badge variant="danger" className="ml-2">
                 <BellRing className="size-3" />
-                {counts.calls} aviso{counts.calls > 1 ? "s" : ""}
+                {tr("toolbar.calls", { n: counts.calls })}
               </Badge>
             )}
           </p>
         ) : (
           <>
             <Button variant="secondary" size="sm" onClick={arrange} disabled={!zoneTables.length}>
-              <LayoutGrid /> Ordenar en cuadrícula
+              <LayoutGrid /> {tr("toolbar.arrange")}
             </Button>
             <SaveBadge state={saveState} />
           </>
@@ -328,7 +340,7 @@ export function FloorPlan({
 
       {/* Zone tabs */}
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label="Zonas" className="inline-flex flex-wrap items-center gap-1 rounded-full border border-border bg-surface p-1">
+        <div role="tablist" aria-label={tr("zoneBar.aria")} className="inline-flex flex-wrap items-center gap-1 rounded-full border border-border bg-surface p-1">
           {tabs.map((z) => {
             const n = tables.filter((t) => inZone(t, z.id)).length;
             return (
@@ -353,15 +365,15 @@ export function FloorPlan({
         {mode === "edit" && (
           <>
             <Button variant="ghost" size="sm" onClick={() => setZoneDialog({ kind: "new" })} data-testid="floor-zone-new">
-              <Plus /> Zona
+              <Plus /> {tr("zoneBar.add")}
             </Button>
             {activeZone.id !== NO_ZONE && (
               <>
                 <Button variant="ghost" size="sm" onClick={() => setZoneDialog({ kind: "rename", zone: activeZone })}>
-                  <Pencil /> Renombrar
+                  <Pencil /> {tr("zoneBar.rename")}
                 </Button>
                 <Button variant="ghost" size="sm" className="text-danger hover:text-danger" onClick={() => setZoneDialog({ kind: "delete", zone: activeZone })}>
-                  <Trash2 /> Eliminar zona
+                  <Trash2 /> {tr("zoneBar.delete")}
                 </Button>
               </>
             )}
@@ -387,16 +399,17 @@ export function FloorPlan({
             <div className="relative" style={{ width, height }} data-canvas="1" data-testid="floor-canvas">
               {zoneTables.length === 0 && (
                 <p className="absolute inset-x-0 top-24 text-center text-sm text-muted" data-canvas="1">
-                  No hay mesas en esta zona.{" "}
-                  {mode === "edit" ? "Mueve mesas aquí desde el panel de otra zona o créalas en " : "Créalas en "}
-                  <Link className="text-accent underline-offset-4 hover:underline" href={`/app/${slug}/tables`}>
-                    Mesas y QR
-                  </Link>
-                  .
+                  {tr.rich(mode === "edit" ? "canvas.emptyEdit" : "canvas.emptyLive", {
+                    link: (c) => (
+                      <Link className="text-accent underline-offset-4 hover:underline" href={`/app/${slug}/tables`}>
+                        {c}
+                      </Link>
+                    ),
+                  })}
                 </p>
               )}
               {zoneTables.map((t) => {
-                const st = tableState(t);
+                const st = tableState(t, tr);
                 const p = pos(t);
                 const { w, h } = SIZE[t.shape];
                 const dragging = drag?.id === t.id;
@@ -407,7 +420,7 @@ export function FloorPlan({
                     type="button"
                     data-testid={`floor-table-${t.code}`}
                     data-state={st.key}
-                    aria-label={`Mesa ${t.code}: ${st.label}${s && !s.merged ? `, ${s.adults + s.children + s.infants} comensales` : ""}`}
+                    aria-label={s && !s.merged ? tr("canvas.tableAriaGuests", { code: t.code, state: st.label, n: s.adults + s.children + s.infants }) : tr("canvas.tableAria", { code: t.code, state: st.label })}
                     aria-pressed={selectedId === t.id}
                     onPointerDown={(e) => onPointerDown(e, t)}
                     onPointerMove={onPointerMove}
@@ -435,7 +448,7 @@ export function FloorPlan({
                       </span>
                     ) : s ? (
                       s.merged ? (
-                        <span className="mt-1 text-xs text-muted">Unida a {s.hostCode}</span>
+                        <span className="mt-1 text-xs text-muted">{tr("state.mergedInto", { code: s.hostCode })}</span>
                       ) : (
                         <>
                           <span className="tabular mt-1 flex items-center gap-2 text-xs">
@@ -445,14 +458,14 @@ export function FloorPlan({
                             </span>
                             <span className="flex items-center gap-0.5">
                               <Clock className="size-3" />
-                              {elapsed(s.openedAt, nowMs)}
+                              {elapsed(s.openedAt, nowMs, tr)}
                             </span>
                           </span>
-                          {st.key !== "open" && <span className="mt-0.5 max-w-full truncate px-2 text-[11px] font-medium">{st.key === "pending" && !s.readyItems ? "En cocina" : st.label}</span>}
+                          {st.key !== "open" && <span className="mt-0.5 max-w-full truncate px-2 text-[11px] font-medium">{st.key === "pending" && !s.readyItems ? tr("state.inKitchen") : st.label}</span>}
                         </>
                       )
                     ) : (
-                      <span className="mt-1 text-xs">{st.key === "call" ? st.label : `Libre · ${t.seats}`}</span>
+                      <span className="mt-1 text-xs">{st.key === "call" ? st.label : tr("state.freeSeats", { seats: t.seats })}</span>
                     )}
                     {mode === "live" && t.kiosks.length > 0 && <Tablet className="absolute top-2 right-2 size-3.5 text-muted" aria-hidden />}
                   </button>
@@ -465,16 +478,16 @@ export function FloorPlan({
           ) : (
             <p className="mt-3 flex items-center gap-2 text-xs text-muted">
               <Move className="size-3.5" />
-              Arrastra las mesas para colocarlas (se ajustan a una cuadrícula de 20 px). Con una mesa seleccionada, usa las flechas del teclado; con Mayús, saltos de 100 px.
+              {tr("canvas.editHint")}
             </p>
           )}
         </div>
 
         {/* Side panel */}
-        <aside className="surface-card h-fit p-5 xl:sticky xl:top-6" aria-label="Detalle de la mesa" data-testid="floor-panel">
+        <aside className="surface-card h-fit p-5 xl:sticky xl:top-6" aria-label={tr("panel.aria")} data-testid="floor-panel">
           {!selected ? (
             <div className="py-6 text-center text-sm text-muted">
-              {mode === "live" ? "Selecciona una mesa para ver su servicio: comensales, rondas, cuenta y dispositivos." : "Selecciona una mesa para cambiar su forma, plazas o zona."}
+              {mode === "live" ? tr("panel.hintLive") : tr("panel.hintEdit")}
             </div>
           ) : mode === "edit" ? (
             <EditPanel
@@ -500,13 +513,13 @@ export function FloorPlan({
         onSave={(name) => {
           if (zoneDialog?.kind === "rename") {
             const id = zoneDialog.zone.id;
-            act(saveZone({ restaurantId, id, name }), "Zona renombrada", () => {
+            act(saveZone({ restaurantId, id, name }), tr("toast.zoneRenamed"), () => {
               setZoneDialog(null);
               if (id !== NO_ZONE) setZoneSel(id);
               setPendingZoneName(null);
             });
           } else {
-            act(saveZone({ restaurantId, name }), "Zona creada", () => {
+            act(saveZone({ restaurantId, name }), tr("toast.zoneCreated"), () => {
               setZoneDialog(null);
               setZoneSel(null);
               setPendingZoneName(name.trim());
@@ -514,7 +527,7 @@ export function FloorPlan({
           }
         }}
         onDelete={(zone) =>
-          act(deleteZone(restaurantId, zone.id), "Zona eliminada. Sus mesas quedan sin zona.", () => {
+          act(deleteZone(restaurantId, zone.id), tr("toast.zoneDeleted"), () => {
             setZoneDialog(null);
             setZoneSel(null);
             setPendingZoneName(null);
@@ -526,12 +539,14 @@ export function FloorPlan({
 }
 
 function SaveBadge({ state }: { state: SaveState }) {
+  const tr = useTranslations("admin.floor");
+  const tc = useTranslations("admin.common");
   const map: Record<SaveState, { text: string; variant: "neutral" | "info" | "success" | "danger" }> = {
-    idle: { text: "Los cambios se guardan solos", variant: "neutral" },
-    pending: { text: "Cambios sin guardar…", variant: "info" },
-    saving: { text: "Guardando…", variant: "info" },
-    saved: { text: "Plano guardado", variant: "success" },
-    error: { text: "No se pudo guardar", variant: "danger" },
+    idle: { text: tr("save.idle"), variant: "neutral" },
+    pending: { text: tr("save.pending"), variant: "info" },
+    saving: { text: tc("saving"), variant: "info" },
+    saved: { text: tr("save.saved"), variant: "success" },
+    error: { text: tr("save.error"), variant: "danger" },
   };
   return (
     <Badge variant={map[state].variant} role="status" aria-live="polite" data-testid="floor-save-state">
@@ -541,12 +556,13 @@ function SaveBadge({ state }: { state: SaveState }) {
 }
 
 function Legend({ counts }: { counts: Record<StateKey, number> }) {
+  const tr = useTranslations("admin.floor");
   return (
     <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted">
-      {(Object.keys(STATE_LABEL) as StateKey[]).map((k) => (
+      {STATE_KEYS.map((k) => (
         <span key={k} className="flex items-center gap-1.5">
           <span className={cn("size-3 rounded border-2", STATE_STYLE[k].replace("animate-pulse-ring", ""))} aria-hidden />
-          {STATE_LABEL[k]} <span className="tabular text-subtle">{counts[k]}</span>
+          {tr(`state.${k}`)} <span className="tabular text-subtle">{counts[k]}</span>
         </span>
       ))}
     </div>
@@ -554,13 +570,14 @@ function Legend({ counts }: { counts: Record<StateKey, number> }) {
 }
 
 function PanelHeader({ title, badge, onClose }: { title: string; badge?: React.ReactNode; onClose: () => void }) {
+  const tr = useTranslations("admin.floor");
   return (
     <div className="mb-4 flex items-start gap-3">
       <div className="min-w-0 flex-1">
         <h2 className="font-display text-2xl leading-tight">{title}</h2>
         {badge && <div className="mt-1.5">{badge}</div>}
       </div>
-      <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Cerrar panel">
+      <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={tr("panel.close")}>
         <X />
       </Button>
     </div>
@@ -584,13 +601,18 @@ function EditPanel({
   onClose: () => void;
   onChange: (patch: { shape?: Shape; seats?: number; zoneId?: string | null }, ok?: string) => void;
 }) {
+  const tr = useTranslations("admin.floor");
   const zoneValue = table.zoneId && zones.some((z) => z.id === table.zoneId) ? table.zoneId : NO_ZONE;
   return (
     <div data-testid="floor-edit-panel">
-      <PanelHeader title={`Mesa ${table.code}`} badge={<span className="tabular text-xs text-subtle">Posición {Math.round(position.x)} × {Math.round(position.y)} px</span>} onClose={onClose} />
+      <PanelHeader
+        title={tr("tableCode", { code: table.code })}
+        badge={<span className="tabular text-xs text-subtle">{tr("edit.position", { x: String(Math.round(position.x)), y: String(Math.round(position.y)) })}</span>}
+        onClose={onClose}
+      />
       <div className="space-y-5">
-        <Field label="Forma">
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Forma de la mesa">
+        <Field label={tr("edit.shape")}>
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={tr("edit.shapeAria")}>
             {SHAPES.map((s) => (
               <button
                 key={s.value}
@@ -606,33 +628,33 @@ function EditPanel({
                 )}
               >
                 {s.icon}
-                {s.label}
+                {tr(`shapes.${s.value}`)}
               </button>
             ))}
           </div>
         </Field>
-        <Field label="Plazas">
+        <Field label={tr("edit.seats")}>
           <div className="flex items-center gap-3">
-            <Button variant="secondary" size="icon" aria-label="Quitar plaza" disabled={pending || table.seats <= 1} onClick={() => onChange({ seats: table.seats - 1 })}>
+            <Button variant="secondary" size="icon" aria-label={tr("edit.removeSeat")} disabled={pending || table.seats <= 1} onClick={() => onChange({ seats: table.seats - 1 })}>
               <Minus />
             </Button>
             <span className="tabular w-10 text-center font-display text-2xl" data-testid="floor-seats">
               {table.seats}
             </span>
-            <Button variant="secondary" size="icon" aria-label="Añadir plaza" disabled={pending || table.seats >= 40} onClick={() => onChange({ seats: table.seats + 1 })}>
+            <Button variant="secondary" size="icon" aria-label={tr("edit.addSeat")} disabled={pending || table.seats >= 40} onClick={() => onChange({ seats: table.seats + 1 })}>
               <Plus />
             </Button>
           </div>
         </Field>
-        <Field label="Zona" htmlFor="floor-zone" hint="Al cambiarla, la mesa pasa a la pestaña de esa zona.">
+        <Field label={tr("edit.zone")} htmlFor="floor-zone" hint={tr("edit.zoneHint")}>
           <NativeSelect
             id="floor-zone"
             value={zoneValue}
             disabled={pending}
             onChange={(e) => {
               const v = e.target.value;
-              const name = v === NO_ZONE ? "Sin zona" : zones.find((z) => z.id === v)?.name ?? "";
-              onChange({ zoneId: v === NO_ZONE ? null : v }, `Mesa ${table.code} movida a ${name}`);
+              const name = v === NO_ZONE ? tr("zones.none") : zones.find((z) => z.id === v)?.name ?? "";
+              onChange({ zoneId: v === NO_ZONE ? null : v }, tr("toast.tableMoved", { code: table.code, zone: name }));
             }}
           >
             {zones.map((z) => (
@@ -640,11 +662,11 @@ function EditPanel({
                 {z.name}
               </option>
             ))}
-            <option value={NO_ZONE}>Sin zona</option>
+            <option value={NO_ZONE}>{tr("zones.none")}</option>
           </NativeSelect>
         </Field>
         <Link href={`/app/${slug}/tables`} className="inline-flex items-center gap-1 text-sm text-accent underline-offset-4 hover:underline">
-          Código, QR y NFC en Mesas y QR <ArrowUpRight className="size-3.5" />
+          {tr("edit.tablesLink")} <ArrowUpRight className="size-3.5" />
         </Link>
       </div>
     </div>
@@ -670,7 +692,9 @@ function LivePanel({
   onClose: () => void;
   onPickHost: (code: string) => void;
 }) {
-  const st = tableState(table);
+  const tr = useTranslations("admin.floor");
+  const intl = ADMIN_INTL_LOCALE[useLocale() as AdminLocale];
+  const st = tableState(table, tr);
   const s = table.session;
   const badge = (
     <Badge variant={STATE_BADGE[st.key]}>
@@ -682,66 +706,74 @@ function LivePanel({
 
   return (
     <div data-testid="floor-live-panel">
-      <PanelHeader title={`Mesa ${table.code}`} badge={badge} onClose={onClose} />
+      <PanelHeader title={tr("tableCode", { code: table.code })} badge={badge} onClose={onClose} />
       {!s ? (
         <div className="space-y-4 text-sm">
-          <p className="text-muted">Mesa libre · {table.seats} plazas.</p>
+          <p className="text-muted">{tr("live.free", { seats: table.seats })}</p>
           <Button asChild variant="secondary" className="w-full">
             <Link href={`/staff?r=${restaurantId}`} target="_blank">
-              Abrir desde la tablet de camarero <ExternalLink />
+              {tr("live.openFromStaff")} <ExternalLink />
             </Link>
           </Button>
           <Kiosks kiosks={table.kiosks} />
         </div>
       ) : s.merged ? (
         <div className="space-y-3 text-sm">
-          <p className="text-muted">Esta mesa está unida a la mesa {s.hostCode}; su servicio se gestiona allí.</p>
+          <p className="text-muted">{tr("live.merged", { code: s.hostCode })}</p>
           <Button variant="secondary" className="w-full" onClick={() => onPickHost(s.hostCode)}>
-            Ver mesa {s.hostCode}
+            {tr("live.viewHost", { code: s.hostCode })}
           </Button>
         </div>
       ) : (
         <div className="space-y-5 text-sm">
           <dl className="grid grid-cols-2 gap-3">
-            <Stat label="Comensales" value={String(s.adults + s.children + s.infants)} hint={[`${s.adults} ad.`, s.children ? `${s.children} niños` : null, s.infants ? `${s.infants} bebés` : null].filter(Boolean).join(" · ")} />
-            <Stat label="Tiempo" value={elapsed(s.openedAt, nowMs)} hint={`desde las ${formatLocal(new Date(s.openedAt), timezone)}`} />
-            <Stat label="Rondas" value={String(s.rounds)} hint={s.lastRoundAt ? `última hace ${elapsed(s.lastRoundAt, nowMs)}` : "sin rondas aún"} />
-            <Stat label="Platos" value={String(s.dishes)} hint={s.pendingItems ? `${s.pendingItems} en cocina` : s.readyItems ? `${s.readyItems} listos` : "nada pendiente"} />
+            <Stat
+              label={tr("live.guests")}
+              value={String(s.adults + s.children + s.infants)}
+              hint={[tr("live.adultsShort", { n: s.adults }), s.children ? tr("live.children", { n: s.children }) : null, s.infants ? tr("live.infants", { n: s.infants }) : null].filter(Boolean).join(" · ")}
+            />
+            <Stat label={tr("live.time")} value={elapsed(s.openedAt, nowMs, tr)} hint={tr("time.since", { time: formatLocal(new Date(s.openedAt), timezone, intl) })} />
+            <Stat label={tr("live.rounds")} value={String(s.rounds)} hint={s.lastRoundAt ? tr("live.lastRound", { time: elapsed(s.lastRoundAt, nowMs, tr) }) : tr("live.noRounds")} />
+            <Stat
+              label={tr("live.dishes")}
+              value={String(s.dishes)}
+              hint={s.pendingItems ? tr("live.inKitchen", { n: s.pendingItems }) : s.readyItems ? tr("live.ready", { n: s.readyItems }) : tr("live.nothingPending")}
+            />
           </dl>
           {s.status === "OPEN" && <TablePin key={s.id} restaurantId={restaurantId} sessionId={s.id} nowMs={nowMs} />}
           <div className="rounded-xl bg-surface-2 p-3">
-            <p className="text-xs text-muted">Menú</p>
+            <p className="text-xs text-muted">{tr("live.menu")}</p>
             <p className="font-medium">
               {s.menu}
               {s.priceLabel ? <span className="text-muted"> · {s.priceLabel}</span> : null}
             </p>
-            <p className="mt-2 text-xs text-muted">Abierta por</p>
+            <p className="mt-2 text-xs text-muted">{tr("live.openedBy")}</p>
             <p className="font-medium">
-              {s.openedBy ?? "Backoffice"}
+              {s.openedBy ?? tr("backoffice")}
               {canReports && s.openedById && (
                 <Link href={`/app/${slug}/reports?tab=staff&staff=${s.openedById}&preset=today`} className="ml-2 text-xs text-accent underline-offset-4 hover:underline">
-                  Ver informe
+                  {tr("live.viewReport")}
                 </Link>
               )}
             </p>
           </div>
           <div className="flex items-baseline justify-between border-y border-border py-3">
-            <span className="text-muted">Total de la cuenta</span>
+            <span className="text-muted">{tr("live.billTotal")}</span>
             <span className="tabular font-display text-2xl" data-testid="floor-session-total">
               {formatMoney(s.total)}
             </span>
           </div>
-          {s.paid > 0 && <p className="-mt-3 text-right text-xs text-muted">Cobrado {formatMoney(s.paid)}</p>}
+          {s.paid > 0 && <p className="-mt-3 text-right text-xs text-muted">{tr("live.paid", { amount: formatMoney(s.paid) })}</p>}
 
           {pendingCalls.length > 0 && (
             <section>
-              <h3 className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">Avisos</h3>
+              <h3 className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">{tr("live.calls")}</h3>
               <ul className="space-y-1.5">
                 {pendingCalls.map((c) => (
                   <li key={c.id} className="flex items-center gap-2 rounded-lg bg-danger/10 px-3 py-2">
                     <BellRing className="size-4 text-danger" />
-                    <span className="flex-1">{CALL_LABEL[c.reason] ?? c.reason}</span>
-                    <span className="tabular text-xs text-muted">hace {elapsed(c.createdAt, nowMs)}</span>
+                    <span className="flex-1">{callLabel(tr, c.reason) ?? c.reason}</span>
+                    <span className="tabular text-xs text-muted">{tr("time.ago", { time: elapsed(c.createdAt, nowMs, tr) })}</span>
                   </li>
                 ))}
               </ul>
@@ -749,9 +781,9 @@ function LivePanel({
           )}
 
           <section>
-            <h3 className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">Dispositivos conectados ({s.devices.length})</h3>
+            <h3 className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">{tr("live.devices", { n: s.devices.length })}</h3>
             {s.devices.length === 0 ? (
-              <p className="text-muted">Ningún dispositivo unido.</p>
+              <p className="text-muted">{tr("live.noDevices")}</p>
             ) : (
               <ul className="space-y-1.5" data-testid="floor-devices">
                 {s.devices.map((d) => (
@@ -759,9 +791,9 @@ function LivePanel({
                     {d.kind === "KIOSK" ? <Tablet className="size-4 text-muted" /> : <Smartphone className="size-4 text-muted" />}
                     <span className="flex-1 truncate">
                       {d.emoji ? `${d.emoji} ` : ""}
-                      {d.nickname ?? (d.kind === "KIOSK" ? "Tablet de mesa" : "Comensal")}
+                      {d.nickname ?? (d.kind === "KIOSK" ? tr("join.KIOSK") : tr("diner"))}
                     </span>
-                    <span className="text-xs text-subtle">{JOIN_LABEL[d.joinedVia] ?? d.joinedVia}</span>
+                    <span className="text-xs text-subtle">{joinLabel(tr, d.joinedVia)}</span>
                   </li>
                 ))}
               </ul>
@@ -770,7 +802,7 @@ function LivePanel({
           </section>
 
           <Button asChild variant="secondary" className="w-full" data-testid="floor-session-timeline">
-            <Link href={`/app/${slug}/floor/session/${s.id}`}>Ficha y línea de tiempo</Link>
+            <Link href={`/app/${slug}/floor/session/${s.id}`}>{tr("live.timeline")}</Link>
           </Button>
         </div>
       )}
@@ -786,6 +818,7 @@ function TablePin({ restaurantId, sessionId, nowMs }: { restaurantId: string; se
   // `rotatesAt` is on the same (server-aligned) clock as `nowMs`, so the countdown never overshoots.
   const [pin, setPin] = useState<{ pin: string; rotationMinutes: number; rotatesAt: number; msLeft: number } | null>(null);
   const [failed, setFailed] = useState(false);
+  const tr = useTranslations("admin.floor");
   const nowRef = useRef(nowMs);
   useEffect(() => {
     nowRef.current = nowMs;
@@ -811,10 +844,10 @@ function TablePin({ restaurantId, sessionId, nowMs }: { restaurantId: string; se
     <div className="flex items-center gap-4 rounded-xl border border-accent/30 bg-accent-soft p-3" data-testid="floor-table-pin">
       <KeyRound className="size-5 shrink-0 text-accent" />
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted">PIN para unirse desde el móvil</p>
+        <p className="text-xs text-muted">{tr("pin.label")}</p>
         {failed ? (
           <button type="button" className="text-sm text-accent underline-offset-4 hover:underline" onClick={load}>
-            No se ha podido cargar. Reintentar
+            {tr("pin.retry")}
           </button>
         ) : (
           <p className="tabular font-mono text-3xl tracking-[0.25em]" aria-live="polite" data-testid="floor-pin">
@@ -822,20 +855,21 @@ function TablePin({ restaurantId, sessionId, nowMs }: { restaurantId: string; se
           </p>
         )}
       </div>
-      {pin && <p className="text-right text-xs text-muted">Cambia en<br />{minutesLeft} min</p>}
+      {pin && <p className="text-right text-xs text-muted">{tr.rich("pin.changesIn", { n: minutesLeft ?? 0, br: () => <br /> })}</p>}
     </div>
   );
 }
 
 function Kiosks({ kiosks, className }: { kiosks: FloorTableData["kiosks"]; className?: string }) {
+  const tr = useTranslations("admin.floor");
   if (!kiosks.length) return null;
   return (
     <div className={cn("space-y-1 text-xs text-muted", className)}>
       {kiosks.map((k) => (
         <p key={k.id} className="flex items-center gap-2">
           <Tablet className="size-3.5" />
-          Kiosko vinculado: <span className="text-text">{k.name}</span>
-          <span className={cn("ml-auto", k.online ? "text-success" : "text-subtle")}>{k.online ? "en línea" : "sin conexión"}</span>
+          {tr.rich("kiosk.linked", { name: k.name, b: (c) => <span className="text-text">{c}</span> })}
+          <span className={cn("ml-auto", k.online ? "text-success" : "text-subtle")}>{k.online ? tr("kiosk.online") : tr("kiosk.offline")}</span>
           {k.battery != null && <span className="tabular">{k.battery}%</span>}
         </p>
       ))}
@@ -866,26 +900,28 @@ function ZoneDialog({
   onSave: (name: string) => void;
   onDelete: (zone: Zone) => void;
 }) {
+  const tr = useTranslations("admin.floor");
+  const tc = useTranslations("admin.common");
   return (
     <Dialog open={!!state} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         {state?.kind === "delete" ? (
           <>
             <DialogHeader>
-              <DialogTitle>Eliminar la zona «{state.zone.name}»</DialogTitle>
-              <DialogDescription>Las mesas de esta zona no se borran: pasan a «Sin zona» y conservan su posición.</DialogDescription>
+              <DialogTitle>{tr("zoneDialog.deleteTitle", { name: state.zone.name })}</DialogTitle>
+              <DialogDescription>{tr("zoneDialog.deleteDescription")}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Button variant="ghost" onClick={onClose}>
-                Cancelar
+                {tc("cancel")}
               </Button>
               <Button variant="danger" loading={pending} onClick={() => onDelete(state.zone)} data-testid="floor-zone-delete-confirm">
-                <Trash2 /> Eliminar
+                <Trash2 /> {tc("delete")}
               </Button>
             </DialogFooter>
           </>
         ) : state ? (
-          <ZoneForm key={state.kind === "rename" ? state.zone.id : "new"} initial={state.kind === "rename" ? state.zone.name : ""} title={state.kind === "rename" ? "Renombrar zona" : "Nueva zona"} pending={pending} onCancel={onClose} onSave={onSave} />
+          <ZoneForm key={state.kind === "rename" ? state.zone.id : "new"} initial={state.kind === "rename" ? state.zone.name : ""} title={state.kind === "rename" ? tr("zoneDialog.renameTitle") : tr("zoneDialog.newTitle")} pending={pending} onCancel={onClose} onSave={onSave} />
         ) : null}
       </DialogContent>
     </Dialog>
@@ -894,6 +930,8 @@ function ZoneDialog({
 
 function ZoneForm({ initial, title, pending, onCancel, onSave }: { initial: string; title: string; pending: boolean; onCancel: () => void; onSave: (name: string) => void }) {
   const [name, setName] = useState(initial);
+  const tr = useTranslations("admin.floor");
+  const tc = useTranslations("admin.common");
   return (
     <form
       onSubmit={(e) => {
@@ -903,19 +941,19 @@ function ZoneForm({ initial, title, pending, onCancel, onSave }: { initial: stri
     >
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>Por ejemplo: Sala, Terraza, Reservado.</DialogDescription>
+        <DialogDescription>{tr("zoneDialog.example")}</DialogDescription>
       </DialogHeader>
       <DialogBody>
-        <Field label="Nombre" htmlFor="zone-name">
+        <Field label={tc("name")} htmlFor="zone-name">
           <Input id="zone-name" autoFocus maxLength={40} value={name} onChange={(e) => setName(e.target.value)} data-testid="floor-zone-name" />
         </Field>
       </DialogBody>
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onCancel}>
-          Cancelar
+          {tc("cancel")}
         </Button>
         <Button type="submit" loading={pending} disabled={!name.trim()} data-testid="floor-zone-save">
-          Guardar
+          {tc("save")}
         </Button>
       </DialogFooter>
     </form>

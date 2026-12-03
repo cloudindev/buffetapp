@@ -3,25 +3,31 @@ import { effectiveRules, resolveOffer, type MenuConfig, type ProductInfo, type R
 import { dayContext, resolveMenuPrice, ruleMatches } from "@/domain/pricing";
 import { addDays, localParts, parseHHmm, weekdayOf, zonedToUtc } from "@/lib/time";
 import { formatMoney } from "@/lib/money";
-import { DAY_NAME, DAY_SHORT, HOLIDAY_LABEL, WEEK_ORDER, type CategoryDTO, type HolidayDTO, type MenuDTO, type PriceRuleDTO, type ProductDTO } from "./types";
+import { WEEK_ORDER, type CategoryDTO, type HolidayDTO, type MenuDTO, type PriceRuleDTO, type ProductDTO } from "./types";
+
+/** Translator of the `admin.buffetMenus` namespace (useTranslations("admin.buffetMenus")). */
+export type Tr = (key: string, values?: Record<string, string | number>) => string;
 
 // ───────────────────────────── Days & times ─────────────────────────────
+
+const dayShort = (t: Tr, d: number) => t(`days.short.${d}`);
+export const dayName = (t: Tr, d: number) => t(`days.name.${d}`);
 
 const sameSet = (a: number[], b: number[]) => a.length === b.length && b.every((x) => a.includes(x));
 
 /** "Todos los días", "L–V", "Fin de semana", "L, X, V"… */
-export function daysLabel(days: number[]): string {
-  if (days.length === 0 || days.length === 7) return "Todos los días";
-  if (sameSet(days, [0, 6])) return "Fin de semana";
+export function daysLabel(t: Tr, days: number[]): string {
+  if (days.length === 0 || days.length === 7) return t("days.everyDay");
+  if (sameSet(days, [0, 6])) return t("days.weekend");
   if (days.length === 1) {
-    const n = DAY_NAME[days[0]!]!;
+    const n = dayName(t, days[0]!);
     return n.charAt(0).toUpperCase() + n.slice(1);
   }
   // Contiguous run in Monday-first order → "L–J"
   const idx = WEEK_ORDER.map((d, i) => (days.includes(d) ? i : -1)).filter((i) => i >= 0);
   const contiguous = idx.every((v, i) => i === 0 || v === idx[i - 1]! + 1);
-  if (contiguous && idx.length >= 3) return `${DAY_SHORT[WEEK_ORDER[idx[0]!]!]}–${DAY_SHORT[WEEK_ORDER[idx[idx.length - 1]!]!]}`;
-  return WEEK_ORDER.filter((d) => days.includes(d)).map((d) => DAY_SHORT[d]).join(", ");
+  if (contiguous && idx.length >= 3) return `${dayShort(t, WEEK_ORDER[idx[0]!]!)}–${dayShort(t, WEEK_ORDER[idx[idx.length - 1]!]!)}`;
+  return WEEK_ORDER.filter((d) => days.includes(d)).map((d) => dayShort(t, d)).join(", ");
 }
 
 export function safeMinutes(s: string): number | null {
@@ -38,17 +44,18 @@ export const isOvernight = (r: Pick<PriceRuleDTO, "startTime" | "endTime">) => {
   return s != null && e != null && e <= s;
 };
 
-export function ruleSummary(r: PriceRuleDTO): string {
-  const bits = [daysLabel(r.daysOfWeek), `${r.startTime}–${r.endTime}`];
-  if (r.onHolidays !== "ANY") bits.push(HOLIDAY_LABEL[r.onHolidays].toLowerCase());
-  if (r.excludeHolidayEve) bits.push("salvo vísperas");
-  if (r.includeHolidayEve) bits.push("+ vísperas");
+export function ruleSummary(t: Tr, r: PriceRuleDTO): string {
+  const bits = [daysLabel(t, r.daysOfWeek), `${r.startTime}–${r.endTime}`];
+  if (r.onHolidays !== "ANY") bits.push(t(`holidays.${r.onHolidays}`).toLowerCase());
+  if (r.excludeHolidayEve) bits.push(t("summary.exceptEves"));
+  if (r.includeHolidayEve) bits.push(t("summary.plusEves"));
   return bits.join(" · ");
 }
 
-export function formatLongDate(date: string) {
+/** `intlLocale`: BCP 47 tag of the panel language (ADMIN_INTL_LOCALE). */
+export function formatLongDate(date: string, intlLocale: string) {
   const [y, m, d] = date.split("-").map(Number);
-  return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y!, m! - 1, d!)));
+  return new Intl.DateTimeFormat(intlLocale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y!, m! - 1, d!)));
 }
 
 /** Next date (>= from) with the given weekday. */
@@ -95,16 +102,16 @@ export function productInfo(p: ProductDTO, cat: CategoryDTO | undefined): Produc
 export type OfferView = { text: string; tone: "included" | "supplement" | "carta" | "off" | "warn"; title: string };
 
 /** Human label for a resolved offer: "Incluido" / "+3,50 €" / "Precio carta 2,50 €" / "No disponible". */
-export function offerView(o: ResolvedOffer, menu: MenuConfig, p: ProductInfo, currency: string): OfferView {
+export function offerView(t: Tr, o: ResolvedOffer, menu: MenuConfig, p: ProductInfo, currency: string): OfferView {
   if (o.available) {
-    if (o.priceMode === "INCLUDED") return { text: "Incluido", tone: "included", title: "Incluido en el precio del menú" };
-    if (o.priceMode === "SUPPLEMENT") return { text: `+${formatMoney(o.unitPrice, currency)}`, tone: "supplement", title: "Suplemento sobre el precio del menú" };
-    return { text: `Precio carta ${formatMoney(o.unitPrice, currency)}`, tone: "carta", title: "Se cobra aparte a precio de carta" };
+    if (o.priceMode === "INCLUDED") return { text: t("offer.included"), tone: "included", title: t("offer.includedTitle") };
+    if (o.priceMode === "SUPPLEMENT") return { text: `+${formatMoney(o.unitPrice, currency)}`, tone: "supplement", title: t("offer.supplementTitle") };
+    return { text: t("offer.carta", { price: formatMoney(o.unitPrice, currency) }), tone: "carta", title: t("offer.cartaTitle") };
   }
-  if (o.reason === "INACTIVE") return { text: "Inactivo", tone: "off", title: "El producto o su categoría están desactivados en la carta" };
-  if (o.reason === "NO_PRICE") return { text: "Sin precio", tone: "warn", title: "Se cobra aparte pero el producto no tiene precio de carta: no se mostrará" };
-  if (menu.excludeMixed && p.isMixed) return { text: "No disponible", tone: "off", title: "Este menú excluye los combinados" };
-  return { text: "No disponible", tone: "off", title: "No se ofrece en este menú" };
+  if (o.reason === "INACTIVE") return { text: t("offer.inactive"), tone: "off", title: t("offer.inactiveTitle") };
+  if (o.reason === "NO_PRICE") return { text: t("offer.noPrice"), tone: "warn", title: t("offer.noPriceTitle") };
+  if (menu.excludeMixed && p.isMixed) return { text: t("offer.notAvailable"), tone: "off", title: t("offer.mixedTitle") };
+  return { text: t("offer.notAvailable"), tone: "off", title: t("offer.notOfferedTitle") };
 }
 
 export { resolveOffer };
@@ -126,33 +133,35 @@ export type Simulation = {
 };
 
 /** Mirrors the matching logic of src/domain/pricing.ts to explain *why* each rule (doesn't) apply. */
-function explain(rule: PriceRuleDTO, date: string, minutes: number, hol: Map<string, string>): RuleVerdict {
+function explain(t: Tr, rule: PriceRuleDTO, date: string, minutes: number, hol: Map<string, string>): RuleVerdict {
   const start = safeMinutes(rule.startTime);
   const end = safeMinutes(rule.endTime);
-  if (start == null || end == null) return { rule, matches: false, reasons: ["Horario no válido"] };
+  if (start == null || end == null) return { rule, matches: false, reasons: [t("sim.reason.invalidTime")] };
   let serviceDate: string | null = null;
   if (end > start) serviceDate = minutes >= start && minutes < end ? date : null;
   else if (minutes >= start) serviceDate = date;
   else if (minutes < end) serviceDate = addDays(date, -1);
-  if (!serviceDate) return { rule, matches: false, reasons: [`Fuera de horario (${rule.startTime}–${rule.endTime})`] };
+  const span = { start: rule.startTime, end: rule.endTime };
+  if (!serviceDate) return { rule, matches: false, reasons: [t("sim.reason.outside", span)] };
   const reasons: string[] = [];
-  if (serviceDate !== date) reasons.push(`Franja de madrugada: cuenta como servicio del ${DAY_NAME[weekdayOf(serviceDate)]}`);
+  if (serviceDate !== date) reasons.push(t("sim.reason.overnight", { day: dayName(t, weekdayOf(serviceDate)) }));
   const day = dayContext(serviceDate, new Set(hol.keys()));
   const holName = hol.get(serviceDate);
   const eveName = hol.get(addDays(serviceDate, 1));
-  if (rule.onHolidays === "ONLY" && !day.isHoliday) return { rule, matches: false, reasons: [...reasons, "Solo festivos, y no es festivo"] };
-  if (rule.onHolidays === "EXCLUDE" && day.isHoliday) return { rule, matches: false, reasons: [...reasons, `No aplica en festivos (${holName})`] };
-  if (rule.excludeHolidayEve && day.isHolidayEve) return { rule, matches: false, reasons: [...reasons, `No aplica en vísperas de festivo (mañana: ${eveName})`] };
-  if (rule.onHolidays === "ONLY") reasons.push(`Es festivo: ${holName}`);
-  if (rule.daysOfWeek.length === 0) reasons.push("Aplica todos los días");
-  else if (rule.daysOfWeek.includes(day.weekday)) reasons.push(`Aplica los ${DAY_NAME[day.weekday]}${day.weekday === 6 || day.weekday === 0 ? "s" : ""}`);
-  else if (rule.includeHolidayEve && day.isHolidayEve) reasons.push(`Víspera de festivo (mañana: ${eveName})`);
-  else return { rule, matches: false, reasons: [...reasons, `No aplica los ${DAY_NAME[day.weekday]}${day.weekday === 6 || day.weekday === 0 ? "s" : ""}`] };
-  reasons.push(`Dentro de ${rule.startTime}–${rule.endTime}`);
+  const days = t(`days.plural.${day.weekday}`);
+  if (rule.onHolidays === "ONLY" && !day.isHoliday) return { rule, matches: false, reasons: [...reasons, t("sim.reason.onlyHolidaysNot")] };
+  if (rule.onHolidays === "EXCLUDE" && day.isHoliday) return { rule, matches: false, reasons: [...reasons, t("sim.reason.notOnHolidays", { name: holName ?? "" })] };
+  if (rule.excludeHolidayEve && day.isHolidayEve) return { rule, matches: false, reasons: [...reasons, t("sim.reason.notOnEves", { name: eveName ?? "" })] };
+  if (rule.onHolidays === "ONLY") reasons.push(t("sim.reason.isHoliday", { name: holName ?? "" }));
+  if (rule.daysOfWeek.length === 0) reasons.push(t("sim.reason.everyDay"));
+  else if (rule.daysOfWeek.includes(day.weekday)) reasons.push(t("sim.reason.appliesOn", { days }));
+  else if (rule.includeHolidayEve && day.isHolidayEve) reasons.push(t("sim.reason.eve", { name: eveName ?? "" }));
+  else return { rule, matches: false, reasons: [...reasons, t("sim.reason.notOn", { days })] };
+  reasons.push(t("sim.reason.within", span));
   return { rule, matches: true, reasons };
 }
 
-export function simulate(rules: PriceRuleDTO[], timezone: string, holidays: HolidayDTO[], date: string, time: string): Simulation | null {
+export function simulate(t: Tr, rules: PriceRuleDTO[], timezone: string, holidays: HolidayDTO[], date: string, time: string): Simulation | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || safeMinutes(time) == null) return null;
   const at = zonedToUtc(date, time, timezone);
   const local = localParts(at, timezone);
@@ -160,7 +169,7 @@ export function simulate(rules: PriceRuleDTO[], timezone: string, holidays: Holi
   const restaurant = { timezone, holidays: holidays.map((h) => h.date) };
   const winner = resolveMenuPrice({ priceRules: rules }, restaurant, at);
   const verdicts = rules.map((r) => {
-    const v = explain(r, local.date, local.minutes, hol);
+    const v = explain(t, r, local.date, local.minutes, hol);
     // Source of truth is the domain function; the explanation must agree with it.
     const truth = ruleMatches(r, restaurant, at);
     return truth === v.matches ? v : { ...v, matches: truth };
@@ -169,12 +178,12 @@ export function simulate(rules: PriceRuleDTO[], timezone: string, holidays: Holi
   const matched = verdicts.filter((v) => v.matches);
   if (winner) {
     const others = matched.filter((v) => v.rule.id !== winner.id);
-    if (others.length === 0) why.push("Es la única franja que encaja con este día y hora.");
+    if (others.length === 0) why.push(t("sim.why.only"));
     else {
       const ties = others.filter((v) => v.rule.priority === winner.priority);
       const lower = others.filter((v) => v.rule.priority < winner.priority);
-      if (lower.length) why.push(`Gana por prioridad (${winner.priority}) frente a ${lower.map((v) => `«${v.rule.label}» (${v.rule.priority})`).join(", ")}.`);
-      if (ties.length) why.push(`Empata en prioridad con ${ties.map((v) => `«${v.rule.label}»`).join(", ")}: gana la que aparece antes en la lista.`);
+      if (lower.length) why.push(t("sim.why.priority", { priority: String(winner.priority), others: lower.map((v) => t("sim.why.ruleWithPriority", { label: v.rule.label, priority: String(v.rule.priority) })).join(", ") }));
+      if (ties.length) why.push(t("sim.why.tie", { others: ties.map((v) => t("sim.why.rule", { label: v.rule.label })).join(", ") }));
     }
   }
   return {

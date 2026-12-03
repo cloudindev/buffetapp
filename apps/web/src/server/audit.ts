@@ -67,6 +67,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   "product.sold_out": "Marcó agotado",
   "staff.create": "Alta de empleado",
   "staff.pin_reset": "Restableció PIN",
+  "staff.pin_viewed": "Consultó el PIN",
   "staff.deactivate": "Desactivó empleado",
   "staff.login": "Entró con PIN",
   "staff.login_failed": "PIN incorrecto",

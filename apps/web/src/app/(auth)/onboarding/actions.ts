@@ -4,15 +4,16 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { prisma } from "@/server/db";
 import { requireUser, ORG_COOKIE, cookieOpts } from "@/server/context";
+import { getAdminT, type AdminT } from "@/i18n/admin";
 import { slugify } from "@/lib/utils";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { importDemoCatalog, importHolidays, seedGlobals, demoImageImporter, OPENING_HOURS } from "@/server/seed/demo";
 import { processImage } from "@/server/storage";
 import { DEFAULT_RESTAURANT_RULES } from "@/domain/menu";
 
-const schema = z.object({
-  orgName: z.string().trim().min(2, "Nombre demasiado corto").max(80),
-  restaurantName: z.string().trim().min(2, "Nombre demasiado corto").max(80),
+const makeSchema = (t: AdminT) => z.object({
+  orgName: z.string().trim().min(2, t("onboarding.errors.nameTooShort")).max(80),
+  restaurantName: z.string().trim().min(2, t("onboarding.errors.nameTooShort")).max(80),
   address: z.string().trim().max(160).optional().default(""),
   timezone: z.string().default("Europe/Madrid"),
   plan: z.enum(["STARTER", "PRO", "BUSINESS"]).catch("PRO"),
@@ -30,7 +31,8 @@ async function uniqueSlug(base: string, exists: (s: string) => Promise<boolean>)
 
 export async function completeOnboarding(_: OnboardingState, form: FormData): Promise<OnboardingState> {
   const user = await requireUser();
-  const parsed = schema.safeParse(Object.fromEntries(form));
+  const t = await getAdminT("auth");
+  const parsed = makeSchema(t).safeParse(Object.fromEntries(form));
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] = i.message;
@@ -48,7 +50,7 @@ export async function completeOnboarding(_: OnboardingState, form: FormData): Pr
       data: { organizationId: org.id, name: d.restaurantName, slug: rSlug, address: d.address || null, timezone: d.timezone, openingHours: OPENING_HOURS as never },
     });
     await tx.restaurantRules.create({ data: { restaurantId: restaurant.id, ...DEFAULT_RESTAURANT_RULES } });
-    await tx.zone.create({ data: { restaurantId: restaurant.id, name: "Sala", sortOrder: 0 } });
+    await tx.zone.create({ data: { restaurantId: restaurant.id, name: t("onboarding.defaultZone"), sortOrder: 0 } });
     return { org, restaurant };
   });
   await importHolidays(prisma, restaurant.id);

@@ -1,1 +1,49 @@
-{}
+{
+  "meta": {
+    "title": "新建餐厅"
+  },
+  "title": "新建餐厅",
+  "loading": "正在加载",
+  "intro": "为 <name>{org}</name> 添加另一家门店。每家餐厅都有自己的菜单、套餐、餐桌和员工。",
+  "pricing": {
+    "title": "每家餐厅每月增加 {price} + 增值税，包含全部功能",
+    "detail": "您目前有 {n, plural, other {# 家餐厅}}；添加这家后每月费用为 {total}。试用期内不收取任何费用。"
+  },
+  "forbidden": {
+    "title": "您无法创建餐厅",
+    "description": "只有组织的所有者或管理员可以添加餐厅。请联系管理您账户的人员。",
+    "back": "返回面板"
+  },
+  "form": {
+    "name": "餐厅名称",
+    "address": "地址",
+    "addressHint": "显示在过敏原信息表和小票上。",
+    "timezone": "时区",
+    "timezoneHint": "分时价格、节假日和报表均按餐厅当地时间计算。",
+    "demo": "导入演示模板",
+    "demoDescription": "168 道日式自助餐菜品，含过敏原、照片和翻译，以及厨房工作站和 Infinity、Menú del día、Takeaway 套餐及其分时价格。您之后可以编辑或删除。",
+    "alsoCreated": "同时还会创建：<b>Sala</b> 区域、默认规则（每人每 8 分钟 4 道菜）、13:00–16:30 和 20:00–23:30 的营业时间，以及节假日日历（全国、阿斯图里亚斯和奥维耶多）。之后可在“设置”和“节假日”中修改。",
+    "importing": "正在导入演示菜单…",
+    "creating": "正在创建餐厅…",
+    "submit": "创建餐厅"
+  },
+  "timezones": {
+    "madrid": "西班牙本土及巴利阿里群岛（马德里）",
+    "canary": "加那利群岛",
+    "lisbon": "葡萄牙（里斯本）",
+    "paris": "法国（巴黎）",
+    "berlin": "德国（柏林）",
+    "rome": "意大利（罗马）",
+    "london": "英国（伦敦）",
+    "mexicoCity": "墨西哥（墨西哥城）",
+    "bogota": "哥伦比亚（波哥大）",
+    "buenosAires": "阿根廷（布宜诺斯艾利斯）"
+  },
+  "actions": {
+    "nameShort": "名称太短",
+    "max80": "最多 80 个字符",
+    "max160": "最多 160 个字符",
+    "invalidTimezone": "时区无效",
+    "createFailed": "无法完成餐厅初始化。请重试。"
+  }
+}

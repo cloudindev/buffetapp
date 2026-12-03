@@ -1,1 +1,117 @@
-{}
+{
+  "meta": { "title": "General rules" },
+  "title": "General rules",
+  "description": "Dish, round and time limits that apply to every buffet menu. Each menu can override any of them from “Buffet menus”.",
+  "loading": "Loading rules",
+  "error": {
+    "title": "Couldn’t load the rules",
+    "description": "Check your connection and try again."
+  },
+  "validation": {
+    "integer": "Whole number",
+    "minDishes": "At least 1 dish",
+    "maxDishes": "At most 50 dishes",
+    "notNegative": "Can’t be negative",
+    "maxInterval": "At most 120 minutes",
+    "roundsRange": "Between 1 and 100 rounds",
+    "sessionRange": "Between 10 and 600 minutes",
+    "maxChars": "At most 500 characters",
+    "dishesRange": "Between 1 and 50 dishes",
+    "intervalRange": "Between 0 and 120 minutes",
+    "roundsRangeOrEmpty": "Between 1 and 100 rounds, or empty",
+    "sessionRangeOrEmpty": "Between 10 and 600 minutes, or empty"
+  },
+  "menuType": { "unlimitedRounds": "Unlimited rounds", "fixedQuota": "Fixed quota", "takeaway": "Takeaway" },
+  "field": {
+    "maxDishesPerPersonPerRound": "Dishes per person per round",
+    "roundIntervalMinutes": "Minutes between rounds",
+    "intervalStartsOn": "Time counts from",
+    "maxRounds": "Maximum rounds",
+    "maxSessionMinutes": "Maximum duration",
+    "childrenCountForLimit": "Children count towards the limit",
+    "infantsCountForLimit": "Infants count towards the limit",
+    "drinksCountForLimit": "Drinks count",
+    "dessertsCountForLimit": "Desserts count",
+    "wastePolicyText": "Food waste notice"
+  },
+  "value": {
+    "noNotice": "no notice",
+    "noLimit": "no limit",
+    "yes": "yes",
+    "no": "no",
+    "served": "served",
+    "sent": "sent",
+    "noWait": "no wait",
+    "minutes": "{n} min",
+    "quoted": "“{text}”"
+  },
+  "minSuffix": "min",
+  "form": {
+    "recommended": "Recommended values",
+    "noRowNotice": "You haven’t saved your own rules yet, so the recommended values are used. Any change is saved automatically."
+  },
+  "rounds": {
+    "title": "Rounds",
+    "description": "How many dishes each diner can order per round and how long they have to wait between rounds.",
+    "maxDishes": "Dishes per person per round",
+    "maxDishesHint": "A 2-piece dish can count double (set up in the menu).",
+    "dishesSuffix": "dishes",
+    "interval": "Minutes between rounds",
+    "intervalHint": "0 = the next round can be ordered as soon as the previous one is sent.",
+    "startsOn": "The waiting time starts counting…",
+    "sentTitle": "When the round is sent",
+    "sentText": "More predictable for the diner. Recommended.",
+    "servedTitle": "When the kitchen serves it",
+    "servedText": "Stops rounds piling up when the kitchen is running late."
+  },
+  "count": {
+    "title": "What and who counts towards the limit",
+    "description": "The table limit is the number of diners who count, multiplied by the dishes per person.",
+    "children": "Children count towards the limit",
+    "childrenHint": "If you turn this off, a table with children doesn’t get extra dishes for them.",
+    "infants": "Infants count towards the limit",
+    "infantsHint": "Usually not: infants don’t pay or order.",
+    "drinks": "Drinks count as a dish",
+    "drinksHint": "If turned off, ordering a drink doesn’t use up dishes from the round.",
+    "desserts": "Desserts count as a dish",
+    "dessertsHint": "If turned off, desserts can be ordered outside the limit."
+  },
+  "limits": {
+    "title": "Table limits",
+    "description": "Optional. Leave them empty if you don’t want a limit.",
+    "maxRounds": "Maximum rounds",
+    "maxRoundsHint": "Empty = unlimited rounds.",
+    "roundsSuffix": "rounds",
+    "noLimit": "No limit",
+    "maxSession": "Maximum table duration",
+    "maxSessionHint": "From when the table is opened. Empty = no limit."
+  },
+  "waste": {
+    "title": "Food waste notice",
+    "description": "Shown to diners above the menu. Each menu can have its own or show none.",
+    "show": "Show the notice to diners",
+    "hint": "{count}/500 · If you leave it empty, no notice is shown.",
+    "placeholder": "Write the notice…",
+    "off": "Diners don’t see any notice, except on menus that have their own."
+  },
+  "preview": {
+    "title": "Plain-language preview",
+    "example": "<label>Example:</label> a table of 2 adults, 1 child and 1 infant can order <b>{dishes} dishes</b> per round{interval, select, 0 {, with no waiting} other {, one round every <b>{interval} min</b>}}{rounds, select, 0 {} other { and at most <b>{rounds} rounds</b>}}."
+  },
+  "overrides": {
+    "title": "Menus that override rules",
+    "description": "Empty fields in each menu inherit these general rules.",
+    "emptyTitle": "No buffet menus",
+    "emptyDescription": "Create your first menu to set prices and, if needed, its own rules.",
+    "goToMenus": "Go to menus",
+    "inherits": "Inherits all the general rules.",
+    "ownRules": "{name}’s own rules",
+    "generalTitle": "General: {value}",
+    "generalSuffix": "(general {value})",
+    "quotas": "Quotas: {list}",
+    "quota": "{n} × {label}",
+    "quotaUnits": "units",
+    "counts": "counts",
+    "notCounts": "doesn’t count"
+  }
+}

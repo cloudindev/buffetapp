@@ -1,1 +1,70 @@
-{}
+{
+  "meta": {
+    "title": "Billing"
+  },
+  "title": "Billing",
+  "loading": "Loading",
+  "subtitle": "{org} subscription. {price} a month per restaurant, everything included. Prices exclude VAT; cancel anytime.",
+  "status": {
+    "TRIALING": "Free trial",
+    "ACTIVE": "Active",
+    "PAST_DUE": "Payment pending",
+    "CANCELED": "Cancelled",
+    "INCOMPLETE": "Payment incomplete"
+  },
+  "forbidden": {
+    "title": "Only the owner manages billing",
+    "description": "The subscription and payments of {org} are managed by the account owner.",
+    "back": "Back to the panel"
+  },
+  "returnSuccess": "Thank you! We have received your subscription. It becomes active as soon as Stripe confirms the payment (usually within a few seconds); reload if you don't see it yet.",
+  "returnCancelled": "You left the checkout without completing it. Nothing has been charged.",
+  "demo": {
+    "title": "Billing in demo mode",
+    "body": "This server has no Stripe configuration, so nothing is charged and every feature is available. To charge for real, set up Stripe following <code>docs/BILLING.md</code>.",
+    "missingPrice": "There is a Stripe secret key but the price is missing: STRIPE_PRICE."
+  },
+  "missingWebhook": "STRIPE_WEBHOOK_SECRET is missing: payments will be charged but the subscription will not be updated automatically. Set up the webhook (docs/BILLING.md).",
+  "plan": {
+    "yourPlan": "Your plan",
+    "perMonth": "{price}/month per restaurant + VAT",
+    "tagline": "Every option included, per restaurant",
+    "features": {
+      "unlimitedTables": "Unlimited tables",
+      "unlimitedDevices": "Unlimited tablets and phones",
+      "kitchen": "Kitchen (KDS), cash desk and kitchen ticket printing",
+      "nfc": "Secure NFC (NTAG 424 DNA)",
+      "reports": "Advanced and per-waiter reports",
+      "users": "Unlimited management users",
+      "pos": "POS integration (webhook)",
+      "languages": "Four languages"
+    }
+  },
+  "trial": {
+    "daysLeft": "{n, plural, one {# day} other {# days}} of free trial left",
+    "ended": "The free trial has ended",
+    "until": "until {date}",
+    "stripeNote": "If you activate the subscription now, your remaining trial days are kept and nothing is charged until they end.",
+    "demoNote": "In demo mode the trial is informational: nothing is blocked when it ends."
+  },
+  "accessUntil": "Access until <date>{date}</date>",
+  "nextRenewal": "Next renewal: <date>{date}</date>",
+  "pastDue": "We could not charge the last payment. Update your card in the payment portal to keep the service.",
+  "fee": {
+    "title": "Your monthly fee",
+    "description": "Calculated per restaurant and adjusted automatically when you add or remove locations.",
+    "tables": "{n, plural, one {# table} other {# tables}}",
+    "total": "Monthly total ({n, plural, one {# restaurant} other {# restaurants}})",
+    "vat": "+ VAT (21 %)",
+    "prorated": "Restaurant changes are prorated on the next invoice."
+  },
+  "footer": {
+    "stripe": "Payments and invoices are handled by Stripe; you will receive each invoice by email. BuffetApp does not store card details.",
+    "demo": "No invoices are issued in demo mode. BuffetApp does not store card details."
+  },
+  "portal": "Payments and invoices",
+  "subscribe": "Activate subscription",
+  "actions": {
+    "stripeDisabled": "Stripe is not configured on this server"
+  }
+}

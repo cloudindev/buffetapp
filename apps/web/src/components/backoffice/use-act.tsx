@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { AlertCircle, Check, CloudUpload, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/lib/actions";
@@ -92,12 +93,14 @@ export function useAutosave<T>(save: (v: T) => Promise<ActionResult<unknown>>, o
 
 /** "Guardado" indicator for autosaved forms. */
 export function SaveIndicator({ status, className }: { status: SaveStatus; className?: string }) {
+  const t = useTranslations("admin.shell");
+  const tc = useTranslations("admin.common");
   const map = {
-    idle: { icon: <Check className="size-3.5" />, text: "Cambios guardados automáticamente", cls: "text-subtle" },
-    dirty: { icon: <CloudUpload className="size-3.5" />, text: "Cambios sin guardar…", cls: "text-muted" },
-    saving: { icon: <Loader2 className="size-3.5 animate-spin" />, text: "Guardando…", cls: "text-muted" },
-    saved: { icon: <Check className="size-3.5" />, text: "Guardado", cls: "text-success" },
-    error: { icon: <AlertCircle className="size-3.5" />, text: "No se pudo guardar", cls: "text-danger" },
+    idle: { icon: <Check className="size-3.5" />, text: tc("autosaved"), cls: "text-subtle" },
+    dirty: { icon: <CloudUpload className="size-3.5" />, text: t("save.dirty"), cls: "text-muted" },
+    saving: { icon: <Loader2 className="size-3.5 animate-spin" />, text: tc("saving"), cls: "text-muted" },
+    saved: { icon: <Check className="size-3.5" />, text: tc("saved"), cls: "text-success" },
+    error: { icon: <AlertCircle className="size-3.5" />, text: t("save.error"), cls: "text-danger" },
   }[status];
   return (
     <span role="status" aria-live="polite" className={cn("inline-flex items-center gap-1.5 text-xs font-medium", map.cls, className)}>

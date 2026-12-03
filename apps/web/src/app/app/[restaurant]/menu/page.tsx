@@ -1,14 +1,20 @@
 import { requireRestaurant } from "@/server/context";
 import { PageHeader } from "@/components/backoffice/page-header";
 import { tr } from "@/i18n/config";
+import { getAdminLocale } from "@/i18n/admin";
+import { getMenuT } from "./menu-t";
 import { MenuManager } from "./menu-manager";
 import { toI18n, type CategoryRow, type ImageSet, type ProductRow } from "./types";
 
-export const metadata = { title: "Carta" };
+export async function generateMetadata() {
+  const t = await getMenuT();
+  return { title: t("meta.title") };
+}
 
 export default async function MenuPage({ params }: { params: Promise<{ restaurant: string }> }) {
   const { restaurant: slug } = await params;
   const r = await requireRestaurant(slug);
+  const [t, locale] = await Promise.all([getMenuT(), getAdminLocale()]);
   const [categories, products, stations, allergens, tags] = await Promise.all([
     r.rdb.category.findMany({ orderBy: [{ sortOrder: "asc" }] }),
     r.rdb.product.findMany({ orderBy: [{ sortOrder: "asc" }, { number: "asc" }] }),
@@ -41,15 +47,15 @@ export default async function MenuPage({ params }: { params: Promise<{ restauran
 
   return (
     <>
-      <PageHeader title="Carta" description="Categorías y productos que ven los comensales. Los cambios se publican al instante en las tablets y móviles; «Agotado» avisa en directo a sala y cocina." />
+      <PageHeader title={t("meta.title")} description={t("page.description")} />
       <MenuManager
         restaurantId={r.restaurant.id}
         slug={r.restaurant.slug}
         categories={cats}
         products={rows}
         stations={stations.map((s) => ({ id: s.id, name: s.name, color: s.color }))}
-        allergens={allergens.map((a) => ({ code: a.code, name: tr(a.nameI18n, "es") }))}
-        tags={tags.map((t) => ({ code: t.code, name: tr(t.nameI18n, "es") }))}
+        allergens={allergens.map((a) => ({ code: a.code, name: tr(a.nameI18n, locale) }))}
+        tags={tags.map((tag) => ({ code: tag.code, name: tr(tag.nameI18n, locale) }))}
       />
     </>
   );

@@ -1,10 +1,14 @@
 import { requireRestaurant } from "@/server/context";
 import { PageHeader } from "@/components/backoffice/page-header";
 import { LOCALES, type Locale } from "@/i18n/config";
+import { getAdminT } from "@/i18n/admin";
 import { SettingsTabs } from "./settings-tabs";
 import { TAB_IDS, type OpeningHours, type RestaurantData, type TabId } from "./shared";
 
-export const metadata = { title: "Ajustes" };
+export async function generateMetadata() {
+  const t = await getAdminT("settings");
+  return { title: t("meta.title") };
+}
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
@@ -16,7 +20,7 @@ function parseHours(json: unknown): OpeningHours {
 
 export default async function SettingsPage({ params, searchParams }: { params: Promise<{ restaurant: string }>; searchParams: Promise<{ tab?: string }> }) {
   const [{ restaurant: slug }, { tab }] = await Promise.all([params, searchParams]);
-  const r = await requireRestaurant(slug);
+  const [r, t] = await Promise.all([requireRestaurant(slug), getAdminT("settings")]);
   const x = r.restaurant;
   const data: RestaurantData = {
     id: x.id,
@@ -40,7 +44,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
   const initialTab: TabId = (TAB_IDS as readonly string[]).includes(tab ?? "") ? (tab as TabId) : "brand";
   return (
     <>
-      <PageHeader title="Ajustes" description="Marca, horarios, impuestos, idiomas y el comportamiento de tablets, cocina y caja de este restaurante. Los cambios se guardan automáticamente." />
+      <PageHeader title={t("header.title")} description={t("header.description")} />
       <SettingsTabs restaurant={data} initialTab={initialTab} canDelete={r.role === "OWNER" || r.role === "ADMIN"} />
     </>
   );

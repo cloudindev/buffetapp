@@ -1,1 +1,73 @@
-{}
+{
+  "nav": {
+    "sections": {
+      "service": "Service",
+      "menuPricing": "Menu and pricing",
+      "venue": "Venue"
+    },
+    "items": {
+      "dashboard": { "label": "Dashboard", "keywords": "home kpi live" },
+      "floor": { "label": "Floor plan", "keywords": "dining room tables floor plan" },
+      "reports": { "label": "Reports", "keywords": "sales statistics waiter" },
+      "menu": { "label": "Menu", "keywords": "products dishes categories drinks" },
+      "buffetMenus": { "label": "Buffet menus", "keywords": "prices time slots infinity" },
+      "rules": { "label": "Rules", "keywords": "limits rounds minutes" },
+      "allergens": { "label": "Allergens", "keywords": "allergen sheet pdf" },
+      "holidays": { "label": "Public holidays", "keywords": "holidays eves calendar" },
+      "tables": { "label": "Tables and QR", "keywords": "tables qr nfc zones stickers" },
+      "devices": { "label": "Devices", "keywords": "tablets pair kiosk" },
+      "staff": { "label": "Staff", "keywords": "waiters pin kitchen cash desk" },
+      "printing": { "label": "Printing", "keywords": "printers kitchen tickets agent" },
+      "settings": { "label": "Settings", "keywords": "brand opening hours vat security" }
+    }
+  },
+  "roles": {
+    "OWNER": "Owner",
+    "ADMIN": "Admin",
+    "MANAGER": "Manager"
+  },
+  "sidebar": {
+    "expand": "Expand menu",
+    "collapse": "Collapse menu",
+    "open": "Open menu",
+    "restaurants": "Restaurants",
+    "newRestaurant": "New restaurant",
+    "organizations": "Organizations",
+    "apps": {
+      "waiter": "Waiter",
+      "kitchen": "Kitchen",
+      "cashier": "Cash desk"
+    },
+    "billing": "Plan and billing",
+    "account": "Account and security",
+    "signOut": "Sign out"
+  },
+  "palette": {
+    "placeholder": "Go to… (tables, menu, reports)",
+    "restaurantKeyword": "restaurant"
+  },
+  "alerts": {
+    "billRequested": "Table {table} is asking for the bill"
+  },
+  "pageError": {
+    "title": "We couldn't load this page",
+    "description": "It may be a connection problem with the server. Please try again; if it persists, contact support.",
+    "descriptionWithCode": "It may be a connection problem with the server. Please try again; if it persists, contact support quoting the code <code>{digest}</code>."
+  },
+  "save": {
+    "dirty": "Unsaved changes…",
+    "error": "Couldn't save"
+  },
+  "standalone": {
+    "account": "Account",
+    "billing": "Billing",
+    "homeAria": "BuffetApp · back to the panel",
+    "back": "Back to the panel"
+  },
+  "trial": {
+    "daysLeft": "Free trial: {days, plural, one {# day} other {# days}} left.",
+    "choosePlan": "Choose a plan",
+    "problem": "There is a problem with your subscription.",
+    "reviewBilling": "Review billing"
+  }
+}

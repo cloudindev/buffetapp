@@ -1,1 +1,283 @@
-{}
+{
+  "meta": {
+    "title": "Floor plan",
+    "sessionTitle": "Table details"
+  },
+  "header": {
+    "title": "Floor plan",
+    "description": "Live status of every table. Switch to edit mode to place the tables by dragging them on the plan."
+  },
+  "loadingAria": "Loading floor plan",
+  "tableCode": "Table {code}",
+  "backoffice": "Back office",
+  "diner": "Diner",
+  "errors": {
+    "tableNotFound": "Table not found",
+    "zoneNotFound": "Zone not found",
+    "minSeats": "Minimum 1 seat",
+    "maxSeats": "Maximum 40 seats"
+  },
+  "shapes": {
+    "SQUARE": "Square",
+    "ROUND": "Round",
+    "RECT": "Rectangular"
+  },
+  "calls": {
+    "HELP": "Help",
+    "DRINKS": "Drinks",
+    "BILL": "Bill",
+    "OTHER": "Call"
+  },
+  "join": {
+    "KIOSK": "Table tablet",
+    "QR_PIN": "QR + PIN",
+    "NFC_SUN": "NFC",
+    "STAFF": "Waiter",
+    "CODE_PIN": "Code + PIN"
+  },
+  "state": {
+    "free": "Free",
+    "open": "Open",
+    "pending": "Round in kitchen",
+    "bill": "Bill requested",
+    "call": "Call",
+    "ready": "{n} ready",
+    "inKitchen": "In kitchen",
+    "freeSeats": "Free · {seats}",
+    "mergedInto": "Joined to {code}"
+  },
+  "time": {
+    "minutes": "{m} min",
+    "hours": "{h} h {mm}",
+    "ago": "{time} ago",
+    "since": "since {time}"
+  },
+  "zones": {
+    "none": "No zone",
+    "default": "Dining room"
+  },
+  "empty": {
+    "title": "No tables yet",
+    "description": "Create your venue's tables and zones; then you can place them on the plan by dragging them.",
+    "action": "Create tables"
+  },
+  "toolbar": {
+    "modeAria": "Plan mode",
+    "live": "Live",
+    "edit": "Edit plan",
+    "summary": "<b>{open}</b> open · <b>{guests}</b> {guests, plural, one {diner} other {diners}} · <b>{free}</b> free",
+    "calls": "{n, plural, one {# call} other {# calls}}",
+    "arrange": "Arrange in grid"
+  },
+  "zoneBar": {
+    "aria": "Zones",
+    "add": "Zone",
+    "rename": "Rename",
+    "delete": "Delete zone"
+  },
+  "canvas": {
+    "emptyEdit": "There are no tables in this zone. Move tables here from the panel of another zone or create them in <link>Tables & QR</link>.",
+    "emptyLive": "There are no tables in this zone. Create them in <link>Tables & QR</link>.",
+    "tableAria": "Table {code}: {state}",
+    "tableAriaGuests": "Table {code}: {state}, {n, plural, one {# diner} other {# diners}}",
+    "editHint": "Drag the tables to place them (they snap to a 20 px grid). With a table selected, use the arrow keys; hold Shift for 100 px steps."
+  },
+  "panel": {
+    "aria": "Table details",
+    "hintLive": "Select a table to see its service: diners, rounds, bill and devices.",
+    "hintEdit": "Select a table to change its shape, seats or zone.",
+    "close": "Close panel"
+  },
+  "toast": {
+    "zoneRenamed": "Zone renamed",
+    "zoneCreated": "Zone created",
+    "zoneDeleted": "Zone deleted. Its tables are now without a zone.",
+    "tableMoved": "Table {code} moved to {zone}"
+  },
+  "save": {
+    "idle": "Changes are saved automatically",
+    "pending": "Unsaved changes…",
+    "saved": "Plan saved",
+    "error": "Could not save"
+  },
+  "edit": {
+    "position": "Position {x} × {y} px",
+    "shape": "Shape",
+    "shapeAria": "Table shape",
+    "seats": "Seats",
+    "removeSeat": "Remove seat",
+    "addSeat": "Add seat",
+    "zone": "Zone",
+    "zoneHint": "When you change it, the table moves to that zone's tab.",
+    "tablesLink": "Code, QR and NFC in Tables & QR"
+  },
+  "live": {
+    "free": "Free table · {seats, plural, one {# seat} other {# seats}}.",
+    "openFromStaff": "Open from the waiter tablet",
+    "merged": "This table is joined to table {code}; its service is managed there.",
+    "viewHost": "View table {code}",
+    "guests": "Diners",
+    "adultsShort": "{n} ad.",
+    "children": "{n, plural, one {# child} other {# children}}",
+    "infants": "{n, plural, one {# baby} other {# babies}}",
+    "time": "Time",
+    "rounds": "Rounds",
+    "lastRound": "last {time} ago",
+    "noRounds": "no rounds yet",
+    "dishes": "Dishes",
+    "inKitchen": "{n} in kitchen",
+    "ready": "{n} ready",
+    "nothingPending": "nothing pending",
+    "menu": "Menu",
+    "openedBy": "Opened by",
+    "viewReport": "View report",
+    "billTotal": "Bill total",
+    "paid": "Collected {amount}",
+    "calls": "Calls",
+    "devices": "Connected devices ({n})",
+    "noDevices": "No devices joined.",
+    "timeline": "Details and timeline"
+  },
+  "pin": {
+    "label": "PIN to join from a phone",
+    "retry": "Could not load. Retry",
+    "changesIn": "Changes in<br></br>{n} min"
+  },
+  "kiosk": {
+    "linked": "Linked kiosk: <b>{name}</b>",
+    "online": "online",
+    "offline": "offline"
+  },
+  "zoneDialog": {
+    "deleteTitle": "Delete the zone “{name}”",
+    "deleteDescription": "The tables in this zone are not deleted: they move to “No zone” and keep their position.",
+    "renameTitle": "Rename zone",
+    "newTitle": "New zone",
+    "example": "For example: Dining room, Terrace, Private room."
+  },
+  "session": {
+    "status": {
+      "OPEN": "Open",
+      "BILL_REQUESTED": "Bill requested",
+      "PAID": "Paid",
+      "CANCELLED": "Cancelled"
+    },
+    "itemStatus": {
+      "PENDING": "Pending",
+      "PREPARING": "Preparing",
+      "READY": "Ready",
+      "SERVED": "Served",
+      "CANCELLED": "Cancelled"
+    },
+    "method": {
+      "CASH": "Cash",
+      "CARD": "Card",
+      "OTHER": "Other"
+    },
+    "callReason": {
+      "HELP": "Help",
+      "DRINKS": "Drinks",
+      "BILL": "Bill",
+      "OTHER": "Other"
+    },
+    "duration": {
+      "minutes": "{m} min",
+      "hours": "{h} h {mm} min"
+    },
+    "backReports": "Back to reports",
+    "backFloor": "Back to floor plan",
+    "openedOn": "opened {date}",
+    "reportOf": "{name}'s report",
+    "waiterFallback": "waiter",
+    "guests": "Diners",
+    "guestsHint": "{adults, plural, one {# adult} other {# adults}} · {children, plural, one {# child} other {# children}} · {infants, plural, one {# baby} other {# babies}}",
+    "durationLabel": "Duration",
+    "closedAt": "closed {date}",
+    "ongoing": "in progress",
+    "openedBy": "Opened by",
+    "closedBy": "Closed by",
+    "employee": "Employee",
+    "employeeLower": "employee",
+    "rounds": "Rounds",
+    "noRounds": "No rounds have been sent.",
+    "addedByWaiter": "Added by waiter",
+    "round": "Round {n}",
+    "cancelled": "Cancelled",
+    "timeline": "Timeline",
+    "bill": "Bill",
+    "vat": "VAT {rate}% included: {amount}",
+    "devices": "Devices",
+    "noDevices": "No devices joined this table.",
+    "disconnected": "Disconnected",
+    "calls": "Waiter calls",
+    "callResolved": "answered in {duration} by {name}",
+    "callAutoClosed": "closed when the table was closed",
+    "callPending": "Pending",
+    "callAttended": "Answered",
+    "callClosed": "Closed"
+  },
+  "timeline": {
+    "empty": "No events recorded for this table.",
+    "system": "System"
+  },
+  "audit": {
+    "session": {
+      "open": "Opened the table",
+      "update_guests": "Changed diners",
+      "change_menu": "Changed the menu",
+      "move_table": "Moved table",
+      "merge_table": "Joined tables",
+      "request_bill": "Requested the bill",
+      "pay": "Took payment and closed the table",
+      "cancel": "Cancelled the table",
+      "reopen": "Reopened the table",
+      "pin_rotated": "Table PIN rotated"
+    },
+    "device": {
+      "join": "Device joined",
+      "join_failed": "Failed join attempt",
+      "kick": "Removed a device",
+      "pair": "Paired a device",
+      "revoke": "Revoked a device",
+      "assign": "Assigned tablet to table"
+    },
+    "round": {
+      "sent": "Sent a round"
+    },
+    "order": {
+      "item_cancel": "Cancelled a line",
+      "item_status": "Changed dish status",
+      "served": "Marked as served"
+    },
+    "extra": {
+      "add": "Added a charge",
+      "void": "Voided a charge"
+    },
+    "discount": {
+      "add": "Applied a discount",
+      "remove": "Removed a discount"
+    },
+    "call": {
+      "create": "Called the waiter",
+      "resolve": "Answered the call"
+    },
+    "print": {
+      "reprint": "Reprinted a kitchen ticket",
+      "test": "Printed a test page"
+    },
+    "table": {
+      "qr_rotate": "Regenerated the QR",
+      "nfc_register": "Registered NFC tag"
+    },
+    "product": {
+      "sold_out": "Marked sold out"
+    },
+    "staff": {
+      "create": "Added employee",
+      "pin_reset": "Reset PIN",
+      "deactivate": "Deactivated employee",
+      "login": "Signed in with PIN",
+      "login_failed": "Wrong PIN"
+    }
+  }
+}

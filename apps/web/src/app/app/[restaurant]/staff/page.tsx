@@ -2,10 +2,13 @@ import { requireRestaurant } from "@/server/context";
 import { PageHeader } from "@/components/backoffice/page-header";
 import { computeBill } from "@/domain/bill";
 import { now } from "@/server/clock";
-import { AUDIT_LABELS } from "@/server/audit";
+import { getAdminT, type AdminT } from "@/i18n/admin";
 import { StaffManager, type StaffRow } from "./staff-manager";
 
-export const metadata = { title: "Personal" };
+export async function generateMetadata() {
+  const t = await getAdminT("staff");
+  return { title: t("meta.title") };
+}
 
 const DAYS = 30;
 const RECENT_ACTIONS = 5;
@@ -13,6 +16,7 @@ const RECENT_ACTIONS = 5;
 export default async function StaffPage({ params }: { params: Promise<{ restaurant: string }> }) {
   const { restaurant: slug } = await params;
   const r = await requireRestaurant(slug);
+  const tr = await getAdminT("staff");
   const t = await now();
   const since = new Date(t.getTime() - DAYS * 86_400_000);
 
@@ -73,14 +77,14 @@ export default async function StaffPage({ params }: { params: Promise<{ restaura
     active: s.active,
     createdAt: s.createdAt.toISOString(),
     stats: stats.get(s.id) ?? { tables: 0, guests: 0, revenue: 0 },
-    recent: recent[i].map((a) => ({ id: a.id, label: AUDIT_LABELS[a.action] ?? a.action, detail: auditDetail(a.data), at: a.createdAt.toISOString() })),
+    recent: recent[i].map((a) => ({ id: a.id, label: tr.has(`audit.${a.action}`) ? tr(`audit.${a.action}`) : a.action, detail: auditDetail(tr, a.data), at: a.createdAt.toISOString() })),
   }));
 
   return (
     <>
       <PageHeader
-        title="Personal"
-        description="Cada empleado entra en las tablets con su PIN personal. Lo que hace queda registrado a su nombre: mesas abiertas, rondas, descuentos y cobros."
+        title={tr("meta.title")}
+        description={tr("header.description")}
       />
       <StaffManager restaurantId={r.restaurant.id} slug={r.restaurant.slug} currency={r.restaurant.currency} staff={rows} days={DAYS} serverNow={t.getTime()} />
     </>
@@ -88,14 +92,14 @@ export default async function StaffPage({ params }: { params: Promise<{ restaura
 }
 
 /** A short hint from the audit payload (table code, amount…), when there is one. */
-function auditDetail(data: unknown): string | null {
+function auditDetail(t: AdminT, data: unknown): string | null {
   if (!data || typeof data !== "object") return null;
   const d = data as Record<string, unknown>;
   const table = d.table ?? d.tableCode;
-  if (typeof table === "string") return `Mesa ${table}`;
+  if (typeof table === "string") return t("auditDetail.table", { table });
   if (typeof d.from === "string" && typeof d.to === "string") return `${d.from} → ${d.to}`;
   if (typeof d.into === "string" && typeof d.merged === "string") return `${d.merged} → ${d.into}`;
-  if (Array.isArray(d.items) && typeof d.items[0] === "string") return d.items.length > 1 ? `${d.items[0]} y ${d.items.length - 1} más` : d.items[0];
+  if (Array.isArray(d.items) && typeof d.items[0] === "string") return d.items.length > 1 ? t("auditDetail.items", { first: d.items[0], more: d.items.length - 1 }) : d.items[0];
   if (typeof d.label === "string") return d.label;
   if (typeof d.reason === "string" && d.reason) return d.reason;
   return null;

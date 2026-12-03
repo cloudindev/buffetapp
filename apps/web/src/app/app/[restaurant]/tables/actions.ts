@@ -8,21 +8,24 @@ import { newQrToken } from "@/server/seed/demo";
 import { assertTableLimit, assertFeature } from "@/server/services/plan";
 import { generateTagKeys, encryptTagKeys } from "@/server/nfc/keys";
 import { prisma } from "@/server/db";
+import { getAdminT, type AdminT } from "@/i18n/admin";
 
-const code = z.string().trim().toUpperCase().regex(/^[A-Z]{0,3}$/, "Prefijo: hasta 3 letras");
+const makeCode = (t: AdminT) => z.string().trim().toUpperCase().regex(/^[A-Z]{0,3}$/, t("errors.prefix"));
 
-const tableInput = z.object({
-  restaurantId: z.string(),
-  prefix: code,
-  number: z.coerce.number().int().min(0).max(9999),
-  seats: z.coerce.number().int().min(1).max(40),
-  zoneId: z.string().nullable().optional(),
-  shape: z.enum(["SQUARE", "ROUND", "RECT"]).default("SQUARE"),
-});
+const makeTableInput = (t: AdminT) =>
+  z.object({
+    restaurantId: z.string(),
+    prefix: makeCode(t),
+    number: z.coerce.number().int().min(0).max(9999),
+    seats: z.coerce.number().int().min(1).max(40),
+    zoneId: z.string().nullable().optional(),
+    shape: z.enum(["SQUARE", "ROUND", "RECT"]).default("SQUARE"),
+  });
+type TableInput = z.input<ReturnType<typeof makeTableInput>>;
 
-export async function createTable(input: z.input<typeof tableInput>) {
+export async function createTable(input: TableInput) {
   return run(async () => {
-    const d = tableInput.parse(input);
+    const d = makeTableInput(await getAdminT("tables")).parse(input);
     const r = await restaurantAction(d.restaurantId);
     await assertTableLimit(r.organization.id, d.restaurantId, 1);
     const count = await r.rdb.table.count();
@@ -34,20 +37,23 @@ export async function createTable(input: z.input<typeof tableInput>) {
   });
 }
 
-const bulkInput = z.object({
-  restaurantId: z.string(),
-  prefix: code,
-  from: z.coerce.number().int().min(0).max(9999),
-  to: z.coerce.number().int().min(0).max(9999),
-  seats: z.coerce.number().int().min(1).max(40),
-  zoneId: z.string().nullable().optional(),
-});
+const makeBulkInput = (t: AdminT) =>
+  z.object({
+    restaurantId: z.string(),
+    prefix: makeCode(t),
+    from: z.coerce.number().int().min(0).max(9999),
+    to: z.coerce.number().int().min(0).max(9999),
+    seats: z.coerce.number().int().min(1).max(40),
+    zoneId: z.string().nullable().optional(),
+  });
+type BulkInput = z.input<ReturnType<typeof makeBulkInput>>;
 
-export async function bulkCreateTables(input: z.input<typeof bulkInput>) {
+export async function bulkCreateTables(input: BulkInput) {
   return run(async () => {
-    const d = bulkInput.parse(input);
-    if (d.to < d.from) throw new AppError("El número final debe ser mayor o igual que el inicial", "BAD_RANGE");
-    if (d.to - d.from + 1 > 200) throw new AppError("Máximo 200 mesas de una vez", "BAD_RANGE");
+    const t = await getAdminT("tables");
+    const d = makeBulkInput(t).parse(input);
+    if (d.to < d.from) throw new AppError(t("errors.badRange"), "BAD_RANGE");
+    if (d.to - d.from + 1 > 200) throw new AppError(t("errors.tooMany"), "BAD_RANGE");
     const r = await restaurantAction(d.restaurantId);
     const existing = new Set((await r.rdb.table.findMany({ select: { code: true } })).map((t) => t.code));
     const codes = Array.from({ length: d.to - d.from + 1 }, (_, i) => d.from + i).filter((n) => !existing.has(`${d.prefix}${n}`));
@@ -71,11 +77,12 @@ export async function bulkCreateTables(input: z.input<typeof bulkInput>) {
   });
 }
 
-const updateInput = tableInput.extend({ id: z.string(), active: z.boolean() });
+const makeUpdateInput = (t: AdminT) => makeTableInput(t).extend({ id: z.string(), active: z.boolean() });
+type UpdateInput = z.input<ReturnType<typeof makeUpdateInput>>;
 
-export async function updateTable(input: z.input<typeof updateInput>) {
+export async function updateTable(input: UpdateInput) {
   return run(async () => {
-    const d = updateInput.parse(input);
+    const d = makeUpdateInput(await getAdminT("tables")).parse(input);
     const r = await restaurantAction(d.restaurantId);
     const t = await r.rdb.table.findFirstOrThrow({ where: { id: d.id } });
     if (d.active && !t.active) await assertTableLimit(r.organization.id, d.restaurantId, 1);
@@ -114,7 +121,8 @@ export async function rotateQr(restaurantId: string, ids: string[]) {
 
 export async function saveZone(input: { restaurantId: string; id?: string; name: string }) {
   return run(async () => {
-    const d = z.object({ restaurantId: z.string(), id: z.string().optional(), name: z.string().trim().min(1, "Nombre obligatorio").max(40) }).parse(input);
+    const t = await getAdminT("tables");
+    const d = z.object({ restaurantId: z.string(), id: z.string().optional(), name: z.string().trim().min(1, t("errors.zoneNameRequired")).max(40) }).parse(input);
     const r = await restaurantAction(d.restaurantId);
     if (d.id) await r.rdb.zone.update({ where: { id: d.id }, data: { name: d.name } });
     else await r.rdb.zone.create({ data: { restaurantId: d.restaurantId, name: d.name, sortOrder: await r.rdb.zone.count() } });
@@ -133,8 +141,9 @@ export async function deleteZone(restaurantId: string, id: string) {
 /** Configures the table's NFC tag. SUN generates fresh AES keys (shown once) stored encrypted. */
 export async function configureNfc(input: { restaurantId: string; tableId: string; mode: "NONE" | "STATIC" | "SUN"; uid?: string | null }) {
   return run(async () => {
+    const t = await getAdminT("tables");
     const d = z
-      .object({ restaurantId: z.string(), tableId: z.string(), mode: z.enum(["NONE", "STATIC", "SUN"]), uid: z.string().trim().toUpperCase().regex(/^([0-9A-F]{14})?$/, "UID: 14 caracteres hexadecimales").nullable().optional() })
+      .object({ restaurantId: z.string(), tableId: z.string(), mode: z.enum(["NONE", "STATIC", "SUN"]), uid: z.string().trim().toUpperCase().regex(/^([0-9A-F]{14})?$/, t("errors.uid")).nullable().optional() })
       .parse(input);
     const r = await restaurantAction(d.restaurantId);
     if (d.mode === "SUN") await assertFeature(r.organization.id, "nfcSun");

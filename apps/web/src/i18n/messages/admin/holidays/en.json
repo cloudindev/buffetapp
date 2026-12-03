@@ -1,1 +1,78 @@
-{}
+{
+  "meta": {
+    "title": "Public holidays"
+  },
+  "header": {
+    "description": "Public holidays and holiday eves can have a different buffet price. Set up your venue's calendar here; prices are adjusted in “Buffet menus”."
+  },
+  "loading": "Loading public holidays",
+  "scopes": {
+    "NATIONAL": {
+      "label": "National",
+      "hint": "All of Spain"
+    },
+    "REGIONAL": {
+      "label": "Regional",
+      "hint": "Your autonomous community"
+    },
+    "LOCAL": {
+      "label": "Local",
+      "hint": "Your municipality"
+    }
+  },
+  "relative": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "days": "{n, plural, one {In # day} other {In # days}}",
+    "weeks": "{n, plural, one {In 1 week} other {In # weeks}}",
+    "months": "{n, plural, one {In 1 month} other {In # months}}"
+  },
+  "toast": {
+    "preloaded": "{created, plural, one {# holiday added} other {# holidays added}}",
+    "preloadedSkipped": "{created, plural, one {# holiday added} other {# holidays added}} ({skipped} were already there)",
+    "preloadedNone": "You already had all the holidays in the calendar",
+    "deleted": "Holiday deleted",
+    "updated": "Holiday updated",
+    "added": "Holiday added"
+  },
+  "list": {
+    "yearAria": "Year",
+    "preload": "Preload holidays",
+    "add": "Add holiday",
+    "emptyTitle": "No holidays in {year}",
+    "emptyDescription": "Preload the national, Asturias and Oviedo holidays, or add your local ones by hand.",
+    "past": "Past",
+    "today": "Today",
+    "dateLine": "{date} · eve {eve}",
+    "dateLineEveHoliday": "{date} · eve {eve} (also a holiday)",
+    "actionsAria": "Actions for {name}",
+    "deleteConfirm": "Delete “{name}” ({date})?"
+  },
+  "upcoming": {
+    "title": "Upcoming special days",
+    "empty": "There are no upcoming holidays in the calendar. Add them so holiday and holiday eve prices apply automatically.",
+    "holiday": "Holiday · {name}",
+    "eveOf": "Eve of {name}"
+  },
+  "info": {
+    "eves": "<b>Holiday eves are calculated automatically.</b> The day before each holiday counts as its eve; there's no need to add it.",
+    "rates": "In “Buffet menus”, each price can apply only on holidays, exclude them, or include or exclude holiday eves (for example, weekend price on the night before a holiday).",
+    "live": "Changes apply immediately: the price is calculated when each table is opened."
+  },
+  "scopesTitle": "Scopes",
+  "dialog": {
+    "editTitle": "Edit holiday",
+    "newTitle": "New holiday",
+    "description": "One day per holiday. If it falls on a Sunday and your region moves it to Monday, add the Monday.",
+    "date": "Date",
+    "dateHint": "{date} · eve on {eve}",
+    "namePlaceholder": "Local festival",
+    "scope": "Scope"
+  },
+  "errors": {
+    "duplicate": "There's already a holiday on that day: “{name}”",
+    "invalidDate": "Invalid date",
+    "nameRequired": "Give the holiday a name",
+    "nameMax": "80 characters maximum"
+  }
+}

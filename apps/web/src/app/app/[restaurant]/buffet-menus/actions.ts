@@ -5,6 +5,7 @@ import { restaurantAction, AppError } from "@/server/context";
 import { run } from "@/server/action";
 import { audit } from "@/server/audit";
 import { invalidateCatalog } from "@/server/services/catalog";
+import { getAdminT, type AdminT } from "@/i18n/admin";
 import type { Prisma } from "@/generated/prisma/client";
 
 type Ctx = Awaited<ReturnType<typeof restaurantAction>>;
@@ -18,9 +19,9 @@ function done(r: Ctx) {
 const id = z.string().min(1);
 const mode = z.enum(["INCLUDED", "SUPPLEMENT", "NOT_AVAILABLE"]);
 const menuType = z.enum(["UNLIMITED_ROUNDS", "FIXED_QUOTA", "TAKEAWAY"]);
-const time = z.string().trim().regex(/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/, "Hora en formato HH:mm (p. ej. 20:30)");
-const cents = z.number().int("Importe no válido").min(0, "El precio no puede ser negativo").max(1_000_000, "Importe demasiado alto");
-const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Color no válido").nullable();
+const time = (t: AdminT) => z.string().trim().regex(/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/, t("errors.time"));
+const cents = (t: AdminT) => z.number().int(t("errors.amountInvalid")).min(0, t("errors.priceNegative")).max(1_000_000, t("errors.amountTooHigh"));
+const color = (t: AdminT) => z.string().regex(/^#[0-9a-fA-F]{6}$/, t("errors.colorInvalid")).nullable();
 const optInt = (min: number, max: number) => z.number().int().min(min).max(max).nullable();
 
 function omit<T extends object, K extends keyof T>(o: T, keys: K[]): Omit<T, K> {
@@ -29,19 +30,20 @@ function omit<T extends object, K extends keyof T>(o: T, keys: K[]): Omit<T, K> 
   return c;
 }
 
-async function loadMenu(r: Ctx, menuId: string) {
+async function loadMenu(r: Ctx, menuId: string, t: AdminT) {
   const m = await r.rdb.buffetMenu.findFirst({ where: { id: menuId } });
-  if (!m) throw new AppError("Menú no encontrado", "NOT_FOUND", 404);
+  if (!m) throw new AppError(t("errors.menuNotFound"), "NOT_FOUND", 404);
   return m;
 }
 
 // ───────────────────────────── Menus ─────────────────────────────
 
-const createInput = z.object({ restaurantId: id, name: z.string().trim().min(2, "Nombre demasiado corto").max(80), type: menuType });
+const makeCreateInput = (t: AdminT) => z.object({ restaurantId: id, name: z.string().trim().min(2, t("errors.nameTooShort")).max(80), type: menuType });
 
-export async function createMenu(input: z.input<typeof createInput>) {
+export async function createMenu(input: z.input<ReturnType<typeof makeCreateInput>>) {
   return run(async () => {
-    const d = createInput.parse(input);
+    const t = await getAdminT("buffetMenus");
+    const d = makeCreateInput(t).parse(input);
     const r = await restaurantAction(d.restaurantId);
     const count = await r.rdb.buffetMenu.count();
     const quota = d.type !== "UNLIMITED_ROUNDS";
@@ -65,26 +67,28 @@ export async function createMenu(input: z.input<typeof createInput>) {
   });
 }
 
-const updateInput = z.object({
-  restaurantId: id,
-  id,
-  name: z.string().trim().min(2, "El nombre debe tener al menos 2 caracteres").max(80),
-  nameI18n: z.object({ es: z.string().trim().max(80), en: z.string().trim().max(80), fr: z.string().trim().max(80), de: z.string().trim().max(80), zh: z.string().trim().max(80).default("") }),
-  type: menuType,
-  description: z.string().trim().max(400),
-  includesDrinks: z.boolean(),
-  includesDessert: z.boolean(),
-  excludeMixed: z.boolean(),
-  defaultMode: mode,
-  color,
-  active: z.boolean(),
-});
+const makeUpdateInput = (t: AdminT) =>
+  z.object({
+    restaurantId: id,
+    id,
+    name: z.string().trim().min(2, t("errors.nameMin2")).max(80),
+    nameI18n: z.object({ es: z.string().trim().max(80), en: z.string().trim().max(80), fr: z.string().trim().max(80), de: z.string().trim().max(80), zh: z.string().trim().max(80).default("") }),
+    type: menuType,
+    description: z.string().trim().max(400),
+    includesDrinks: z.boolean(),
+    includesDessert: z.boolean(),
+    excludeMixed: z.boolean(),
+    defaultMode: mode,
+    color: color(t),
+    active: z.boolean(),
+  });
 
-export async function updateMenu(input: z.input<typeof updateInput>) {
+export async function updateMenu(input: z.input<ReturnType<typeof makeUpdateInput>>) {
   return run(async () => {
-    const d = updateInput.parse(input);
+    const t = await getAdminT("buffetMenus");
+    const d = makeUpdateInput(t).parse(input);
     const r = await restaurantAction(d.restaurantId);
-    const before = await loadMenu(r, d.id);
+    const before = await loadMenu(r, d.id, t);
     const i18n = Object.fromEntries(Object.entries({ ...d.nameI18n, es: d.nameI18n.es || d.name }).filter(([, v]) => v));
     await r.rdb.buffetMenu.update({
       where: { id: d.id },
@@ -119,11 +123,12 @@ export async function reorderMenus(restaurantId: string, ids: string[]) {
 
 export async function duplicateMenu(restaurantId: string, menuId: string) {
   return run(async () => {
+    const t = await getAdminT("buffetMenus");
     const r = await restaurantAction(z.string().parse(restaurantId));
     const m = await r.rdb.buffetMenu.findFirst({ where: { id: menuId }, include: { priceRules: { orderBy: [{ priority: "desc" }, { id: "asc" }] }, products: true, categoryRules: true, rules: true } });
-    if (!m) throw new AppError("Menú no encontrado", "NOT_FOUND", 404);
+    if (!m) throw new AppError(t("errors.menuNotFound"), "NOT_FOUND", 404);
     const count = await r.rdb.buffetMenu.count();
-    const name = `${m.name} (copia)`.slice(0, 80);
+    const name = t("defaults.copySuffix", { name: m.name }).slice(0, 80);
     const rules = m.rules ? omit(m.rules, ["menuId", "extra"]) : {};
     const copy = await r.rdb.buffetMenu.create({
       data: {
@@ -153,8 +158,9 @@ export async function duplicateMenu(restaurantId: string, menuId: string) {
 
 export async function deleteMenu(restaurantId: string, menuId: string) {
   return run(async () => {
+    const t = await getAdminT("buffetMenus");
     const r = await restaurantAction(z.string().parse(restaurantId));
-    const m = await loadMenu(r, menuId);
+    const m = await loadMenu(r, menuId, t);
     const used = await r.rdb.tableSession.count({ where: { menuId } });
     if (used > 0) {
       // Sessions keep a reference to the menu (history, reports): deactivate instead of deleting.
@@ -172,35 +178,37 @@ export async function deleteMenu(restaurantId: string, menuId: string) {
 
 // ───────────────────────────── Price rules ─────────────────────────────
 
-const ruleFields = z
-  .object({
-    label: z.string().trim().min(1, "Pon un nombre a la franja").max(40, "Nombre demasiado largo"),
-    daysOfWeek: z.array(z.number().int().min(0).max(6)).max(7),
-    startTime: time,
-    endTime: time,
-    onHolidays: z.enum(["ANY", "ONLY", "EXCLUDE"]),
-    excludeHolidayEve: z.boolean(),
-    includeHolidayEve: z.boolean(),
-    adultPrice: cents,
-    childPrice: cents,
-    infantPrice: cents,
-    priority: z.number().int().min(-100).max(1000),
-  })
-  .refine((v) => v.startTime !== v.endTime, { message: "La hora de inicio y fin no pueden ser iguales", path: ["endTime"] })
-  .refine((v) => !(v.excludeHolidayEve && v.includeHolidayEve), { message: "Una franja no puede incluir y excluir vísperas a la vez", path: ["includeHolidayEve"] })
-  .transform((v) => ({ ...v, daysOfWeek: v.daysOfWeek.length === 7 ? [] : [...new Set(v.daysOfWeek)].sort() }));
+const makeRuleFields = (t: AdminT) =>
+  z
+    .object({
+      label: z.string().trim().min(1, t("errors.ruleNameRequired")).max(40, t("errors.ruleNameTooLong")),
+      daysOfWeek: z.array(z.number().int().min(0).max(6)).max(7),
+      startTime: time(t),
+      endTime: time(t),
+      onHolidays: z.enum(["ANY", "ONLY", "EXCLUDE"]),
+      excludeHolidayEve: z.boolean(),
+      includeHolidayEve: z.boolean(),
+      adultPrice: cents(t),
+      childPrice: cents(t),
+      infantPrice: cents(t),
+      priority: z.number().int().min(-100).max(1000),
+    })
+    .refine((v) => v.startTime !== v.endTime, { message: t("errors.sameStartEnd"), path: ["endTime"] })
+    .refine((v) => !(v.excludeHolidayEve && v.includeHolidayEve), { message: t("errors.eveBoth"), path: ["includeHolidayEve"] })
+    .transform((v) => ({ ...v, daysOfWeek: v.daysOfWeek.length === 7 ? [] : [...new Set(v.daysOfWeek)].sort() }));
 
 export async function createPriceRule(input: { restaurantId: string; menuId: string }) {
   return run(async () => {
+    const t = await getAdminT("buffetMenus");
     const d = z.object({ restaurantId: id, menuId: id }).parse(input);
     const r = await restaurantAction(d.restaurantId);
     const m = await r.rdb.buffetMenu.findFirst({ where: { id: d.menuId }, include: { priceRules: { orderBy: { priority: "desc" } } } });
-    if (!m) throw new AppError("Menú no encontrado", "NOT_FOUND", 404);
+    if (!m) throw new AppError(t("errors.menuNotFound"), "NOT_FOUND", 404);
     const top = m.priceRules[0];
     const rule = await r.rdb.menuPriceRule.create({
       data: {
         menuId: d.menuId,
-        label: m.priceRules.length ? `Franja ${m.priceRules.length + 1}` : "Todos los días",
+        label: m.priceRules.length ? t("defaults.nthRule", { n: String(m.priceRules.length + 1) }) : t("defaults.firstRule"),
         daysOfWeek: [],
         startTime: "13:00",
         endTime: "23:30",
@@ -216,10 +224,11 @@ export async function createPriceRule(input: { restaurantId: string; menuId: str
   });
 }
 
-export async function updatePriceRule(input: { restaurantId: string; id: string } & z.input<typeof ruleFields>) {
+export async function updatePriceRule(input: { restaurantId: string; id: string } & z.input<ReturnType<typeof makeRuleFields>>) {
   return run(async () => {
+    const t = await getAdminT("buffetMenus");
     const { restaurantId, id: ruleId, ...rest } = input;
-    const d = ruleFields.parse(rest);
+    const d = makeRuleFields(t).parse(rest);
     const r = await restaurantAction(z.string().parse(restaurantId));
     await r.rdb.menuPriceRule.update({ where: { id: ruleId }, data: d });
     done(r);
@@ -236,29 +245,31 @@ export async function deletePriceRule(restaurantId: string, ruleId: string) {
 
 // ───────────────────────────── Products & categories ─────────────────────────────
 
-const productInput = z
-  .object({
-    restaurantId: id,
-    menuId: id,
-    productId: id,
-    /** null = remove the product override (inherit from category / menu defaults) */
-    mode: mode.nullable(),
-    supplementPrice: cents.nullable(),
-    maxPerPersonPerRound: optInt(1, 99),
-    maxPerSession: optInt(1, 999),
-  })
-  .refine((v) => v.mode !== null || (v.maxPerPersonPerRound == null && v.maxPerSession == null), {
-    message: "Para poner límites, elige cómo se ofrece el producto",
-    path: ["mode"],
-  });
+const makeProductInput = (t: AdminT) =>
+  z
+    .object({
+      restaurantId: id,
+      menuId: id,
+      productId: id,
+      /** null = remove the product override (inherit from category / menu defaults) */
+      mode: mode.nullable(),
+      supplementPrice: cents(t).nullable(),
+      maxPerPersonPerRound: optInt(1, 99),
+      maxPerSession: optInt(1, 999),
+    })
+    .refine((v) => v.mode !== null || (v.maxPerPersonPerRound == null && v.maxPerSession == null), {
+      message: t("errors.limitsNeedMode"),
+      path: ["mode"],
+    });
 
-export async function setMenuProduct(input: z.input<typeof productInput>) {
+export async function setMenuProduct(input: z.input<ReturnType<typeof makeProductInput>>) {
   return run(async () => {
-    const d = productInput.parse(input);
+    const t = await getAdminT("buffetMenus");
+    const d = makeProductInput(t).parse(input);
     const r = await restaurantAction(d.restaurantId);
-    await loadMenu(r, d.menuId);
+    await loadMenu(r, d.menuId, t);
     const product = await r.rdb.product.findFirst({ where: { id: d.productId }, select: { id: true } });
-    if (!product) throw new AppError("Producto no encontrado", "NOT_FOUND", 404);
+    if (!product) throw new AppError(t("errors.productNotFound"), "NOT_FOUND", 404);
     const key = { menuId_productId: { menuId: d.menuId, productId: d.productId } };
     if (d.mode === null) {
       await r.rdb.menuProduct.deleteMany({ where: { menuId: d.menuId, productId: d.productId } });
@@ -289,11 +300,12 @@ const categoryInput = z.object({
 
 export async function setCategoryRule(input: z.input<typeof categoryInput>) {
   return run(async () => {
+    const t = await getAdminT("buffetMenus");
     const d = categoryInput.parse(input);
     const r = await restaurantAction(d.restaurantId);
-    const menu = await loadMenu(r, d.menuId);
+    const menu = await loadMenu(r, d.menuId, t);
     const cat = await r.rdb.category.findFirst({ where: { id: d.categoryId } });
-    if (!cat) throw new AppError("Categoría no encontrada", "NOT_FOUND", 404);
+    if (!cat) throw new AppError(t("errors.categoryNotFound"), "NOT_FOUND", 404);
     const key = { menuId_categoryId: { menuId: d.menuId, categoryId: d.categoryId } };
     if (d.mode === null && d.quotaPerPerson == null && d.countsForLimit == null) {
       await r.rdb.menuCategoryRule.deleteMany({ where: { menuId: d.menuId, categoryId: d.categoryId } });
@@ -301,7 +313,7 @@ export async function setCategoryRule(input: z.input<typeof categoryInput>) {
       // A category rule always carries a mode; "según el menú" stores what the menu would do anyway.
       // Drinks/desserts not included are charged à la carte, which a category mode can't express.
       const included = cat.kind === "DRINK" ? menu.includesDrinks : cat.kind === "DESSERT" ? menu.includesDessert : true;
-      if (d.mode === null && !included) throw new AppError("Elige cómo se ofrece la categoría para poder fijar cupo o límite", "VALIDATION");
+      if (d.mode === null && !included) throw new AppError(t("errors.categoryNeedsMode"), "VALIDATION");
       const fallback = cat.kind === "FOOD" ? menu.defaultMode : "INCLUDED";
       const data = { mode: d.mode ?? fallback, quotaPerPerson: d.quotaPerPerson || null, countsForLimit: d.countsForLimit };
       await r.rdb.menuCategoryRule.upsert({ where: key, create: { menuId: d.menuId, categoryId: d.categoryId, ...data }, update: data });
@@ -329,39 +341,42 @@ export async function setCategoryRule(input: z.input<typeof categoryInput>) {
 
 // ───────────────────────────── Menu rules ─────────────────────────────
 
-const quota = z.object({
-  key: z.string().trim().min(1).max(40),
-  label: z.string().trim().min(1, "Pon nombre a cada cupo").max(40),
-  perPerson: z.number().int().min(1, "El cupo debe ser al menos 1").max(99),
-  kinds: z.array(z.enum(["FOOD", "DRINK", "DESSERT"])).optional(),
-  categoryIds: z.array(id).optional(),
-});
+const makeQuota = (t: AdminT) =>
+  z.object({
+    key: z.string().trim().min(1).max(40),
+    label: z.string().trim().min(1, t("errors.quotaName")).max(40),
+    perPerson: z.number().int().min(1, t("errors.quotaMin")).max(99),
+    kinds: z.array(z.enum(["FOOD", "DRINK", "DESSERT"])).optional(),
+    categoryIds: z.array(id).optional(),
+  });
 
-const rulesInput = z.object({
-  restaurantId: id,
-  menuId: id,
-  maxDishesPerPersonPerRound: optInt(0, 50),
-  roundIntervalMinutes: optInt(0, 120),
-  intervalStartsOn: z.enum(["SENT", "SERVED"]).nullable(),
-  maxRounds: optInt(0, 100),
-  maxSessionMinutes: optInt(0, 600),
-  childrenCountForLimit: z.boolean().nullable(),
-  infantsCountForLimit: z.boolean().nullable(),
-  drinksCountForLimit: z.boolean().nullable(),
-  dessertsCountForLimit: z.boolean().nullable(),
-  wastePolicyText: z.string().trim().max(500).nullable(),
-  quotas: z
-    .array(quota)
-    .max(12)
-    .refine((qs) => qs.every((q) => (q.kinds?.length ?? 0) + (q.categoryIds?.length ?? 0) > 0), "Cada cupo debe aplicarse a algún tipo o categoría")
-    .refine((qs) => new Set(qs.map((q) => q.key)).size === qs.length, "Hay dos cupos con la misma clave"),
-});
+const makeRulesInput = (t: AdminT) =>
+  z.object({
+    restaurantId: id,
+    menuId: id,
+    maxDishesPerPersonPerRound: optInt(0, 50),
+    roundIntervalMinutes: optInt(0, 120),
+    intervalStartsOn: z.enum(["SENT", "SERVED"]).nullable(),
+    maxRounds: optInt(0, 100),
+    maxSessionMinutes: optInt(0, 600),
+    childrenCountForLimit: z.boolean().nullable(),
+    infantsCountForLimit: z.boolean().nullable(),
+    drinksCountForLimit: z.boolean().nullable(),
+    dessertsCountForLimit: z.boolean().nullable(),
+    wastePolicyText: z.string().trim().max(500).nullable(),
+    quotas: z
+      .array(makeQuota(t))
+      .max(12)
+      .refine((qs) => qs.every((q) => (q.kinds?.length ?? 0) + (q.categoryIds?.length ?? 0) > 0), t("errors.quotaTarget"))
+      .refine((qs) => new Set(qs.map((q) => q.key)).size === qs.length, t("errors.quotaDuplicateKey")),
+  });
 
-export async function updateMenuRules(input: z.input<typeof rulesInput>) {
+export async function updateMenuRules(input: z.input<ReturnType<typeof makeRulesInput>>) {
   return run(async () => {
-    const { restaurantId, menuId, quotas, ...fields } = rulesInput.parse(input);
+    const t = await getAdminT("buffetMenus");
+    const { restaurantId, menuId, quotas, ...fields } = makeRulesInput(t).parse(input);
     const r = await restaurantAction(restaurantId);
-    await loadMenu(r, menuId);
+    await loadMenu(r, menuId, t);
     // null = inherit the general text; "" = this menu shows no waste notice (an explicit override).
     const existing = await r.rdb.menuRules.findFirst({ where: { menuId } });
     const prevExtra = existing?.extra && typeof existing.extra === "object" && !Array.isArray(existing.extra) ? (existing.extra as Record<string, unknown>) : {};

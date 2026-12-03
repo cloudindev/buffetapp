@@ -3,6 +3,7 @@ import { now } from "@/server/clock";
 import { tr } from "@/i18n/config";
 import { renderAllergenSheet } from "@/server/pdf/allergen-sheet";
 import { ALLERGEN_SHORT_ES } from "../short-names";
+import { getAdminT } from "@/i18n/admin";
 
 /** GET ?category=<id>&hidden=1 → landscape A4 allergen chart. By default only what guests see. */
 export async function GET(req: Request, { params }: { params: Promise<{ restaurant: string }> }) {
@@ -22,7 +23,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ restaura
     r.rdb.allergen.findMany({ orderBy: { sortOrder: "asc" } }),
     now(),
   ]);
-  if (categoryId && categories.length === 0) return new Response("Categoría no encontrada", { status: 404 });
+  if (categoryId && categories.length === 0) return new Response((await getAdminT("allergens"))("pdf.categoryNotFound"), { status: 404 });
 
   const groups = categories
     .map((c) => ({

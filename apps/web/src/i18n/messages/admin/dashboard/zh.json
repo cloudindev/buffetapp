@@ -1,1 +1,52 @@
-{}
+{
+  "meta": {
+    "title": "仪表盘"
+  },
+  "header": {
+    "title": "仪表盘",
+    "description": "{name} 今日营业情况，实时更新。",
+    "openStaff": "打开服务员平板",
+    "floor": "餐厅平面图"
+  },
+  "alerts": {
+    "calls": "{n, plural, other {# 个待处理的餐桌呼叫}}",
+    "printerOffline": "打印机 {name} 离线"
+  },
+  "kpi": {
+    "openTables": "已开台餐桌",
+    "guestsNow": "当前 {n} 位顾客",
+    "revenue": "今日营业额",
+    "paid": "已收 {amount}",
+    "guests": "今日顾客",
+    "perGuest": "人均 {amount}",
+    "dishes": "今日菜品",
+    "dishesHint": "{rounds} 轮 · 人均 {avg} 份"
+  },
+  "service": {
+    "title": "服务中的餐桌",
+    "empty": "目前没有已开台的餐桌。",
+    "pax": "{n} 人",
+    "rounds": "{n} 轮",
+    "roundsLast": "{n} 轮 · 上一轮在 {m} 分钟前",
+    "bill": "结账"
+  },
+  "onboarding": {
+    "title": "快速上手",
+    "progress": "已完成 {done}/{total} 步",
+    "tables": "创建餐桌并下载二维码",
+    "menu": "上传带照片和过敏原的菜单",
+    "buffetMenus": "设置自助餐套餐和分时定价",
+    "holidays": "检查节假日",
+    "staff": "添加团队成员并设置 PIN 码",
+    "devices": "配对平板（餐桌、服务员、厨房、收银台）",
+    "printing": "连接厨房单打印机"
+  },
+  "top": {
+    "title": "今日热门",
+    "empty": "暂无订单。"
+  },
+  "activity": {
+    "title": "动态",
+    "empty": "暂无动态。"
+  }
+}

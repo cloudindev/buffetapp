@@ -7,6 +7,7 @@ import { prisma } from "@/server/db";
 import { publishMany } from "@/server/realtime";
 import { now } from "@/server/clock";
 import { ensureFreshPin } from "@/server/services/sessions";
+import { getAdminT, type AdminT } from "@/i18n/admin";
 import type { Channel, RealtimeEvent } from "@/realtime/events";
 
 const GRID = 20;
@@ -37,7 +38,7 @@ export async function saveLayout(input: z.input<typeof layoutInput>) {
     const r = await restaurantAction(d.restaurantId);
     const ids = [...new Set(d.positions.map((p) => p.id))];
     const owned = await r.rdb.table.count({ where: { id: { in: ids } } });
-    if (owned !== ids.length) throw new AppError("Mesa no encontrada", "NOT_FOUND", 404);
+    if (owned !== ids.length) throw new AppError((await getAdminT("floor"))("errors.tableNotFound"), "NOT_FOUND", 404);
     await prisma.$transaction(d.positions.map((p) => prisma.table.updateMany({ where: { id: p.id, restaurantId: d.restaurantId }, data: { posX: snap(p.posX), posY: snap(p.posY) } })));
     revalidatePath(`/app/${r.restaurant.slug}/floor`);
     await announce(d.restaurantId, ids);
@@ -57,7 +58,7 @@ export async function getTablePin(input: z.input<typeof pinInput>) {
     const d = pinInput.parse(input);
     const r = await restaurantAction(d.restaurantId);
     const s = await r.rdb.tableSession.findFirst({ where: { id: d.sessionId }, select: { id: true, status: true } });
-    if (!s) throw new AppError("Mesa no encontrada", "NOT_FOUND", 404);
+    if (!s) throw new AppError((await getAdminT("floor"))("errors.tableNotFound"), "NOT_FOUND", 404);
     if (s.status !== "OPEN") return null;
     const p = await ensureFreshPin(s.id);
     const msLeft = Math.max(0, p.rotatedAt.getTime() + p.rotationMinutes * 60_000 - (await now()).getTime());
@@ -65,24 +66,27 @@ export async function getTablePin(input: z.input<typeof pinInput>) {
   });
 }
 
-const tableInput = z.object({
-  restaurantId: z.string().min(1),
-  id: z.string().min(1),
-  shape: z.enum(["SQUARE", "ROUND", "RECT"]).optional(),
-  seats: z.number().int().min(1, "Mínimo 1 plaza").max(40, "Máximo 40 plazas").optional(),
-  zoneId: z.string().min(1).nullable().optional(),
-});
+const makeTableInput = (t: AdminT) =>
+  z.object({
+    restaurantId: z.string().min(1),
+    id: z.string().min(1),
+    shape: z.enum(["SQUARE", "ROUND", "RECT"]).optional(),
+    seats: z.number().int().min(1, t("errors.minSeats")).max(40, t("errors.maxSeats")).optional(),
+    zoneId: z.string().min(1).nullable().optional(),
+  });
+type TableInput = z.input<ReturnType<typeof makeTableInput>>;
 
 /** Updates the floor-plan properties of a table: shape, seats and zone. */
-export async function updateTableLayout(input: z.input<typeof tableInput>) {
+export async function updateTableLayout(input: TableInput) {
   return run(async () => {
-    const d = tableInput.parse(input);
+    const t = await getAdminT("floor");
+    const d = makeTableInput(t).parse(input);
     const r = await restaurantAction(d.restaurantId);
     const table = await r.rdb.table.findFirst({ where: { id: d.id } });
-    if (!table) throw new AppError("Mesa no encontrada", "NOT_FOUND", 404);
+    if (!table) throw new AppError(t("errors.tableNotFound"), "NOT_FOUND", 404);
     if (d.zoneId) {
       const zone = await r.rdb.zone.findFirst({ where: { id: d.zoneId } });
-      if (!zone) throw new AppError("Zona no encontrada", "NOT_FOUND", 404);
+      if (!zone) throw new AppError(t("errors.zoneNotFound"), "NOT_FOUND", 404);
     }
     await prisma.table.update({
       where: { id: table.id },

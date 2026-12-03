@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ALLERGEN_CODES, TAG_CODES } from "@/components/icons/allergen-icons";
 import { centsToInput, parseMoney } from "@/lib/money";
-import type { CategoryRow, ProductRow } from "./types";
+import type { CategoryRow, MenuT, ProductRow } from "./types";
 
 /** CSV contract for carta import/export (shared by the client preview and the server import). */
 export const CSV_COLUMNS = [
@@ -34,20 +34,20 @@ export const CSV_MAX_ROWS = 2000;
 const TRUE = new Set(["1", "true", "si", "sí", "s", "yes", "y", "x", "verdadero"]);
 const FALSE = new Set(["0", "false", "no", "n", "falso", ""]);
 
-const text = (max: number) =>
+const text = (t: MenuT, max: number) =>
   z
     .string()
     .optional()
     .transform((v, ctx) => {
       const s = (v ?? "").trim();
       if (s.length > max) {
-        ctx.addIssue({ code: "custom", message: `Máximo ${max} caracteres` });
+        ctx.addIssue({ code: "custom", message: t("csvRow.tooLong", { max }) });
         return z.NEVER;
       }
       return s;
     });
 
-const bool = (fallback: boolean) =>
+const bool = (t: MenuT, fallback: boolean) =>
   z
     .string()
     .optional()
@@ -56,11 +56,11 @@ const bool = (fallback: boolean) =>
       const s = v.trim().toLowerCase();
       if (TRUE.has(s)) return true;
       if (FALSE.has(s)) return false;
-      ctx.addIssue({ code: "custom", message: `Valor «${v}» no válido (usa 1/0 o sí/no)` });
+      ctx.addIssue({ code: "custom", message: t("csvRow.badBool", { value: v }) });
       return z.NEVER;
     });
 
-const codes = (allowed: readonly string[], what: string) =>
+const codes = (allowed: readonly string[], unknown: (codes: string) => string) =>
   z
     .string()
     .optional()
@@ -71,13 +71,15 @@ const codes = (allowed: readonly string[], what: string) =>
         .filter(Boolean);
       const bad = list.filter((c) => !allowed.includes(c));
       if (bad.length) {
-        ctx.addIssue({ code: "custom", message: `${what} desconocido: ${bad.join(", ")}` });
+        ctx.addIssue({ code: "custom", message: unknown(bad.join(", ")) });
         return z.NEVER;
       }
       return [...new Set(list)];
     });
 
-export const csvRowSchema = z.object({
+/** Row schema with messages in the panel language (`t` = `admin.menu` translator). */
+export const makeCsvRowSchema = (t: MenuT) =>
+  z.object({
   number: z
     .string()
     .optional()
@@ -85,25 +87,25 @@ export const csvRowSchema = z.object({
       const s = (v ?? "").trim();
       if (!s) return null;
       if (!/^\d{1,5}$/.test(s)) {
-        ctx.addIssue({ code: "custom", message: `Número «${s}» no válido` });
+        ctx.addIssue({ code: "custom", message: t("csvRow.badNumber", { value: s }) });
         return z.NEVER;
       }
       return Number(s);
     }),
-  category: z.string({ error: "Falta la categoría" }).trim().min(1, "Falta la categoría").max(60, "Categoría demasiado larga"),
-  name_es: z.string({ error: "Falta el nombre en español" }).trim().min(1, "Falta el nombre en español").max(120, "Nombre demasiado largo"),
-  name_en: text(120),
-  name_fr: text(120),
-  name_de: text(120),
-  name_zh: text(120),
-  description_es: text(600),
-  description_en: text(600),
-  description_fr: text(600),
-  description_de: text(600),
-  description_zh: text(600),
-  allergens: codes(ALLERGEN_CODES, "Alérgeno"),
-  tags: codes(TAG_CODES, "Etiqueta"),
-  units: text(40),
+  category: z.string({ error: t("csvRow.missingCategory") }).trim().min(1, t("csvRow.missingCategory")).max(60, t("csvRow.categoryTooLong")),
+  name_es: z.string({ error: t("csvRow.missingName") }).trim().min(1, t("csvRow.missingName")).max(120, t("csvRow.nameTooLong")),
+  name_en: text(t, 120),
+  name_fr: text(t, 120),
+  name_de: text(t, 120),
+  name_zh: text(t, 120),
+  description_es: text(t, 600),
+  description_en: text(t, 600),
+  description_fr: text(t, 600),
+  description_de: text(t, 600),
+  description_zh: text(t, 600),
+  allergens: codes(ALLERGEN_CODES, (c) => t("csvRow.unknownAllergen", { codes: c })),
+  tags: codes(TAG_CODES, (c) => t("csvRow.unknownTag", { codes: c })),
+  units: text(t, 40),
   price: z
     .string()
     .optional()
@@ -115,7 +117,7 @@ export const csvRowSchema = z.object({
         if (c < 0 || c > 1_000_000) throw new Error();
         return c;
       } catch {
-        ctx.addIssue({ code: "custom", message: `Precio «${s}» no válido (ej. 2,50)` });
+        ctx.addIssue({ code: "custom", message: t("csvRow.badPrice", { value: s }) });
         return z.NEVER;
       }
     }),
@@ -126,16 +128,16 @@ export const csvRowSchema = z.object({
       const s = (v ?? "").trim();
       if (!s) return 1;
       if (!/^\d{1,2}$/.test(s) || Number(s) > 20) {
-        ctx.addIssue({ code: "custom", message: `Platos «${s}» no válido (0–20)` });
+        ctx.addIssue({ code: "custom", message: t("csvRow.badDishes", { value: s }) });
         return z.NEVER;
       }
       return Number(s);
     }),
-  mixed: bool(false),
-  active: bool(true),
+  mixed: bool(t, false),
+  active: bool(t, true),
 });
 
-export type CsvProduct = z.output<typeof csvRowSchema>;
+export type CsvProduct = z.output<ReturnType<typeof makeCsvRowSchema>>;
 export type CsvRowError = { row: number; message: string };
 
 /** Normalizes header names (case, spaces, BOM) so hand-made spreadsheets still match. */
@@ -144,11 +146,12 @@ export function normalizeHeader(h: string) {
 }
 
 /** Validates raw CSV records. `row` numbers are 1-based spreadsheet rows (header = row 1). */
-export function validateCsv(records: CsvRecord[]) {
+export function validateCsv(records: CsvRecord[], t: MenuT) {
+  const schema = makeCsvRowSchema(t);
   const valid: { row: number; data: CsvProduct }[] = [];
   const errors: CsvRowError[] = [];
   records.forEach((rec, i) => {
-    const r = csvRowSchema.safeParse(rec);
+    const r = schema.safeParse(rec);
     if (r.success) valid.push({ row: i + 2, data: r.data });
     else errors.push({ row: i + 2, message: r.error.issues.map((x) => (x.path.length ? `${x.path.join(".")}: ${x.message}` : x.message)).join(" · ") });
   });

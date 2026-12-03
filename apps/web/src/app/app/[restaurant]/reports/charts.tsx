@@ -1,7 +1,16 @@
 "use client";
+import { useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { cn } from "@/lib/utils";
-import { dayLabel, fmtInt, fmtMoney } from "./format";
+import { ADMIN_INTL_LOCALE, isAdminLocale } from "@/i18n/admin-config";
+import { fmtMoney, formatters, weekdaysShort } from "./format";
+
+/** Report formatters bound to the panel language. */
+export function useFmt() {
+  const locale = useLocale();
+  return useMemo(() => formatters(ADMIN_INTL_LOCALE[isAdminLocale(locale) ? locale : "es"]), [locale]);
+}
 
 /**
  * Chart palette (validated with the dataviz validator for adjacent pairs, dark + light):
@@ -50,33 +59,31 @@ function TooltipBox({ title, rows }: { title: string; rows: TipRow[] }) {
 }
 
 const axisTick = { fill: "var(--text-subtle)", fontSize: 11 };
-const compactEuro = (cents: number) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", notation: "compact", maximumFractionDigits: 1 }).format(cents / 100);
-
-function shortDay(date: string, many: boolean) {
-  return many ? dayLabel(date, false) : dayLabel(date);
-}
+const compactEuro = (intl: string) => (cents: number) => new Intl.NumberFormat(intl, { style: "currency", currency: "EUR", notation: "compact", maximumFractionDigits: 1 }).format(cents / 100);
 
 type RevenueDay = { date: string; lunch: number; dinner: number; other: number; revenue: number; sessions: number };
 
 /** Revenue per service day, stacked by service, with the previous period total as a dashed line. */
 export function RevenueChart({ days, prevDays }: { days: RevenueDay[]; prevDays: { date: string; revenue: number }[] }) {
+  const t = useTranslations("admin.reports");
+  const { dayLabel, intl } = useFmt();
   const many = days.length > 10;
   const data = days.map((d, i) => ({ ...d, prev: prevDays[i]?.revenue ?? null, prevDate: prevDays[i]?.date ?? null }));
   const series: Series[] = [
-    { key: "lunch", label: "Mediodía", color: VIZ.s1 },
-    { key: "dinner", label: "Noche", color: VIZ.s2 },
-    { key: "other", label: "Fuera de servicio", color: VIZ.s3 },
-    { key: "prev", label: "Periodo anterior (total)", color: VIZ.prev, dashed: true },
+    { key: "lunch", label: t("service.lunch"), color: VIZ.s1 },
+    { key: "dinner", label: t("service.dinner"), color: VIZ.s2 },
+    { key: "other", label: t("service.other"), color: VIZ.s3 },
+    { key: "prev", label: t("chart.previousTotal"), color: VIZ.prev, dashed: true },
   ];
   return (
     <div className={vizRootClass}>
       <ChartLegend series={series} className="mb-3" />
-      <div className="h-64" role="img" aria-label="Facturación por día, desglosada por servicio, comparada con el periodo anterior">
+      <div className="h-64" role="img" aria-label={t("chart.revenueAria")}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 4, right: 4, left: 4, bottom: 0 }} barCategoryGap={many ? "18%" : "30%"}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis dataKey="date" tickFormatter={(d: string) => shortDay(d, many)} tick={axisTick} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={12} />
-            <YAxis tickFormatter={compactEuro} tick={axisTick} axisLine={false} tickLine={false} width={56} />
+            <XAxis dataKey="date" tickFormatter={(d: string) => dayLabel(d, !many)} tick={axisTick} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={12} />
+            <YAxis tickFormatter={compactEuro(intl)} tick={axisTick} axisLine={false} tickLine={false} width={56} />
             <Tooltip
               cursor={{ fill: "var(--surface-3)", opacity: 0.5 }}
               content={({ active, payload }) => {
@@ -86,11 +93,11 @@ export function RevenueChart({ days, prevDays }: { days: RevenueDay[]; prevDays:
                   <TooltipBox
                     title={dayLabel(d.date)}
                     rows={[
-                      { label: "Mediodía", value: fmtMoney(d.lunch), color: VIZ.s1 },
-                      { label: "Noche", value: fmtMoney(d.dinner), color: VIZ.s2 },
-                      ...(d.other ? [{ label: "Fuera de servicio", value: fmtMoney(d.other), color: VIZ.s3 }] : []),
-                      { label: `Total · ${d.sessions} mesas`, value: fmtMoney(d.revenue) },
-                      ...(d.prev != null && d.prevDate ? [{ label: `Anterior (${dayLabel(d.prevDate, false)})`, value: fmtMoney(d.prev), color: VIZ.prev, dashed: true }] : []),
+                      { label: t("service.lunch"), value: fmtMoney(d.lunch), color: VIZ.s1 },
+                      { label: t("service.dinner"), value: fmtMoney(d.dinner), color: VIZ.s2 },
+                      ...(d.other ? [{ label: t("service.other"), value: fmtMoney(d.other), color: VIZ.s3 }] : []),
+                      { label: t("chart.tooltipTotal", { n: d.sessions }), value: fmtMoney(d.revenue) },
+                      ...(d.prev != null && d.prevDate ? [{ label: t("chart.tooltipPrevious", { date: dayLabel(d.prevDate, false) }), value: fmtMoney(d.prev), color: VIZ.prev, dashed: true }] : []),
                     ]}
                   />
                 );
@@ -110,20 +117,22 @@ export function RevenueChart({ days, prevDays }: { days: RevenueDay[]; prevDays:
 type GuestDay = { date: string; adults: number; children: number; infants: number; guests: number };
 
 export function GuestsChart({ days }: { days: GuestDay[] }) {
+  const t = useTranslations("admin.reports");
+  const { dayLabel, fmtInt } = useFmt();
   const many = days.length > 10;
   const series: Series[] = [
-    { key: "adults", label: "Adultos", color: VIZ.s1 },
-    { key: "children", label: "Niños", color: VIZ.s2 },
-    { key: "infants", label: "Bebés", color: VIZ.s3 },
+    { key: "adults", label: t("col.adults"), color: VIZ.s1 },
+    { key: "children", label: t("col.children"), color: VIZ.s2 },
+    { key: "infants", label: t("col.infants"), color: VIZ.s3 },
   ];
   return (
     <div className={vizRootClass}>
       <ChartLegend series={series} className="mb-3" />
-      <div className="h-64" role="img" aria-label="Comensales por día: adultos, niños y bebés">
+      <div className="h-64" role="img" aria-label={t("chart.guestsAria")}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={days} margin={{ top: 4, right: 4, left: 4, bottom: 0 }} barCategoryGap={many ? "18%" : "30%"}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis dataKey="date" tickFormatter={(d: string) => shortDay(d, many)} tick={axisTick} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={12} />
+            <XAxis dataKey="date" tickFormatter={(d: string) => dayLabel(d, !many)} tick={axisTick} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={12} />
             <YAxis allowDecimals={false} tick={axisTick} axisLine={false} tickLine={false} width={40} />
             <Tooltip
               cursor={{ fill: "var(--surface-3)", opacity: 0.5 }}
@@ -134,10 +143,10 @@ export function GuestsChart({ days }: { days: GuestDay[] }) {
                   <TooltipBox
                     title={dayLabel(d.date)}
                     rows={[
-                      { label: "Adultos", value: fmtInt(d.adults), color: VIZ.s1 },
-                      { label: "Niños", value: fmtInt(d.children), color: VIZ.s2 },
-                      { label: "Bebés", value: fmtInt(d.infants), color: VIZ.s3 },
-                      { label: "Total", value: fmtInt(d.guests) },
+                      { label: t("col.adults"), value: fmtInt(d.adults), color: VIZ.s1 },
+                      { label: t("col.children"), value: fmtInt(d.children), color: VIZ.s2 },
+                      { label: t("col.infants"), value: fmtInt(d.infants), color: VIZ.s3 },
+                      { label: t("col.total"), value: fmtInt(d.guests) },
                     ]}
                   />
                 );
@@ -155,6 +164,7 @@ export function GuestsChart({ days }: { days: GuestDay[] }) {
 
 /** Single-series bar chart (no legend needed: the card title names the series). */
 export function SimpleBars({ data, xKey, yKey, xFormat, yLabel, ariaLabel, tooltipTitle }: { data: Record<string, number | string>[]; xKey: string; yKey: string; xFormat?: (v: string | number) => string; yLabel: string; ariaLabel: string; tooltipTitle?: (row: Record<string, number | string>) => string }) {
+  const { fmtInt } = useFmt();
   return (
     <div className="h-56" role="img" aria-label={ariaLabel}>
       <ResponsiveContainer width="100%" height="100%">
@@ -177,17 +187,18 @@ export function SimpleBars({ data, xKey, yKey, xFormat, yLabel, ariaLabel, toolt
   );
 }
 
-const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-
 /** Dishes ordered per weekday × hour (sequential, single hue). */
 export function Heatmap({ grid }: { grid: number[][] }) {
+  const t = useTranslations("admin.reports");
+  const { fmtInt, intl } = useFmt();
+  const weekdays = weekdaysShort(intl);
   // grid is indexed by JS weekday (0 = Sunday); display Monday first
-  const rows = [1, 2, 3, 4, 5, 6, 0].map((wd, i) => ({ label: WEEKDAYS[i], values: grid[wd] }));
+  const rows = [1, 2, 3, 4, 5, 6, 0].map((wd, i) => ({ label: weekdays[i], values: grid[wd] }));
   const hours = Array.from({ length: 24 }, (_, h) => h).filter((h) => rows.some((r) => r.values[h] > 0) || (h >= 12 && h <= 23));
   const max = Math.max(1, ...rows.flatMap((r) => r.values));
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-separate [border-spacing:3px] text-xs" aria-label="Platos pedidos por día de la semana y hora">
+      <table className="w-full border-separate [border-spacing:3px] text-xs" aria-label={t("chart.heatmapAria")}>
         <thead>
           <tr>
             <th className="w-10" />
@@ -209,7 +220,7 @@ export function Heatmap({ grid }: { grid: number[][] }) {
                 return (
                   <td
                     key={h}
-                    title={`${r.label} ${h}:00–${h + 1}:00 · ${v} platos`}
+                    title={t("chart.heatmapCell", { day: r.label, from: String(h), to: String(h + 1), n: v })}
                     className="h-7 min-w-7 rounded-[4px] text-center tabular"
                     style={{ background: v ? `color-mix(in oklab, var(--accent) ${Math.round(12 + (v / max) * 88)}%, var(--surface-2))` : "var(--surface-2)", color: v / max > 0.55 ? "var(--accent-fg)" : "var(--text)" }}
                   >
@@ -222,9 +233,9 @@ export function Heatmap({ grid }: { grid: number[][] }) {
         </tbody>
       </table>
       <div className="mt-2 flex items-center gap-2 text-xs text-subtle">
-        Menos
+        {t("chart.less")}
         <span className="h-2 w-24 rounded-full" style={{ background: "linear-gradient(90deg, color-mix(in oklab, var(--accent) 12%, var(--surface-2)), var(--accent))" }} />
-        Más (máx. {fmtInt(max)} platos)
+        {t("chart.more", { max: fmtInt(max) })}
       </div>
     </div>
   );

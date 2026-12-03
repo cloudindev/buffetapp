@@ -1,1 +1,174 @@
-{}
+{
+  "meta": {
+    "title": "Staff"
+  },
+  "header": {
+    "description": "Each employee signs in on the tablets with their personal PIN. Everything they do is recorded under their name: tables opened, rounds, discounts and payments."
+  },
+  "loading": "Loading staff",
+  "roles": {
+    "OWNER": "Owner",
+    "ADMIN": "Admin",
+    "MANAGER": "Manager",
+    "WAITER": "Waiter",
+    "KITCHEN": "Kitchen",
+    "CASHIER": "Cash desk"
+  },
+  "roleHints": {
+    "WAITER": "Opens tables, adds drinks and answers calls.",
+    "KITCHEN": "Kitchen display (KDS).",
+    "CASHIER": "Takes payments and closes tables.",
+    "MANAGER": "Everything, including discounts and voids."
+  },
+  "list": {
+    "newStaff": "New employee",
+    "filterAria": "Filter employees",
+    "activeTab": "Active · {n}",
+    "inactiveTab": "Inactive · {n}",
+    "statsPeriod": "Stats for the last {days} days",
+    "emptyTitle": "No staff yet",
+    "emptyDescription": "Add your waiters, kitchen and cash desk staff. Each one gets a 4 to 6 digit PIN to identify themselves on the tablets.",
+    "noActiveTitle": "No active employees",
+    "noActiveDescription": "Reactivate someone from “Inactive” or add a new employee."
+  },
+  "card": {
+    "discounts": "Discounts",
+    "actionsAria": "Actions for {name}",
+    "resetPin": "Reset PIN",
+    "deactivateConfirm": "Deactivate {name}? They won't be able to sign in with their PIN and the PIN will be freed. Their history is kept.",
+    "deactivated": "{name} deactivated",
+    "deactivate": "Deactivate",
+    "reactivateWithPin": "Reactivate with a new PIN",
+    "statTables": "Tables",
+    "statGuests": "Diners",
+    "statRevenue": "Revenue",
+    "recentActivity": "Recent activity",
+    "noActivity": "No activity with their PIN yet.",
+    "pin": "PIN",
+    "reactivate": "Reactivate",
+    "viewReport": "View report"
+  },
+  "time": {
+    "justNow": "just now"
+  },
+  "audit": {
+    "session": {
+      "open": "Opened the table",
+      "update_guests": "Changed diners",
+      "change_menu": "Changed the menu",
+      "move_table": "Moved table",
+      "merge_table": "Merged tables",
+      "request_bill": "Asked for the bill",
+      "pay": "Took payment and closed the table",
+      "cancel": "Cancelled the table",
+      "reopen": "Reopened the table",
+      "pin_rotated": "Table PIN rotated"
+    },
+    "device": {
+      "join": "Device joined",
+      "join_failed": "Failed join attempt",
+      "kick": "Removed a device",
+      "pair": "Paired a device",
+      "revoke": "Revoked a device",
+      "assign": "Assigned tablet to table"
+    },
+    "round": {
+      "sent": "Sent a round"
+    },
+    "order": {
+      "item_cancel": "Voided a line",
+      "item_status": "Changed dish status",
+      "served": "Marked as served"
+    },
+    "extra": {
+      "add": "Added a charge",
+      "void": "Voided a charge"
+    },
+    "discount": {
+      "add": "Applied a discount",
+      "remove": "Removed a discount"
+    },
+    "call": {
+      "create": "Called the waiter",
+      "resolve": "Answered the call"
+    },
+    "print": {
+      "reprint": "Reprinted a kitchen ticket",
+      "test": "Printed a test page"
+    },
+    "table": {
+      "qr_rotate": "Regenerated the QR",
+      "nfc_register": "Registered NFC tag"
+    },
+    "product": {
+      "sold_out": "Marked sold out"
+    },
+    "staff": {
+      "create": "Employee added",
+      "pin_reset": "Reset PIN",
+      "deactivate": "Deactivated employee",
+      "login": "Signed in with PIN",
+      "login_failed": "Wrong PIN",
+      "pin_viewed": "Viewed the PIN"
+    }
+  },
+  "auditDetail": {
+    "table": "Table {table}",
+    "items": "{first} and {more} more"
+  },
+  "dialog": {
+    "updated": "Employee updated",
+    "created": "{name} added",
+    "editTitle": "Edit {name}",
+    "newTitle": "New employee",
+    "editDescription": "To change the PIN use “Reset PIN”.",
+    "newDescription": "Choose their role and their PIN to sign in on the tablets.",
+    "namePlaceholder": "E.g. Laura",
+    "role": "Role",
+    "avatarColor": "Avatar colour",
+    "colorAria": "Colour {color}",
+    "canDiscount": "Can apply discounts",
+    "canDiscountManager": "Managers can always apply discounts.",
+    "canDiscountHint": "From the waiter tablet or the cash desk; it will be recorded under their name.",
+    "submitNew": "Add employee"
+  },
+  "pin": {
+    "legend": "PIN",
+    "personal": "Personal PIN",
+    "modeAria": "How to assign the PIN",
+    "generate": "Generate",
+    "manual": "Type it",
+    "length": "Length:",
+    "digits": "{n} digits",
+    "autoHint": "An unused PIN is generated and shown only once when you save.",
+    "manualLabel": "PIN (4 to 6 digits)",
+    "manualHint": "It can't match another employee's PIN.",
+    "reactivated": "{name} reactivated",
+    "reset": "PIN reset",
+    "reactivateTitle": "Reactivate {name}",
+    "resetTitle": "New PIN for {name}",
+    "reactivateDescription": "Their PIN was freed when they were deactivated, so they need a new one.",
+    "resetDescription": "The previous PIN stops working and their open sessions on the tablets are closed.",
+    "reactivateSubmit": "Reactivate",
+    "resetSubmit": "Change PIN",
+    "revealTitle": "{name}'s PIN",
+    "revealDescription": "Write it down or tell them now: for security it won't be shown again.",
+    "revealAria": "PIN {digits}",
+    "copied": "PIN copied"
+  },
+  "errors": {
+    "duplicatePin": "That PIN is already used by another employee",
+    "pinFormat": "The PIN must have 4 to 6 digits",
+    "invalidColor": "Invalid colour",
+    "nameRequired": "Name is required",
+    "nameMax": "40 characters maximum",
+    "pinExhausted": "Couldn't generate an unused PIN. Try 6 digits.",
+    "notFound": "Staff member not found",
+    "pinUnavailable": "This PIN can't be shown. Set a new one with “Reset PIN”."
+  },
+  "peek": {
+    "masked": "Hidden PIN",
+    "show": "Show {name}'s PIN",
+    "hide": "Hide {name}'s PIN"
+  }
+}

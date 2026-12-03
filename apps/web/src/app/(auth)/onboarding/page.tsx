@@ -1,8 +1,12 @@
 import { redirect } from "next/navigation";
 import { getOrgCtx, requireUser } from "@/server/context";
+import { getAdminT } from "@/i18n/admin";
 import { OnboardingForm } from "./onboarding-form";
 
-export const metadata = { title: "Configura tu restaurante" };
+export async function generateMetadata() {
+  const t = await getAdminT("auth");
+  return { title: t("onboarding.meta.title") };
+}
 
 export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ plan?: string; new?: string }> }) {
   await requireUser();

@@ -1,1 +1,70 @@
-{}
+{
+  "meta": {
+    "title": "Facturación"
+  },
+  "title": "Facturación",
+  "loading": "Cargando",
+  "subtitle": "Suscripción de {org}. {price} al mes por restaurante, todo incluido. Precios sin IVA; cancela cuando quieras.",
+  "status": {
+    "TRIALING": "En periodo de prueba",
+    "ACTIVE": "Activa",
+    "PAST_DUE": "Pago pendiente",
+    "CANCELED": "Cancelada",
+    "INCOMPLETE": "Pago incompleto"
+  },
+  "forbidden": {
+    "title": "Solo el propietario gestiona la facturación",
+    "description": "La suscripción y los pagos de {org} los gestiona el propietario de la cuenta.",
+    "back": "Volver al panel"
+  },
+  "returnSuccess": "¡Gracias! Hemos recibido tu suscripción. Se activa en cuanto Stripe nos confirma el pago (normalmente en unos segundos); recarga si aún no lo ves.",
+  "returnCancelled": "Has salido del pago sin completarlo. No se ha cobrado nada.",
+  "demo": {
+    "title": "Facturación en modo demo",
+    "body": "Este servidor no tiene Stripe configurado, así que no se cobra nada y todas las funciones están disponibles. Para cobrar de verdad, configura Stripe siguiendo <code>docs/BILLING.md</code>.",
+    "missingPrice": "Hay clave secreta de Stripe pero falta el precio: STRIPE_PRICE."
+  },
+  "missingWebhook": "Falta STRIPE_WEBHOOK_SECRET: los pagos se cobrarán pero la suscripción no se actualizará automáticamente. Configura el webhook (docs/BILLING.md).",
+  "plan": {
+    "yourPlan": "Tu plan",
+    "perMonth": "{price}/mes por restaurante + IVA",
+    "tagline": "Todas las opciones incluidas, por restaurante",
+    "features": {
+      "unlimitedTables": "Mesas ilimitadas",
+      "unlimitedDevices": "Tablets y móviles ilimitados",
+      "kitchen": "Cocina (KDS), caja e impresión de comandas",
+      "nfc": "NFC seguro (NTAG 424 DNA)",
+      "reports": "Informes avanzados y por camarero",
+      "users": "Usuarios de gestión ilimitados",
+      "pos": "Integración con TPV (webhook)",
+      "languages": "Cuatro idiomas"
+    }
+  },
+  "trial": {
+    "daysLeft": "Te quedan {n, plural, one {# día} other {# días}} de prueba",
+    "ended": "La prueba ha terminado",
+    "until": "hasta el {date}",
+    "stripeNote": "Si activas la suscripción ahora, los días de prueba que te quedan se mantienen y no se cobra nada hasta que terminen.",
+    "demoNote": "En modo demo la prueba es informativa: no se bloquea nada al terminar."
+  },
+  "accessUntil": "Acceso hasta el <date>{date}</date>",
+  "nextRenewal": "Próxima renovación: <date>{date}</date>",
+  "pastDue": "No hemos podido cobrar la última cuota. Actualiza la tarjeta en el portal de pagos para no perder el servicio.",
+  "fee": {
+    "title": "Tu cuota mensual",
+    "description": "Se calcula por restaurante y se ajusta sola al añadir o eliminar locales.",
+    "tables": "{n, plural, one {# mesa} other {# mesas}}",
+    "total": "Total al mes ({n, plural, one {# restaurante} other {# restaurantes}})",
+    "vat": "+ IVA (21 %)",
+    "prorated": "Los cambios de restaurantes se prorratean en la siguiente factura."
+  },
+  "footer": {
+    "stripe": "Los pagos y las facturas los gestiona Stripe; recibirás cada factura por email. BuffetApp no guarda datos de tarjetas.",
+    "demo": "En modo demo no se emiten facturas. BuffetApp no guarda datos de tarjetas."
+  },
+  "portal": "Pagos y facturas",
+  "subscribe": "Activar suscripción",
+  "actions": {
+    "stripeDisabled": "Stripe no está configurado en este servidor"
+  }
+}

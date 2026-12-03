@@ -4,6 +4,7 @@ import Image from "next/image";
 import Cropper, { type Area } from "react-easy-crop";
 import { ImagePlus, RefreshCw, Trash2, Undo2, ZoomIn } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +28,8 @@ export function PhotoField({
   onRemove: () => void;
   onUndoRemove: () => void;
 }) {
+  const t = useTranslations("admin.menu");
+  const tc = useTranslations("admin.common");
   const inputRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -38,8 +41,8 @@ export function PhotoField({
 
   const pick = (file: File | undefined | null) => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) return void toast.error("El archivo debe ser una imagen (JPG, PNG o WebP)");
-    if (file.size > MAX) return void toast.error("La imagen supera los 8 MB");
+    if (!file.type.startsWith("image/")) return void toast.error(t("photo.notImage"));
+    if (file.size > MAX) return void toast.error(t("photo.tooBig"));
     setCrop({ x: 0, y: 0 });
     setZoom(1);
     onChange({ file, previewUrl: URL.createObjectURL(file), crop: null });
@@ -80,17 +83,17 @@ export function PhotoField({
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex flex-1 items-center gap-2 text-sm text-muted">
             <ZoomIn className="size-4 shrink-0" aria-hidden />
-            <span className="sr-only">Zoom</span>
-            <input type="range" min={1} max={4} step={0.01} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="w-full accent-[var(--accent)]" aria-label="Zoom de la foto" />
+            <span className="sr-only">{t("photo.zoom")}</span>
+            <input type="range" min={1} max={4} step={0.01} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="w-full accent-[var(--accent)]" aria-label={t("photo.zoomLabel")} />
           </label>
           <Button type="button" size="sm" variant="secondary" onClick={() => inputRef.current?.click()}>
-            <RefreshCw /> Otra foto
+            <RefreshCw /> {t("photo.another")}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)}>
-            <Undo2 /> Descartar
+            <Undo2 /> {t("photo.discard")}
           </Button>
         </div>
-        <p className="text-xs text-subtle">Arrastra para encuadrar. Se guardará en 4:3 al pulsar «Guardar».</p>
+        <p className="text-xs text-subtle">{t("photo.cropHint")}</p>
         {input}
       </div>
     );
@@ -99,13 +102,13 @@ export function PhotoField({
   if (currentUrl && !removed) {
     return (
       <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface-2">
-        <Image src={currentUrl} alt="Foto actual del producto" fill unoptimized className="object-cover" />
+        <Image src={currentUrl} alt={t("photo.currentAlt")} fill unoptimized className="object-cover" />
         <div className="absolute inset-x-0 bottom-0 flex justify-end gap-2 bg-gradient-to-t from-black/70 to-transparent p-3">
           <Button type="button" size="sm" variant="secondary" onClick={() => inputRef.current?.click()}>
-            <ImagePlus /> Cambiar
+            <ImagePlus /> {t("photo.change")}
           </Button>
           <Button type="button" size="sm" variant="danger" onClick={onRemove}>
-            <Trash2 /> Quitar
+            <Trash2 /> {tc("remove")}
           </Button>
         </div>
         {input}
@@ -141,12 +144,12 @@ export function PhotoField({
         <span className="grid size-12 place-items-center rounded-full bg-accent-soft text-accent">
           <ImagePlus className="size-6" />
         </span>
-        <span className="text-sm font-medium">{drag ? "Suelta la foto aquí" : "Arrastra una foto o haz clic para elegirla"}</span>
-        <span className="text-xs text-subtle">JPG, PNG o WebP · máx. 8 MB · se recorta en 4:3</span>
+        <span className="text-sm font-medium">{drag ? t("photo.drop") : t("photo.pick")}</span>
+        <span className="text-xs text-subtle">{t("photo.formats")}</span>
       </button>
       {removed && currentUrl && (
         <Button type="button" size="sm" variant="ghost" className="self-start" onClick={onUndoRemove}>
-          <Undo2 /> Recuperar la foto anterior
+          <Undo2 /> {t("photo.restore")}
         </Button>
       )}
       {input}

@@ -1,1 +1,64 @@
-{}
+{
+  "meta": {
+    "title": "过敏原"
+  },
+  "header": {
+    "description": "按产品列出 14 种必须申报的过敏原矩阵，以及可打印的过敏原表，供顾客随时查阅（欧盟第 1169/2011 号条例及西班牙第 126/2015 号皇家法令）。"
+  },
+  "loading": "正在加载过敏原",
+  "empty": {
+    "title": "还没有产品",
+    "description": "在菜单中添加产品及其过敏原后，你将在此看到矩阵并可下载过敏原表。",
+    "goToMenu": "前往菜单"
+  },
+  "filter": {
+    "searchPlaceholder": "搜索产品或编号",
+    "searchAria": "搜索产品",
+    "clearSearch": "清除搜索",
+    "categoryAria": "按分类筛选",
+    "allCategories": "所有分类",
+    "hiddenCategory": "{name}（已隐藏）",
+    "includeHiddenAria": "包含已隐藏的产品",
+    "includeHidden": "包含已隐藏",
+    "editInTable": "在表格中编辑",
+    "pdf": "过敏原表（PDF）"
+  },
+  "stats": {
+    "products": "{count} 个产品",
+    "productsVisible": "{count} 个可见产品，共 {total} 个",
+    "withoutAllergens": "{count} 个未申报过敏原",
+    "editHint": "点击单元格即可添加或移除该过敏原，更改会立即保存。",
+    "reviewHint": "每当食谱或供应商变更时，请与厨房一起核对过敏原表。"
+  },
+  "noResults": {
+    "description": "没有符合筛选条件的产品。",
+    "clear": "清除筛选"
+  },
+  "table": {
+    "number": "编号",
+    "product": "产品",
+    "hiddenCategory": "已隐藏",
+    "hiddenProduct": "在菜单中隐藏",
+    "contains": "含有{name}",
+    "totals": "含该过敏原的产品数"
+  },
+  "pdf": {
+    "categoryNotFound": "未找到分类"
+  },
+  "short": {
+    "gluten": "麸质",
+    "crustaceans": "甲壳类",
+    "eggs": "蛋类",
+    "fish": "鱼类",
+    "peanuts": "花生",
+    "soy": "大豆",
+    "milk": "乳制品",
+    "nuts": "坚果",
+    "celery": "芹菜",
+    "mustard": "芥末",
+    "sesame": "芝麻",
+    "sulphites": "亚硫酸盐",
+    "lupin": "羽扇豆",
+    "molluscs": "软体动物"
+  }
+}

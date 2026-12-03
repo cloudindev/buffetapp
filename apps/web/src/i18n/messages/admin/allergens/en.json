@@ -1,1 +1,64 @@
-{}
+{
+  "meta": {
+    "title": "Allergens"
+  },
+  "header": {
+    "description": "Matrix of the 14 allergens that must be declared, per product, and a printable chart to keep available for customers (EU Regulation 1169/2011 and Spanish Royal Decree 126/2015)."
+  },
+  "loading": "Loading allergens",
+  "empty": {
+    "title": "No products yet",
+    "description": "When you add products to the menu with their allergens, you'll see the matrix here and can download the chart.",
+    "goToMenu": "Go to the menu"
+  },
+  "filter": {
+    "searchPlaceholder": "Search product or number",
+    "searchAria": "Search product",
+    "clearSearch": "Clear search",
+    "categoryAria": "Filter by category",
+    "allCategories": "All categories",
+    "hiddenCategory": "{name} (hidden)",
+    "includeHiddenAria": "Include hidden products",
+    "includeHidden": "Include hidden",
+    "editInTable": "Edit in the table",
+    "pdf": "Allergen chart (PDF)"
+  },
+  "stats": {
+    "products": "{count, plural, one {# product} other {# products}}",
+    "productsVisible": "{count, plural, one {# product} other {# products}} visible out of {total}",
+    "withoutAllergens": "{count} without declared allergens",
+    "editHint": "Tap a cell to add or remove the allergen. It's saved instantly.",
+    "reviewHint": "Review the chart with the kitchen whenever a recipe or supplier changes."
+  },
+  "noResults": {
+    "description": "No product matches the filter.",
+    "clear": "Clear filters"
+  },
+  "table": {
+    "number": "No.",
+    "product": "Product",
+    "hiddenCategory": "Hidden",
+    "hiddenProduct": "Hidden on the menu",
+    "contains": "Contains {name}",
+    "totals": "Products with the allergen"
+  },
+  "pdf": {
+    "categoryNotFound": "Category not found"
+  },
+  "short": {
+    "gluten": "Gluten",
+    "crustaceans": "Crustaceans",
+    "eggs": "Eggs",
+    "fish": "Fish",
+    "peanuts": "Peanuts",
+    "soy": "Soy",
+    "milk": "Milk",
+    "nuts": "Tree nuts",
+    "celery": "Celery",
+    "mustard": "Mustard",
+    "sesame": "Sesame",
+    "sulphites": "Sulphites",
+    "lupin": "Lupin",
+    "molluscs": "Molluscs"
+  }
+}

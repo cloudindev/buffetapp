@@ -1,4 +1,7 @@
-/** Compact Spanish column headers for the allergen matrix and the printable chart. */
+/**
+ * Compact Spanish column headers for the printable chart (diner-facing PDF, always Spanish).
+ * The admin matrix uses the panel-language copies in messages/admin/allergens (`short.<code>`).
+ */
 export const ALLERGEN_SHORT_ES: Record<string, string> = {
   gluten: "Gluten",
   crustaceans: "Crustáceos",

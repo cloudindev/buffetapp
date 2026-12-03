@@ -1,1 +1,133 @@
-{}
+{
+  "meta": {
+    "title": "Mesas y QR"
+  },
+  "header": {
+    "title": "Mesas y QR",
+    "description": "Crea las mesas de cada zona. Cada mesa tiene su QR (y su etiqueta NFC) para que los comensales se unan con el móvil cuando el camarero la abra."
+  },
+  "errors": {
+    "prefix": "Prefijo: hasta 3 letras",
+    "badRange": "El número final debe ser mayor o igual que el inicial",
+    "tooMany": "Máximo 200 mesas de una vez",
+    "zoneNameRequired": "Nombre obligatorio",
+    "uid": "UID: 14 caracteres hexadecimales"
+  },
+  "noZone": "Sin zona",
+  "shapes": {
+    "SQUARE": "Cuadrada",
+    "ROUND": "Redonda",
+    "RECT": "Rectangular"
+  },
+  "toolbar": {
+    "bulk": "Alta masiva",
+    "table": "Mesa",
+    "zones": "Zonas",
+    "pdf": "PDF de QR",
+    "pdfCount": "PDF de QR ({n})",
+    "rotate": "Regenerar QR",
+    "rotateConfirm": "¿Regenerar el QR de {n} mesas? Los QR impresos dejarán de funcionar.",
+    "rotated": "{n} QR regenerados. Imprime el PDF nuevo.",
+    "activeCount": "{n} mesas activas",
+    "activeCountLimit": "{n} / {limit} mesas activas"
+  },
+  "empty": {
+    "title": "Aún no hay mesas",
+    "description": "Crea de una vez las mesas de tu sala, por ejemplo C1 a C20. Se generan sus QR automáticamente."
+  },
+  "grid": {
+    "selectZone": "Seleccionar zona",
+    "zoneEmpty": "Sin mesas en esta zona.",
+    "selectTable": "Seleccionar {code}",
+    "actions": "Acciones {code}",
+    "viewQr": "Ver QR",
+    "nfcTag": "Etiqueta NFC",
+    "rotateConfirm": "¿Regenerar el QR de {code}? El QR impreso dejará de funcionar.",
+    "rotated": "QR regenerado",
+    "deleteConfirm": "¿Eliminar la mesa {code}?",
+    "deactivated": "La mesa tiene historial: se ha desactivado",
+    "deleted": "Mesa eliminada",
+    "qrAria": "QR de {code}",
+    "pax": "{n} pax",
+    "bill": "Cuenta",
+    "open": "Abierta",
+    "inactive": "Inactiva"
+  },
+  "tableDialog": {
+    "updated": "Mesa actualizada",
+    "created": "Mesa {code} creada",
+    "editTitle": "Editar {code}",
+    "newTitle": "Nueva mesa",
+    "description": "El código de mesa es el prefijo más el número (C + 4 = C4).",
+    "prefix": "Prefijo",
+    "number": "Número",
+    "seats": "Plazas",
+    "shape": "Forma",
+    "zone": "Zona",
+    "active": "Mesa activa"
+  },
+  "bulk": {
+    "created": "{created} mesas creadas",
+    "createdSkipped": "{created} mesas creadas ({skipped} ya existían)",
+    "title": "Alta masiva de mesas",
+    "description": "Ejemplo: prefijo C, del 1 al 20 → C1, C2 … C20.",
+    "from": "Desde",
+    "to": "Hasta",
+    "preview": "Se crearán <b>{n}</b> mesas: {range}",
+    "submit": "Crear {n} mesas"
+  },
+  "zones": {
+    "title": "Zonas",
+    "description": "Sala, terraza, reservado… Sirven para organizar el plano y los QR.",
+    "saved": "Zona guardada",
+    "nameAria": "Nombre de zona",
+    "deleteConfirm": "¿Eliminar la zona {name}? Sus mesas quedarán sin zona.",
+    "deleted": "Zona eliminada",
+    "created": "Zona creada",
+    "new": "Nueva zona"
+  },
+  "pdf": {
+    "a4Title": "Pegatinas A4",
+    "a4Text": "Varias por hoja (63 × 88 mm), para recortar.",
+    "a6Title": "Tent cards A6",
+    "a6Text": "Una por página, con logo, para doblar o enmarcar.",
+    "5x5Title": "Pegatinas 5 × 5 cm",
+    "5x5Text": "Para el borde de la mesa o junto a la etiqueta NFC.",
+    "title": "Descargar QR imprimibles",
+    "selected": "{n} mesas seleccionadas.",
+    "all": "Todas las mesas activas.",
+    "includes": "Incluye «Mesa C4», el QR y «Escanea o acerca tu móvil»."
+  },
+  "qr": {
+    "title": "QR de la mesa {code}",
+    "description": "Este QR no permite pedir por sí solo: la mesa debe estar abierta y se pide el PIN de la tablet.",
+    "copyUrl": "Copiar URL",
+    "urlCopied": "URL copiada",
+    "generatedOn": "Generado el {date}",
+    "tentCard": "Tent card A6"
+  },
+  "nfc": {
+    "title": "Etiqueta NFC · Mesa {code}",
+    "description": "Los móviles leen NFC de 13,56 MHz (NTAG). Las tarjetas RFID de 125 kHz no sirven.",
+    "noneTitle": "Sin NFC",
+    "noneText": "Solo QR.",
+    "staticTitle": "NFC estático",
+    "staticText": "NTAG213/215. URL fija como el QR: pide PIN.",
+    "sunTitle": "NFC seguro (SUN)",
+    "sunText": "NTAG 424 DNA. URL única en cada lectura: no pide PIN.",
+    "proPlan": "(plan Pro)",
+    "uid": "UID de la etiqueta (opcional)",
+    "uidHint": "14 caracteres hexadecimales, p. ej. 04DE5F1EACC040",
+    "staticHelp": "Graba esta URL en la etiqueta con NXP TagWriter (Android) → «Escribir etiquetas» → «Nuevo conjunto de datos» → «Enlace»:",
+    "sunWarning": "Al guardar se generan claves AES nuevas. Se muestran una sola vez; si ya habías grabado esta etiqueta, tendrás que volver a configurarla.",
+    "keysTitle": "Claves de la etiqueta (cópialas ahora, no se volverán a mostrar)",
+    "template": "Plantilla URL NDEF",
+    "step1": "Abre NXP TagXplorer (PC con lector PC/SC) y lee la etiqueta NTAG 424 DNA.",
+    "step2": "Escribe el NDEF con la plantilla de URL de arriba en el fichero 02.",
+    "step3": "Activa SDM: espejo de UID y contador cifrados con Key 1, y MAC con Key 2. Fija PICCDataOffset en el inicio de «picc_data=» y SDMMACOffset = SDMMACInputOffset en el inicio de «cmac=».",
+    "step4": "Cambia Key 1 y Key 2 por las de arriba y cambia la Key 0 (maestra) por una propia.",
+    "step5": "Acerca un móvil: debe abrir la mesa sin pedir PIN si está abierta. Guía detallada en docs/NFC.md.",
+    "saved": "Etiqueta guardada",
+    "generate": "Generar claves y guardar"
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Copy, Moon, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,15 +12,7 @@ import { SaveIndicator, useAutosave } from "./autosave";
 import { Section, type Day, type OpeningHours, type RestaurantData } from "./shared";
 import { saveOpeningHours } from "./actions";
 
-const DAYS: { id: Day; label: string }[] = [
-  { id: "mon", label: "Lunes" },
-  { id: "tue", label: "Martes" },
-  { id: "wed", label: "Miércoles" },
-  { id: "thu", label: "Jueves" },
-  { id: "fri", label: "Viernes" },
-  { id: "sat", label: "Sábado" },
-  { id: "sun", label: "Domingo" },
-];
+const DAYS: { id: Day }[] = [{ id: "mon" }, { id: "tue" }, { id: "wed" }, { id: "thu" }, { id: "fri" }, { id: "sat" }, { id: "sun" }];
 const WEEKDAYS: Day[] = ["mon", "tue", "wed", "thu", "fri"];
 const WEEKEND: Day[] = ["sat", "sun"];
 
@@ -56,13 +49,15 @@ const toMin = (s: string) => {
   return h * 60 + m;
 };
 
-function dayError(ranges: [string, string][]): string | null {
+type DayError = "format" | "same" | "overlap";
+
+function dayError(ranges: [string, string][]): DayError | null {
   for (const [a, b] of ranges) {
-    if (!TIME_RE.test(a) || !TIME_RE.test(b)) return "Escribe las horas en formato 24 h (p. ej. 13:00)";
-    if (a === b) return "Inicio y fin no pueden coincidir";
+    if (!TIME_RE.test(a) || !TIME_RE.test(b)) return "format";
+    if (a === b) return "same";
   }
   const spans = ranges.map(([a, b]) => [toMin(a), toMin(b) <= toMin(a) ? toMin(b) + 1440 : toMin(b)] as const).sort((x, y) => x[0] - y[0]);
-  for (let i = 1; i < spans.length; i++) if (spans[i][0] < spans[i - 1][1]) return "Las franjas se solapan";
+  for (let i = 1; i < spans.length; i++) if (spans[i][0] < spans[i - 1][1]) return "overlap";
   return null;
 }
 
@@ -78,9 +73,10 @@ function nextRange(ranges: [string, string][]): [string, string] {
 }
 
 export function HoursTab({ r }: { r: RestaurantData }) {
+  const t = useTranslations("admin.settings.hours");
   const [hours, setHours] = useState<OpeningHours>(r.openingHours);
   const { status, schedule } = useAutosave((h: OpeningHours) => saveOpeningHours({ restaurantId: r.id, hours: h }));
-  const errors = Object.fromEntries(DAYS.map((d) => [d.id, dayError(hours[d.id])])) as Record<Day, string | null>;
+  const errors = Object.fromEntries(DAYS.map((d) => [d.id, dayError(hours[d.id])])) as Record<Day, DayError | null>;
 
   const commit = (next: OpeningHours) => {
     setHours(next);
@@ -93,61 +89,61 @@ export function HoursTab({ r }: { r: RestaurantData }) {
 
   return (
     <Section
-      title="Horarios"
-      description="Horario de apertura del local. Se muestra a los clientes y sirve de referencia para las franjas de precio de los menús."
+      title={t("title")}
+      description={t("description")}
       aside={<SaveIndicator status={status} />}
     >
       <Card className="divide-y divide-border">
         {DAYS.map((d) => {
           const ranges = hours[d.id];
           const open = ranges.length > 0;
+          const label = t(`days.${d.id}`);
+          const lower = t(`daysLower.${d.id}`);
           return (
             <div key={d.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start" data-testid={`hours-${d.id}`}>
               <div className="flex w-full items-center gap-3 sm:w-44 sm:shrink-0 sm:pt-2">
-                <Switch checked={open} onCheckedChange={(v) => setDay(d.id, v ? [["13:00", "16:30"]] : [])} aria-label={`${d.label} abierto`} />
-                <span className={cn("font-medium", !open && "text-subtle")}>{d.label}</span>
+                <Switch checked={open} onCheckedChange={(v) => setDay(d.id, v ? [["13:00", "16:30"]] : [])} aria-label={t("openAria", { day: label })} />
+                <span className={cn("font-medium", !open && "text-subtle")}>{label}</span>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 {open ? (
                   <div className="flex flex-wrap items-center gap-2">
                     {ranges.map(([a, b], i) => (
                       <div key={i} className="flex items-center gap-1.5 rounded-xl border border-border bg-surface-2 py-1 pl-1 pr-1">
-                        <TimeInput value={a} label={`${d.label}, franja ${i + 1}, apertura`} onChange={(v) => setDay(d.id, ranges.map((x, j) => (j === i ? [v, x[1]] : x)))} />
+                        <TimeInput value={a} label={t("rangeStart", { day: label, n: i + 1 })} onChange={(v) => setDay(d.id, ranges.map((x, j) => (j === i ? [v, x[1]] : x)))} />
                         <span className="text-subtle">–</span>
-                        <TimeInput value={b} label={`${d.label}, franja ${i + 1}, cierre`} onChange={(v) => setDay(d.id, ranges.map((x, j) => (j === i ? [x[0], v] : x)))} />
+                        <TimeInput value={b} label={t("rangeEnd", { day: label, n: i + 1 })} onChange={(v) => setDay(d.id, ranges.map((x, j) => (j === i ? [x[0], v] : x)))} />
                         {TIME_RE.test(a) && TIME_RE.test(b) && toMin(b) < toMin(a) && (
-                          <span className="flex items-center gap-1 text-[11px] text-info" title="Cierra al día siguiente"><Moon className="size-3" /> +1</span>
+                          <span className="flex items-center gap-1 text-[11px] text-info" title={t("nextDay")}><Moon className="size-3" /> +1</span>
                         )}
-                        <Button size="icon-sm" variant="ghost" aria-label={`Quitar franja ${i + 1} del ${d.label.toLowerCase()}`} onClick={() => setDay(d.id, ranges.filter((_, j) => j !== i))}><X /></Button>
+                        <Button size="icon-sm" variant="ghost" aria-label={t("removeRange", { n: i + 1, day: lower })} onClick={() => setDay(d.id, ranges.filter((_, j) => j !== i))}><X /></Button>
                       </div>
                     ))}
                     {ranges.length < 4 && (
-                      <Button size="sm" variant="ghost" onClick={() => setDay(d.id, [...ranges, nextRange(ranges)])}><Plus /> Franja</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setDay(d.id, [...ranges, nextRange(ranges)])}><Plus /> {t("addRange")}</Button>
                     )}
                   </div>
                 ) : (
-                  <p className="pt-2 text-sm text-subtle">Cerrado</p>
+                  <p className="pt-2 text-sm text-subtle">{t("closed")}</p>
                 )}
-                {errors[d.id] && <p role="alert" className="text-xs text-danger">{errors[d.id]}</p>}
+                {errors[d.id] && <p role="alert" className="text-xs text-danger">{t(`errors.${errors[d.id]}`)}</p>}
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button size="sm" variant="ghost" className="self-start" aria-label={`Copiar horario del ${d.label.toLowerCase()}`} disabled={!!errors[d.id]}><Copy /> Copiar</Button>
+                  <Button size="sm" variant="ghost" className="self-start" aria-label={t("copyAria", { day: lower })} disabled={!!errors[d.id]}><Copy /> {t("copy")}</Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
-                  <DropdownMenuLabel>Copiar el horario del {d.label.toLowerCase()} a…</DropdownMenuLabel>
-                  <DropdownMenuItem onSelect={() => copyTo(d.id, DAYS.map((x) => x.id))}>Todos los días</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => copyTo(d.id, WEEKDAYS)}>De lunes a viernes</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => copyTo(d.id, WEEKEND)}>Sábado y domingo</DropdownMenuItem>
+                  <DropdownMenuLabel>{t("copyTo", { day: lower })}</DropdownMenuLabel>
+                  <DropdownMenuItem onSelect={() => copyTo(d.id, DAYS.map((x) => x.id))}>{t("allDays")}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => copyTo(d.id, WEEKDAYS)}>{t("weekdays")}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => copyTo(d.id, WEEKEND)}>{t("weekend")}</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
           );
         })}
       </Card>
-      <p className="text-xs text-subtle">
-        Abierto {openDays} {openDays === 1 ? "día" : "días"} a la semana. Las franjas que pasan de medianoche (p. ej. 20:00–01:00) se admiten. Los festivos se gestionan en «Festivos» y los precios por franja en cada menú de buffet.
-      </p>
+      <p className="text-xs text-subtle">{t("footer", { n: openDays })}</p>
     </Section>
   );
 }

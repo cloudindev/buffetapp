@@ -1,1 +1,73 @@
-{}
+{
+  "nav": {
+    "sections": {
+      "service": "Servicio",
+      "menuPricing": "Carta y precios",
+      "venue": "Local"
+    },
+    "items": {
+      "dashboard": { "label": "Dashboard", "keywords": "inicio kpi en vivo" },
+      "floor": { "label": "Plano de sala", "keywords": "sala mesas plano" },
+      "reports": { "label": "Informes", "keywords": "ventas estadísticas camarero" },
+      "menu": { "label": "Carta", "keywords": "productos platos categorías bebidas" },
+      "buffetMenus": { "label": "Menús de buffet", "keywords": "precios franjas infinity" },
+      "rules": { "label": "Reglas", "keywords": "límites rondas minutos" },
+      "allergens": { "label": "Alérgenos", "keywords": "ficha alérgenos pdf" },
+      "holidays": { "label": "Festivos", "keywords": "festivos vísperas calendario" },
+      "tables": { "label": "Mesas y QR", "keywords": "mesas qr nfc zonas pegatinas" },
+      "devices": { "label": "Dispositivos", "keywords": "tablets emparejar kiosko" },
+      "staff": { "label": "Personal", "keywords": "camareros pin cocina caja" },
+      "printing": { "label": "Impresión", "keywords": "impresoras comandas agente" },
+      "settings": { "label": "Ajustes", "keywords": "marca horarios iva seguridad" }
+    }
+  },
+  "roles": {
+    "OWNER": "Propietario",
+    "ADMIN": "Administrador",
+    "MANAGER": "Encargado"
+  },
+  "sidebar": {
+    "expand": "Expandir menú",
+    "collapse": "Contraer menú",
+    "open": "Abrir menú",
+    "restaurants": "Restaurantes",
+    "newRestaurant": "Nuevo restaurante",
+    "organizations": "Organizaciones",
+    "apps": {
+      "waiter": "Camarero",
+      "kitchen": "Cocina",
+      "cashier": "Caja"
+    },
+    "billing": "Plan y facturación",
+    "account": "Cuenta y seguridad",
+    "signOut": "Cerrar sesión"
+  },
+  "palette": {
+    "placeholder": "Ir a… (mesas, carta, informes)",
+    "restaurantKeyword": "restaurante"
+  },
+  "alerts": {
+    "billRequested": "Mesa {table} pide la cuenta"
+  },
+  "pageError": {
+    "title": "No hemos podido cargar esta página",
+    "description": "Puede ser un problema de conexión con el servidor. Vuelve a intentarlo; si persiste, contacta con soporte.",
+    "descriptionWithCode": "Puede ser un problema de conexión con el servidor. Vuelve a intentarlo; si persiste, contacta con soporte indicando el código <code>{digest}</code>."
+  },
+  "save": {
+    "dirty": "Cambios sin guardar…",
+    "error": "No se pudo guardar"
+  },
+  "standalone": {
+    "account": "Cuenta",
+    "billing": "Facturación",
+    "homeAria": "BuffetApp · volver al panel",
+    "back": "Volver al panel"
+  },
+  "trial": {
+    "daysLeft": "Periodo de prueba: te quedan {days, plural, one {# día} other {# días}}.",
+    "choosePlan": "Elegir plan",
+    "problem": "Hay un problema con tu suscripción.",
+    "reviewBilling": "Revisar facturación"
+  }
+}

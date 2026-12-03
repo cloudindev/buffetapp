@@ -1,1 +1,117 @@
-{}
+{
+  "meta": { "title": "通用规则" },
+  "title": "通用规则",
+  "description": "适用于所有自助餐套餐的菜品、轮次和时间限制。每个套餐都可以在“自助餐套餐”中覆盖其中任何一项。",
+  "loading": "正在加载规则",
+  "error": {
+    "title": "无法加载规则",
+    "description": "请检查网络连接后重试。"
+  },
+  "validation": {
+    "integer": "请输入整数",
+    "minDishes": "至少 1 道菜",
+    "maxDishes": "最多 50 道菜",
+    "notNegative": "不能为负数",
+    "maxInterval": "最多 120 分钟",
+    "roundsRange": "1 到 100 轮之间",
+    "sessionRange": "10 到 600 分钟之间",
+    "maxChars": "最多 500 个字符",
+    "dishesRange": "1 到 50 道菜之间",
+    "intervalRange": "0 到 120 分钟之间",
+    "roundsRangeOrEmpty": "1 到 100 轮之间，或留空",
+    "sessionRangeOrEmpty": "10 到 600 分钟之间，或留空"
+  },
+  "menuType": { "unlimitedRounds": "不限轮数", "fixedQuota": "固定配额", "takeaway": "外带" },
+  "field": {
+    "maxDishesPerPersonPerRound": "每人每轮菜品数",
+    "roundIntervalMinutes": "每轮间隔分钟",
+    "intervalStartsOn": "计时起点",
+    "maxRounds": "最多轮数",
+    "maxSessionMinutes": "最长时长",
+    "childrenCountForLimit": "儿童计入限额",
+    "infantsCountForLimit": "婴儿计入限额",
+    "drinksCountForLimit": "饮品计入",
+    "dessertsCountForLimit": "甜点计入",
+    "wastePolicyText": "防浪费提示"
+  },
+  "value": {
+    "noNotice": "无提示",
+    "noLimit": "不限",
+    "yes": "是",
+    "no": "否",
+    "served": "上菜",
+    "sent": "下单",
+    "noWait": "无需等待",
+    "minutes": "{n} 分钟",
+    "quoted": "“{text}”"
+  },
+  "minSuffix": "分钟",
+  "form": {
+    "recommended": "推荐值",
+    "noRowNotice": "你尚未保存自定义规则，目前使用推荐值。任何更改都会自动保存。"
+  },
+  "rounds": {
+    "title": "轮次",
+    "description": "每位顾客每轮可点多少道菜，以及两轮之间需要等待多久。",
+    "maxDishes": "每人每轮菜品数",
+    "maxDishesHint": "一份 2 件装的菜品可以计为两道（在菜单中设置）。",
+    "dishesSuffix": "道菜",
+    "interval": "每轮间隔分钟",
+    "intervalHint": "0 = 上一轮发送后即可点下一轮。",
+    "startsOn": "等待时间开始计算于…",
+    "sentTitle": "发送本轮时",
+    "sentText": "对顾客来说更可预期。推荐。",
+    "servedTitle": "厨房上菜时",
+    "servedText": "避免厨房延误时轮次堆积。"
+  },
+  "count": {
+    "title": "哪些内容和哪些人计入限额",
+    "description": "餐桌限额 = 计入的顾客人数 × 每人菜品数。",
+    "children": "儿童计入限额",
+    "childrenHint": "关闭后，有儿童的餐桌不会因儿童获得额外菜品。",
+    "infants": "婴儿计入限额",
+    "infantsHint": "通常不计入：婴儿不付费也不点餐。",
+    "drinks": "饮品算作一道菜",
+    "drinksHint": "关闭后，点饮品不会占用本轮的菜品数。",
+    "desserts": "甜点算作一道菜",
+    "dessertsHint": "关闭后，甜点可以在限额之外单独点。"
+  },
+  "limits": {
+    "title": "餐桌限制",
+    "description": "可选。如不需要限制，请留空。",
+    "maxRounds": "最多轮数",
+    "maxRoundsHint": "留空 = 不限轮数。",
+    "roundsSuffix": "轮",
+    "noLimit": "不限",
+    "maxSession": "餐桌最长用餐时长",
+    "maxSessionHint": "从开台时算起。留空 = 不限。"
+  },
+  "waste": {
+    "title": "防浪费提示",
+    "description": "显示在菜单上方供顾客查看。每个套餐可以有自己的提示，也可以不显示。",
+    "show": "向顾客显示提示",
+    "hint": "{count}/500 · 留空则不显示任何提示。",
+    "placeholder": "输入提示内容…",
+    "off": "顾客不会看到任何提示，设置了自有提示的套餐除外。"
+  },
+  "preview": {
+    "title": "自然语言预览",
+    "example": "<label>示例：</label>一桌 2 位成人、1 位儿童和 1 位婴儿每轮可点 <b>{dishes} 道菜</b>{interval, select, 0 {，无需等待} other {，每 <b>{interval} 分钟</b>一轮}}{rounds, select, 0 {} other {，最多 <b>{rounds} 轮</b>}}。"
+  },
+  "overrides": {
+    "title": "覆盖规则的套餐",
+    "description": "每个套餐中留空的字段沿用这些通用规则。",
+    "emptyTitle": "暂无自助餐套餐",
+    "emptyDescription": "创建第一个套餐来设置价格，如有需要还可设置专属规则。",
+    "goToMenus": "前往套餐",
+    "inherits": "沿用全部通用规则。",
+    "ownRules": "{name} 的专属规则",
+    "generalTitle": "通用：{value}",
+    "generalSuffix": "（通用 {value}）",
+    "quotas": "配额：{list}",
+    "quota": "{n} × {label}",
+    "quotaUnits": "件",
+    "counts": "计入",
+    "notCounts": "不计入"
+  }
+}

@@ -38,7 +38,14 @@ export type ProductRow = {
 export type StationRow = { id: string; name: string; color: string | null };
 export type CodeLabel = { code: string; name: string };
 
-export const KIND_LABELS: Record<Kind, string> = { FOOD: "Comida", DRINK: "Bebida", DESSERT: "Postre" };
+/**
+ * Plain translator for `admin.menu` keys: satisfied by the client `useTranslations("admin.menu")`
+ * and by `getMenuT()` on the server, so shared code (CSV validation, zod schemas) runs in the panel language.
+ */
+export type MenuT = (key: string, values?: Record<string, string | number>) => string;
+
+/** Category kinds in display order; labels come from `admin.menu.kinds.<KIND>`. */
+export const KINDS: readonly Kind[] = ["FOOD", "DRINK", "DESSERT"];
 
 export function toI18n(v: unknown): I18n {
   const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;

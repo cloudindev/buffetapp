@@ -1,8 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { getAdminT } from "@/i18n/admin";
 
-export default function Loading() {
+export default async function Loading() {
+  const t = await getAdminT("newRestaurant");
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6" aria-busy aria-label="Cargando">
+    <div className="mx-auto flex max-w-xl flex-col gap-6" aria-busy aria-label={t("loading")}>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-10 w-72" />
         <Skeleton className="h-4 w-full" />

@@ -11,6 +11,8 @@ import { publishMany } from "@/server/realtime";
 import { processImage, deleteObject } from "@/server/storage";
 import { ALLERGEN_CODES, TAG_CODES } from "@/components/icons/allergen-icons";
 import { CSV_MAX_ROWS, validateCsv, type CsvRecord, type CsvRowError } from "./csv";
+import { getMenuT } from "./menu-t";
+import type { MenuT } from "./types";
 
 type R = Awaited<ReturnType<typeof restaurantAction>>;
 
@@ -45,19 +47,21 @@ async function releaseImages(r: R, p: { id: string; imageUrl: string | null; ima
 
 // ───────────────────────────── Categories ─────────────────────────────
 
-const categoryInput = z.object({
-  restaurantId: z.string(),
-  id: z.string().optional(),
-  kind: z.enum(["FOOD", "DRINK", "DESSERT"]),
-  name: i18n(60, "El nombre en español es obligatorio"),
-  icon: z.string().trim().max(40).nullable().optional(),
-  kdsStationId: z.string().nullable().optional(),
-  active: z.boolean().default(true),
-});
+const makeCategoryInput = (t: MenuT) =>
+  z.object({
+    restaurantId: z.string(),
+    id: z.string().optional(),
+    kind: z.enum(["FOOD", "DRINK", "DESSERT"]),
+    name: i18n(60, t("errors.nameEsRequired")),
+    icon: z.string().trim().max(40).nullable().optional(),
+    kdsStationId: z.string().nullable().optional(),
+    active: z.boolean().default(true),
+  });
 
-export async function saveCategory(input: z.input<typeof categoryInput>) {
+export async function saveCategory(input: z.input<ReturnType<typeof makeCategoryInput>>) {
   return run(async () => {
-    const d = categoryInput.parse(input);
+    const t = await getMenuT();
+    const d = makeCategoryInput(t).parse(input);
     const r = await restaurantAction(d.restaurantId);
     if (d.kdsStationId) await r.rdb.kdsStation.findFirstOrThrow({ where: { id: d.kdsStationId } });
     const data = { kind: d.kind, nameI18n: d.name, icon: d.icon || null, kdsStationId: d.kdsStationId || null, active: d.active };
@@ -76,7 +80,7 @@ export async function deleteCategory(restaurantId: string, id: string) {
   return run(async () => {
     const r = await restaurantAction(restaurantId);
     const n = await r.rdb.product.count({ where: { categoryId: id } });
-    if (n > 0) throw new AppError(`La categoría tiene ${n} productos. Muévelos o elimínalos antes de borrarla.`, "NOT_EMPTY");
+    if (n > 0) throw new AppError((await getMenuT())("errors.categoryNotEmpty", { n }), "NOT_EMPTY");
     await r.rdb.category.delete({ where: { id } });
     await changed(r);
   });
@@ -93,27 +97,29 @@ export async function reorderCategories(restaurantId: string, ids: string[]) {
 
 // ───────────────────────────── Products ─────────────────────────────
 
-const productInput = z.object({
-  restaurantId: z.string(),
-  id: z.string().optional(),
-  categoryId: z.string().min(1, "Elige una categoría"),
-  number: z.number().int().min(0, "Número no válido").max(99999, "Número no válido").nullable(),
-  name: i18n(120, "El nombre en español es obligatorio"),
-  description: i18n(600),
-  unitsLabel: z.string().trim().max(40).nullable(),
-  aLaCartePrice: z.number().int().min(0, "Precio no válido").max(1_000_000, "Precio no válido").nullable(),
-  countsAsDishes: z.number().int().min(0).max(20),
-  isMixed: z.boolean(),
-  active: z.boolean(),
-  kdsStationId: z.string().nullable(),
-  allergens: z.array(z.enum(ALLERGEN_CODES)).max(14),
-  tags: z.array(z.enum(TAG_CODES)).max(8),
-  clearImage: z.boolean().optional(),
-});
+const makeProductInput = (t: MenuT) =>
+  z.object({
+    restaurantId: z.string(),
+    id: z.string().optional(),
+    categoryId: z.string().min(1, t("errors.chooseCategory")),
+    number: z.number().int().min(0, t("errors.numberInvalid")).max(99999, t("errors.numberInvalid")).nullable(),
+    name: i18n(120, t("errors.nameEsRequired")),
+    description: i18n(600),
+    unitsLabel: z.string().trim().max(40).nullable(),
+    aLaCartePrice: z.number().int().min(0, t("errors.priceInvalid")).max(1_000_000, t("errors.priceInvalid")).nullable(),
+    countsAsDishes: z.number().int().min(0).max(20),
+    isMixed: z.boolean(),
+    active: z.boolean(),
+    kdsStationId: z.string().nullable(),
+    allergens: z.array(z.enum(ALLERGEN_CODES)).max(14),
+    tags: z.array(z.enum(TAG_CODES)).max(8),
+    clearImage: z.boolean().optional(),
+  });
 
-export async function saveProduct(input: z.input<typeof productInput>) {
+export async function saveProduct(input: z.input<ReturnType<typeof makeProductInput>>) {
   return run(async () => {
-    const d = productInput.parse(input);
+    const t = await getMenuT();
+    const d = makeProductInput(t).parse(input);
     const r = await restaurantAction(d.restaurantId);
     await r.rdb.category.findFirstOrThrow({ where: { id: d.categoryId } });
     if (d.kdsStationId) await r.rdb.kdsStation.findFirstOrThrow({ where: { id: d.kdsStationId } });
@@ -156,12 +162,13 @@ const cropInput = z.object({ x: z.number().min(0), y: z.number().min(0), width: 
 /** Receives the original file and the 4:3 crop rectangle (in source pixels) and attaches the processed photo. */
 export async function uploadProductImage(form: FormData) {
   return run(async () => {
+    const t = await getMenuT();
     const restaurantId = z.string().parse(form.get("restaurantId"));
     const productId = z.string().parse(form.get("productId"));
     const file = form.get("file");
-    if (!(file instanceof File) || file.size === 0) throw new AppError("No se ha recibido ninguna imagen", "BAD_FILE");
-    if (!file.type.startsWith("image/")) throw new AppError("El archivo debe ser una imagen (JPG, PNG o WebP)", "BAD_FILE");
-    if (file.size > MAX_IMAGE_BYTES) throw new AppError("La imagen supera los 8 MB", "BAD_FILE");
+    if (!(file instanceof File) || file.size === 0) throw new AppError(t("errors.noImage"), "BAD_FILE");
+    if (!file.type.startsWith("image/")) throw new AppError(t("photo.notImage"), "BAD_FILE");
+    if (file.size > MAX_IMAGE_BYTES) throw new AppError(t("photo.tooBig"), "BAD_FILE");
     const rawCrop = form.get("crop");
     const crop = rawCrop ? cropInput.parse(JSON.parse(String(rawCrop))) : null;
     const r = await restaurantAction(restaurantId);
@@ -170,7 +177,7 @@ export async function uploadProductImage(form: FormData) {
     try {
       result = await processImage(Buffer.from(await file.arrayBuffer()), { prefix: `r/${restaurantId}/products`, crop });
     } catch {
-      throw new AppError("No se ha podido procesar la imagen. Prueba con otro archivo.", "BAD_FILE");
+      throw new AppError(t("errors.imageProcess"), "BAD_FILE");
     }
     await r.rdb.product.update({ where: { id: productId }, data: { images: result.images, imageUrl: result.images.card, blurhash: result.blurhash } });
     await releaseImages(r, prev);
@@ -297,10 +304,11 @@ const norm = (s: string) =>
  */
 export async function importCsv(restaurantId: string, records: CsvRecord[]) {
   return run(async () => {
-    if (!Array.isArray(records) || records.length === 0) throw new AppError("El CSV no tiene filas", "EMPTY");
-    if (records.length > CSV_MAX_ROWS) throw new AppError(`Máximo ${CSV_MAX_ROWS} filas por importación`, "TOO_MANY");
+    const t = await getMenuT();
+    if (!Array.isArray(records) || records.length === 0) throw new AppError(t("errors.csvEmpty"), "EMPTY");
+    if (records.length > CSV_MAX_ROWS) throw new AppError(t("errors.csvTooMany", { max: CSV_MAX_ROWS }), "TOO_MANY");
     const r = await restaurantAction(restaurantId);
-    const { valid, errors } = validateCsv(records);
+    const { valid, errors } = validateCsv(records, t);
     const rowErrors: CsvRowError[] = [...errors];
 
     const cats = await r.rdb.category.findMany({ orderBy: { sortOrder: "asc" } });
@@ -332,7 +340,7 @@ export async function importCsv(restaurantId: string, records: CsvRecord[]) {
         const existingId = (key && byNumber.get(key)) || byName.get(norm(data.name_es));
         const dedupe = existingId ?? key ?? `name:${norm(data.name_es)}`;
         if (seen.has(dedupe)) {
-          rowErrors.push({ row, message: "Fila duplicada en el CSV (mismo producto que una fila anterior): se ha ignorado" });
+          rowErrors.push({ row, message: t("errors.csvDuplicateRow") });
           continue;
         }
         seen.add(dedupe);
@@ -384,7 +392,7 @@ export async function importCsv(restaurantId: string, records: CsvRecord[]) {
         }
       } catch (e) {
         console.error("[csv import]", e);
-        rowErrors.push({ row, message: "No se ha podido guardar esta fila" });
+        rowErrors.push({ row, message: t("errors.csvRowSaveFailed") });
       }
     }
     if (created || updated || newCategories) await changed(r);

@@ -1,1 +1,283 @@
-{}
+{
+  "meta": {
+    "title": "Plano de sala",
+    "sessionTitle": "Ficha de mesa"
+  },
+  "header": {
+    "title": "Plano de sala",
+    "description": "Estado de cada mesa en tiempo real. Cambia a modo edición para colocar las mesas arrastrándolas sobre el plano."
+  },
+  "loadingAria": "Cargando plano de sala",
+  "tableCode": "Mesa {code}",
+  "backoffice": "Backoffice",
+  "diner": "Comensal",
+  "errors": {
+    "tableNotFound": "Mesa no encontrada",
+    "zoneNotFound": "Zona no encontrada",
+    "minSeats": "Mínimo 1 plaza",
+    "maxSeats": "Máximo 40 plazas"
+  },
+  "shapes": {
+    "SQUARE": "Cuadrada",
+    "ROUND": "Redonda",
+    "RECT": "Rectangular"
+  },
+  "calls": {
+    "HELP": "Ayuda",
+    "DRINKS": "Bebidas",
+    "BILL": "Cuenta",
+    "OTHER": "Aviso"
+  },
+  "join": {
+    "KIOSK": "Tablet de mesa",
+    "QR_PIN": "QR + PIN",
+    "NFC_SUN": "NFC",
+    "STAFF": "Camarero",
+    "CODE_PIN": "Código + PIN"
+  },
+  "state": {
+    "free": "Libre",
+    "open": "Abierta",
+    "pending": "Ronda en cocina",
+    "bill": "Pide la cuenta",
+    "call": "Llamada",
+    "ready": "{n} listos",
+    "inKitchen": "En cocina",
+    "freeSeats": "Libre · {seats}",
+    "mergedInto": "Unida a {code}"
+  },
+  "time": {
+    "minutes": "{m} min",
+    "hours": "{h} h {mm}",
+    "ago": "hace {time}",
+    "since": "desde las {time}"
+  },
+  "zones": {
+    "none": "Sin zona",
+    "default": "Sala"
+  },
+  "empty": {
+    "title": "Aún no hay mesas",
+    "description": "Crea las mesas y zonas de tu local; después podrás colocarlas en el plano arrastrándolas.",
+    "action": "Crear mesas"
+  },
+  "toolbar": {
+    "modeAria": "Modo del plano",
+    "live": "En vivo",
+    "edit": "Editar plano",
+    "summary": "<b>{open}</b> abiertas · <b>{guests}</b> comensales · <b>{free}</b> libres",
+    "calls": "{n, plural, one {# aviso} other {# avisos}}",
+    "arrange": "Ordenar en cuadrícula"
+  },
+  "zoneBar": {
+    "aria": "Zonas",
+    "add": "Zona",
+    "rename": "Renombrar",
+    "delete": "Eliminar zona"
+  },
+  "canvas": {
+    "emptyEdit": "No hay mesas en esta zona. Mueve mesas aquí desde el panel de otra zona o créalas en <link>Mesas y QR</link>.",
+    "emptyLive": "No hay mesas en esta zona. Créalas en <link>Mesas y QR</link>.",
+    "tableAria": "Mesa {code}: {state}",
+    "tableAriaGuests": "Mesa {code}: {state}, {n} comensales",
+    "editHint": "Arrastra las mesas para colocarlas (se ajustan a una cuadrícula de 20 px). Con una mesa seleccionada, usa las flechas del teclado; con Mayús, saltos de 100 px."
+  },
+  "panel": {
+    "aria": "Detalle de la mesa",
+    "hintLive": "Selecciona una mesa para ver su servicio: comensales, rondas, cuenta y dispositivos.",
+    "hintEdit": "Selecciona una mesa para cambiar su forma, plazas o zona.",
+    "close": "Cerrar panel"
+  },
+  "toast": {
+    "zoneRenamed": "Zona renombrada",
+    "zoneCreated": "Zona creada",
+    "zoneDeleted": "Zona eliminada. Sus mesas quedan sin zona.",
+    "tableMoved": "Mesa {code} movida a {zone}"
+  },
+  "save": {
+    "idle": "Los cambios se guardan solos",
+    "pending": "Cambios sin guardar…",
+    "saved": "Plano guardado",
+    "error": "No se pudo guardar"
+  },
+  "edit": {
+    "position": "Posición {x} × {y} px",
+    "shape": "Forma",
+    "shapeAria": "Forma de la mesa",
+    "seats": "Plazas",
+    "removeSeat": "Quitar plaza",
+    "addSeat": "Añadir plaza",
+    "zone": "Zona",
+    "zoneHint": "Al cambiarla, la mesa pasa a la pestaña de esa zona.",
+    "tablesLink": "Código, QR y NFC en Mesas y QR"
+  },
+  "live": {
+    "free": "Mesa libre · {seats} plazas.",
+    "openFromStaff": "Abrir desde la tablet de camarero",
+    "merged": "Esta mesa está unida a la mesa {code}; su servicio se gestiona allí.",
+    "viewHost": "Ver mesa {code}",
+    "guests": "Comensales",
+    "adultsShort": "{n} ad.",
+    "children": "{n} niños",
+    "infants": "{n} bebés",
+    "time": "Tiempo",
+    "rounds": "Rondas",
+    "lastRound": "última hace {time}",
+    "noRounds": "sin rondas aún",
+    "dishes": "Platos",
+    "inKitchen": "{n} en cocina",
+    "ready": "{n} listos",
+    "nothingPending": "nada pendiente",
+    "menu": "Menú",
+    "openedBy": "Abierta por",
+    "viewReport": "Ver informe",
+    "billTotal": "Total de la cuenta",
+    "paid": "Cobrado {amount}",
+    "calls": "Avisos",
+    "devices": "Dispositivos conectados ({n})",
+    "noDevices": "Ningún dispositivo unido.",
+    "timeline": "Ficha y línea de tiempo"
+  },
+  "pin": {
+    "label": "PIN para unirse desde el móvil",
+    "retry": "No se ha podido cargar. Reintentar",
+    "changesIn": "Cambia en<br></br>{n} min"
+  },
+  "kiosk": {
+    "linked": "Kiosko vinculado: <b>{name}</b>",
+    "online": "en línea",
+    "offline": "sin conexión"
+  },
+  "zoneDialog": {
+    "deleteTitle": "Eliminar la zona «{name}»",
+    "deleteDescription": "Las mesas de esta zona no se borran: pasan a «Sin zona» y conservan su posición.",
+    "renameTitle": "Renombrar zona",
+    "newTitle": "Nueva zona",
+    "example": "Por ejemplo: Sala, Terraza, Reservado."
+  },
+  "session": {
+    "status": {
+      "OPEN": "Abierta",
+      "BILL_REQUESTED": "Pide la cuenta",
+      "PAID": "Cobrada",
+      "CANCELLED": "Anulada"
+    },
+    "itemStatus": {
+      "PENDING": "Pendiente",
+      "PREPARING": "Preparando",
+      "READY": "Listo",
+      "SERVED": "Servido",
+      "CANCELLED": "Anulado"
+    },
+    "method": {
+      "CASH": "Efectivo",
+      "CARD": "Tarjeta",
+      "OTHER": "Otro"
+    },
+    "callReason": {
+      "HELP": "Ayuda",
+      "DRINKS": "Bebidas",
+      "BILL": "Cuenta",
+      "OTHER": "Otro"
+    },
+    "duration": {
+      "minutes": "{m} min",
+      "hours": "{h} h {mm} min"
+    },
+    "backReports": "Volver a informes",
+    "backFloor": "Volver al plano",
+    "openedOn": "abierta el {date}",
+    "reportOf": "Informe de {name}",
+    "waiterFallback": "camarero",
+    "guests": "Comensales",
+    "guestsHint": "{adults} adultos · {children} niños · {infants} bebés",
+    "durationLabel": "Duración",
+    "closedAt": "cerrada {date}",
+    "ongoing": "en curso",
+    "openedBy": "Abrió",
+    "closedBy": "Cerró",
+    "employee": "Empleado",
+    "employeeLower": "empleado",
+    "rounds": "Rondas",
+    "noRounds": "No se ha enviado ninguna ronda.",
+    "addedByWaiter": "Añadido por camarero",
+    "round": "Ronda {n}",
+    "cancelled": "Anulada",
+    "timeline": "Línea de tiempo",
+    "bill": "Cuenta",
+    "vat": "IVA {rate}% incluido: {amount}",
+    "devices": "Dispositivos",
+    "noDevices": "Ningún dispositivo se unió a esta mesa.",
+    "disconnected": "Desconectado",
+    "calls": "Avisos al camarero",
+    "callResolved": "atendido en {duration} por {name}",
+    "callAutoClosed": "cerrado al cerrar la mesa",
+    "callPending": "Pendiente",
+    "callAttended": "Atendido",
+    "callClosed": "Cerrado"
+  },
+  "timeline": {
+    "empty": "Sin eventos registrados para esta mesa.",
+    "system": "Sistema"
+  },
+  "audit": {
+    "session": {
+      "open": "Abrió la mesa",
+      "update_guests": "Cambió comensales",
+      "change_menu": "Cambió el menú",
+      "move_table": "Cambió de mesa",
+      "merge_table": "Unió mesas",
+      "request_bill": "Pidió la cuenta",
+      "pay": "Cobró y cerró la mesa",
+      "cancel": "Anuló la mesa",
+      "reopen": "Reabrió la mesa",
+      "pin_rotated": "PIN de mesa rotado"
+    },
+    "device": {
+      "join": "Dispositivo unido",
+      "join_failed": "Intento de unión fallido",
+      "kick": "Expulsó un dispositivo",
+      "pair": "Emparejó dispositivo",
+      "revoke": "Revocó dispositivo",
+      "assign": "Asignó tablet a mesa"
+    },
+    "round": {
+      "sent": "Envió una ronda"
+    },
+    "order": {
+      "item_cancel": "Anuló una línea",
+      "item_status": "Cambió estado de plato",
+      "served": "Marcó como servido"
+    },
+    "extra": {
+      "add": "Añadió un cargo",
+      "void": "Anuló un cargo"
+    },
+    "discount": {
+      "add": "Aplicó un descuento",
+      "remove": "Quitó un descuento"
+    },
+    "call": {
+      "create": "Llamó al camarero",
+      "resolve": "Atendió la llamada"
+    },
+    "print": {
+      "reprint": "Reimprimió una comanda",
+      "test": "Imprimió prueba"
+    },
+    "table": {
+      "qr_rotate": "Regeneró el QR",
+      "nfc_register": "Registró etiqueta NFC"
+    },
+    "product": {
+      "sold_out": "Marcó agotado"
+    },
+    "staff": {
+      "create": "Alta de empleado",
+      "pin_reset": "Restableció PIN",
+      "deactivate": "Desactivó empleado",
+      "login": "Entró con PIN",
+      "login_failed": "PIN incorrecto"
+    }
+  }
+}

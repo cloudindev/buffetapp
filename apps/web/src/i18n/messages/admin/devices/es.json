@@ -1,1 +1,136 @@
-{}
+{
+  "meta": {
+    "title": "Dispositivos"
+  },
+  "header": {
+    "description": "Tablets de mesa (kiosco), de camareros, pantallas de cocina y caja. Se emparejan con un código de un solo uso y puedes revocarlos en cualquier momento."
+  },
+  "loading": "Cargando dispositivos",
+  "types": {
+    "KIOSK": {
+      "label": "Kiosco de mesa",
+      "plural": "Kioscos de mesa",
+      "text": "Tablet en la mesa para que los comensales pidan."
+    },
+    "STAFF": {
+      "label": "Camareros",
+      "plural": "Tablets de camarero",
+      "text": "Abrir mesas, bebidas, llamadas y cuentas."
+    },
+    "KDS": {
+      "label": "Pantalla de cocina",
+      "plural": "Pantallas de cocina",
+      "text": "KDS con los platos por estación."
+    },
+    "CASHIER": {
+      "label": "Caja",
+      "plural": "Caja",
+      "text": "Cobrar, pre-cuentas y cierre."
+    }
+  },
+  "time": {
+    "justNow": "ahora mismo",
+    "expired": "caducado",
+    "seconds": "{s} s",
+    "minutes": "{m}:{ss} min",
+    "hours": "{h} h",
+    "days": "{d} días"
+  },
+  "list": {
+    "pair": "Emparejar dispositivo",
+    "online": "{online} de {total} en línea",
+    "emptyTitle": "Aún no hay dispositivos emparejados",
+    "emptyDescription": "Empareja las tablets de mesa, la de los camareros, la pantalla de cocina y la caja. Solo necesitas abrir una web en la tablet e introducir un código.",
+    "revokeConfirm": "¿Revocar «{name}»? La tablet se desconectará al instante y habrá que emparejarla de nuevo.",
+    "revoked": "«{name}» revocado"
+  },
+  "pending": {
+    "title": "Códigos pendientes",
+    "table": "Mesa {code}",
+    "roaming": "Itinerante",
+    "expiresIn": "Caduca en {time}",
+    "cancelAria": "Cancelar código {code}",
+    "cancelConfirm": "¿Cancelar el código {code}? Ya no servirá para emparejar.",
+    "cancelled": "Código cancelado"
+  },
+  "card": {
+    "online": "En línea",
+    "seen": "Visto {time}",
+    "neverConnected": "Nunca conectado",
+    "actionsAria": "Acciones de {name}",
+    "revoke": "Revocar",
+    "fixedTable": "Fija · Mesa {code}",
+    "fixedNoTable": "Fija · sin mesa",
+    "roamingAt": "Itinerante · ahora en {code}",
+    "roamingFree": "Itinerante · libre",
+    "allStations": "Todas las estaciones",
+    "paired": "Emparejado {time}",
+    "charging": "Cargando",
+    "notCharging": "Sin cargar",
+    "batteryAria": "Batería {level}%",
+    "batteryChargingAria": "Batería {level}%, cargando"
+  },
+  "placement": {
+    "kioskMode": "Modo del kiosco",
+    "fixedTitle": "Fija en una mesa",
+    "fixedText": "Siempre en la misma mesa; se activa al abrirla.",
+    "roamingTitle": "Itinerante",
+    "roamingText": "El camarero la lleva a la mesa que abre.",
+    "table": "Mesa",
+    "noTablesHint": "Crea antes las mesas en «Mesas y QR».",
+    "chooseTable": "Elige una mesa…",
+    "tableOption": "Mesa {code}",
+    "station": "Estación de cocina",
+    "stationHint": "La pantalla solo mostrará los platos de esa estación.",
+    "allStations": "Todas las estaciones"
+  },
+  "suggested": {
+    "kioskTable": "Tablet mesa {code}",
+    "kiosk": "Tablet de mesa",
+    "kioskRoaming": "Tablet itinerante",
+    "kdsStation": "Pantalla {name}",
+    "kds": "Pantalla cocina",
+    "staff": "Tablet camareros",
+    "cashier": "Caja"
+  },
+  "pair": {
+    "pairedToast": "«{name}» emparejado",
+    "title": "Emparejar dispositivo",
+    "description": "Elige qué será esta tablet. Generaremos un código de un solo uso válido 30 minutos.",
+    "type": "Tipo de dispositivo",
+    "nameHint": "Para reconocerlo en esta lista.",
+    "generate": "Generar código",
+    "doneTitle": "¡Dispositivo emparejado!",
+    "doneDescription": "«{name}» ya está conectado al restaurante.",
+    "doneHint": "Aparecerá en la lista con su estado y batería.",
+    "codeTitle": "Código para «{name}»",
+    "codeDescription": "En la tablet, abre <b>{host}/pair</b> e introduce el código, o escanea el QR con la cámara de la tablet.",
+    "codeAria": "Código {digits}",
+    "codeCopied": "Código copiado",
+    "copyCode": "Copiar código",
+    "expired": "El código ha caducado",
+    "cancelled": "El código se ha cancelado",
+    "waiting": "Esperando a la tablet… caduca en <em>{time}</em>",
+    "qrAria": "QR para emparejar",
+    "keepActive": "Puedes cerrar esta ventana: el código seguirá activo en «Códigos pendientes» hasta que caduque.",
+    "another": "Generar otro código"
+  },
+  "edit": {
+    "updated": "Dispositivo actualizado",
+    "titles": {
+      "KIOSK": "Editar kiosco de mesa",
+      "STAFF": "Editar camareros",
+      "KDS": "Editar pantalla de cocina",
+      "CASHIER": "Editar caja"
+    },
+    "description": "Los cambios llegan a la tablet al instante."
+  },
+  "errors": {
+    "tableRequired": "Elige la mesa del kiosco fijo",
+    "tableNotFound": "Mesa no encontrada",
+    "stationNotFound": "Estación no encontrada",
+    "nameRequiredDevice": "Ponle un nombre al dispositivo",
+    "codeUsed": "El código ya se ha usado o no existe",
+    "nameRequired": "Nombre obligatorio"
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Clock, Languages, Palette, PlugZap, Receipt, ShieldCheck, SlidersHorizontal, TriangleAlert } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -14,18 +15,19 @@ import { DangerTab } from "./danger-tab";
 import type { RestaurantData, TabId } from "./shared";
 
 
-const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
-  { id: "brand", label: "Marca", icon: <Palette /> },
-  { id: "hours", label: "Horarios", icon: <Clock /> },
-  { id: "fiscal", label: "Fiscal", icon: <Receipt /> },
-  { id: "locales", label: "Idiomas", icon: <Languages /> },
-  { id: "operation", label: "Operación", icon: <SlidersHorizontal /> },
-  { id: "security", label: "Seguridad", icon: <ShieldCheck /> },
-  { id: "integrations", label: "Integraciones", icon: <PlugZap /> },
-  { id: "danger", label: "Peligro", icon: <TriangleAlert /> },
+const TABS: { id: TabId; icon: React.ReactNode }[] = [
+  { id: "brand", icon: <Palette /> },
+  { id: "hours", icon: <Clock /> },
+  { id: "fiscal", icon: <Receipt /> },
+  { id: "locales", icon: <Languages /> },
+  { id: "operation", icon: <SlidersHorizontal /> },
+  { id: "security", icon: <ShieldCheck /> },
+  { id: "integrations", icon: <PlugZap /> },
+  { id: "danger", icon: <TriangleAlert /> },
 ];
 
 export function SettingsTabs({ restaurant, initialTab, canDelete }: { restaurant: RestaurantData; initialTab: TabId; canDelete: boolean }) {
+  const t = useTranslations("admin.settings.tabs");
   const [tab, setTab] = useState<TabId>(initialTab);
   const onChange = (v: string) => {
     setTab(v as TabId);
@@ -36,20 +38,20 @@ export function SettingsTabs({ restaurant, initialTab, canDelete }: { restaurant
   return (
     <Tabs value={tab} onValueChange={onChange} orientation="vertical" className="grid gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
       <TabsList
-        aria-label="Secciones de ajustes"
+        aria-label={t("aria")}
         className="scrollbar-none flex h-auto w-full max-w-full justify-start overflow-x-auto rounded-2xl lg:sticky lg:top-6 lg:flex-col lg:items-stretch lg:self-start lg:overflow-visible lg:p-1.5"
       >
-        {TABS.map((t) => (
+        {TABS.map((x) => (
           <TabsTrigger
-            key={t.id}
-            value={t.id}
+            key={x.id}
+            value={x.id}
             className={cn(
               "flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-left [&_svg]:size-4 lg:py-2.5",
-              t.id === "danger" && "text-danger/80 hover:text-danger data-[state=active]:bg-danger/15 data-[state=active]:text-danger lg:mt-2",
+              x.id === "danger" && "text-danger/80 hover:text-danger data-[state=active]:bg-danger/15 data-[state=active]:text-danger lg:mt-2",
             )}
           >
-            {t.icon}
-            {t.label}
+            {x.icon}
+            {t(x.id)}
           </TabsTrigger>
         ))}
       </TabsList>

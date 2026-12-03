@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Check, Info } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Check, Info, Languages } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, NativeSelect } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -13,25 +14,21 @@ import { Section, type RestaurantData } from "./shared";
 import { saveFiscal, saveLocales } from "./actions";
 
 const VAT_PRESETS = [
-  { value: 10, label: "10 %", hint: "Hostelería" },
-  { value: 21, label: "21 %", hint: "General" },
-  { value: 4, label: "4 %", hint: "Superreducido" },
-  { value: 7, label: "7 %", hint: "IGIC Canarias" },
-  { value: 0, label: "0 %", hint: "Exento" },
-];
-const CURRENCIES = [
-  { id: "EUR", label: "Euro (€)" },
-  { id: "GBP", label: "Libra esterlina (£)" },
-  { id: "CHF", label: "Franco suizo (CHF)" },
-  { id: "USD", label: "Dólar estadounidense ($)" },
+  { value: 10, label: "10 %", hint: "hospitality" },
+  { value: 21, label: "21 %", hint: "general" },
+  { value: 4, label: "4 %", hint: "superReduced" },
+  { value: 7, label: "7 %", hint: "igic" },
+  { value: 0, label: "0 %", hint: "exempt" },
 ] as const;
+const CURRENCIES = ["EUR", "GBP", "CHF", "USD"] as const;
 
 export function FiscalTab({ r }: { r: RestaurantData }) {
+  const t = useTranslations("admin.settings.fiscal");
   const [vat, setVat] = useState(String(r.vatRate));
   const [currency, setCurrency] = useState(r.currency);
-  const { status, schedule, fieldErrors } = useAutosave((v: { vatRate: number; currency: string }) => saveFiscal({ restaurantId: r.id, vatRate: v.vatRate, currency: v.currency as (typeof CURRENCIES)[number]["id"] }));
+  const { status, schedule, fieldErrors } = useAutosave((v: { vatRate: number; currency: string }) => saveFiscal({ restaurantId: r.id, vatRate: v.vatRate, currency: v.currency as (typeof CURRENCIES)[number] }));
   const vatNum = /^\d{1,2}$/.test(vat) ? Number(vat) : NaN;
-  const vatError = Number.isNaN(vatNum) || vatNum > 30 ? "Introduce un porcentaje entero entre 0 y 30" : null;
+  const vatError = Number.isNaN(vatNum) || vatNum > 30 ? t("vatError") : null;
   const commit = (nextVat: string, nextCurrency: string) => {
     setVat(nextVat);
     setCurrency(nextCurrency);
@@ -42,14 +39,14 @@ export function FiscalTab({ r }: { r: RestaurantData }) {
   const base = Number.isNaN(vatNum) ? sample : Math.round((sample * 100) / (100 + vatNum));
 
   return (
-    <Section title="Fiscal" description="Impuesto y moneda con los que se calculan las cuentas." aside={<SaveIndicator status={status} />}>
+    <Section title={t("title")} description={t("description")} aside={<SaveIndicator status={status} />}>
       <Card>
         <CardHeader>
-          <CardTitle>IVA aplicado</CardTitle>
-          <CardDescription>Los precios de menús y carta se introducen con IVA incluido. La cuenta muestra el desglose.</CardDescription>
+          <CardTitle>{t("vat.title")}</CardTitle>
+          <CardDescription>{t("vat.description")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Tipos de IVA habituales">
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("vat.presetsAria")}>
             {VAT_PRESETS.map((p) => (
               <button
                 key={p.value}
@@ -60,11 +57,11 @@ export function FiscalTab({ r }: { r: RestaurantData }) {
                 className={cn("press flex min-w-24 flex-col rounded-xl border px-3.5 py-2 text-left", vatNum === p.value ? "border-accent/60 bg-accent-soft" : "border-border bg-surface-2 hover:bg-surface-3")}
               >
                 <span className={cn("tabular text-lg font-semibold", vatNum === p.value && "text-accent")}>{p.label}</span>
-                <span className="text-xs text-muted">{p.hint}</span>
+                <span className="text-xs text-muted">{t(`vatPresets.${p.hint}`)}</span>
               </button>
             ))}
           </div>
-          <Field label="Otro porcentaje" htmlFor="f-vat" error={vatError ?? fieldErrors.vatRate} className="max-w-48">
+          <Field label={t("vat.other")} htmlFor="f-vat" error={vatError ?? fieldErrors.vatRate} className="max-w-48">
             <div className="relative">
               <Input id="f-vat" inputMode="numeric" value={vat} onChange={(e) => commit(e.target.value.replace(/[^\d]/g, "").slice(0, 2), currency)} className="tabular pr-8" aria-invalid={!!vatError} />
               <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-subtle">%</span>
@@ -72,7 +69,12 @@ export function FiscalTab({ r }: { r: RestaurantData }) {
           </Field>
           {!vatError && (
             <p className="rounded-xl bg-surface-2 p-3 text-sm text-muted">
-              Ejemplo: una cuenta de <b className="tabular text-text">{formatMoney(sample, currency)}</b> incluye <b className="tabular text-text">{formatMoney(sample - base, currency)}</b> de IVA (base imponible {formatMoney(base, currency)}).
+              {t.rich("example", {
+                total: formatMoney(sample, currency),
+                vat: formatMoney(sample - base, currency),
+                base: formatMoney(base, currency),
+                b: (c) => <b className="tabular text-text">{c}</b>,
+              })}
             </p>
           )}
         </CardContent>
@@ -80,25 +82,26 @@ export function FiscalTab({ r }: { r: RestaurantData }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Moneda</CardTitle>
-          <CardDescription>Cambiarla no convierte los precios ya introducidos.</CardDescription>
+          <CardTitle>{t("currency.title")}</CardTitle>
+          <CardDescription>{t("currency.description")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <NativeSelect aria-label="Moneda" value={currency} onChange={(e) => commit(vat, e.target.value)} className="max-w-xs">
-            {CURRENCIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          <NativeSelect aria-label={t("currency.aria")} value={currency} onChange={(e) => commit(vat, e.target.value)} className="max-w-xs">
+            {CURRENCIES.map((c) => <option key={c} value={c}>{t(`currencies.${c}`)}</option>)}
           </NativeSelect>
         </CardContent>
       </Card>
 
       <p className="flex items-start gap-2 text-xs text-subtle">
         <Info className="mt-0.5 size-3.5 shrink-0" />
-        BuffetApp genera la pre-cuenta, no facturas fiscales: al cobrar, la cuenta se envía a tu TPV (pestaña Integraciones), que es quien emite la factura. Las mesas ya abiertas conservan el IVA con el que se abrieron.
+        {t("note")}
       </p>
     </Section>
   );
 }
 
 export function LocalesTab({ r }: { r: RestaurantData }) {
+  const t = useTranslations("admin.settings.locales");
   const [locales, setLocales] = useState<Locale[]>(r.locales.length ? r.locales : ["es"]);
   const [def, setDef] = useState<Locale>(r.settings.defaultLocale);
   const { status, schedule } = useAutosave((v: { locales: Locale[]; defaultLocale: Locale }) => saveLocales({ restaurantId: r.id, ...v }));
@@ -109,7 +112,7 @@ export function LocalesTab({ r }: { r: RestaurantData }) {
     schedule({ locales: nextLocales, defaultLocale: d });
   };
   return (
-    <Section title="Idiomas" description="Idiomas en los que los comensales pueden ver la carta en la tablet y en el móvil." aside={<SaveIndicator status={status} />}>
+    <Section title={t("title")} description={t("description")} aside={<SaveIndicator status={status} />}>
       <div className="grid gap-3 sm:grid-cols-2">
         {LOCALES.map((l) => {
           const on = locales.includes(l);
@@ -120,19 +123,19 @@ export function LocalesTab({ r }: { r: RestaurantData }) {
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="flex items-center gap-2 font-medium">
                   {LOCALE_NAMES[l]}
-                  {def === l && on && <Badge variant="accent"><Check className="size-3" /> Por defecto</Badge>}
+                  {def === l && on && <Badge variant="accent"><Check className="size-3" /> {t("default")}</Badge>}
                 </span>
                 {on && def !== l ? (
-                  <button type="button" className="w-fit text-xs text-muted underline-offset-4 hover:text-text hover:underline" onClick={() => commit(locales, l)}>Usar por defecto</button>
+                  <button type="button" className="w-fit text-xs text-muted underline-offset-4 hover:text-text hover:underline" onClick={() => commit(locales, l)}>{t("useDefault")}</button>
                 ) : (
-                  <span className="text-xs text-subtle">{on ? "Idioma inicial de tablets y móviles" : "Desactivado"}</span>
+                  <span className="text-xs text-subtle">{on ? t("initial") : t("off")}</span>
                 )}
               </div>
               <Switch
                 checked={on}
                 disabled={only}
-                aria-label={`${LOCALE_NAMES[l]} activado`}
-                title={only ? "Debe haber al menos un idioma activo" : undefined}
+                aria-label={t("switchAria", { name: LOCALE_NAMES[l] })}
+                title={only ? t("atLeastOne") : undefined}
                 onCheckedChange={(v) => commit(v ? LOCALES.filter((x) => x === l || locales.includes(x)) : locales.filter((x) => x !== l), def)}
               />
             </Card>
@@ -141,7 +144,11 @@ export function LocalesTab({ r }: { r: RestaurantData }) {
       </div>
       <p className="flex items-start gap-2 text-xs text-subtle">
         <Info className="mt-0.5 size-3.5 shrink-0" />
-        Si un plato no tiene traducción en un idioma, se muestra en español. Las traducciones se editan en la Carta.
+        {t("fallbackNote")}
+      </p>
+      <p className="flex items-start gap-2 text-xs text-subtle">
+        <Languages className="mt-0.5 size-3.5 shrink-0" />
+        {t("panelLanguageHint")}
       </p>
     </Section>
   );

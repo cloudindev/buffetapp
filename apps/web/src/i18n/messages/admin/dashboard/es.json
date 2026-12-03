@@ -1,1 +1,52 @@
-{}
+{
+  "meta": {
+    "title": "Dashboard"
+  },
+  "header": {
+    "title": "Dashboard",
+    "description": "Servicio de hoy en {name}. Se actualiza en tiempo real.",
+    "openStaff": "Abrir tablet de camarero",
+    "floor": "Plano de sala"
+  },
+  "alerts": {
+    "calls": "{n, plural, one {# aviso de mesa pendiente} other {# avisos de mesa pendientes}}",
+    "printerOffline": "Impresora {name} sin conexión"
+  },
+  "kpi": {
+    "openTables": "Mesas abiertas",
+    "guestsNow": "{n} comensales ahora",
+    "revenue": "Facturación hoy",
+    "paid": "{amount} cobrado",
+    "guests": "Comensales hoy",
+    "perGuest": "{amount} por comensal",
+    "dishes": "Platos hoy",
+    "dishesHint": "{rounds} rondas · {avg} por comensal"
+  },
+  "service": {
+    "title": "Mesas en servicio",
+    "empty": "No hay mesas abiertas ahora mismo.",
+    "pax": "{n} pax",
+    "rounds": "{n} rondas",
+    "roundsLast": "{n} rondas · última hace {m} min",
+    "bill": "Cuenta"
+  },
+  "onboarding": {
+    "title": "Puesta en marcha",
+    "progress": "{done} de {total} pasos completados",
+    "tables": "Crea tus mesas y descarga los QR",
+    "menu": "Sube tu carta con fotos y alérgenos",
+    "buffetMenus": "Configura menús y franjas de precio",
+    "holidays": "Revisa los festivos",
+    "staff": "Da de alta a tu equipo con PIN",
+    "devices": "Empareja tablets (mesa, camarero, cocina, caja)",
+    "printing": "Conecta la impresora de comandas"
+  },
+  "top": {
+    "title": "Más pedidos hoy",
+    "empty": "Sin pedidos todavía."
+  },
+  "activity": {
+    "title": "Actividad",
+    "empty": "Sin actividad."
+  }
+}

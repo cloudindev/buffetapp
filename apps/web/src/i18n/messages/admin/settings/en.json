@@ -1,1 +1,376 @@
-{}
+{
+  "meta": {
+    "title": "Settings"
+  },
+  "header": {
+    "title": "Settings",
+    "description": "Branding, opening hours, taxes, languages and how tablets, kitchen and cash desk behave in this restaurant. Changes are saved automatically."
+  },
+  "tabs": {
+    "aria": "Settings sections",
+    "brand": "Branding",
+    "hours": "Opening hours",
+    "fiscal": "Tax",
+    "locales": "Languages",
+    "operation": "Operation",
+    "security": "Security",
+    "integrations": "Integrations",
+    "danger": "Danger"
+  },
+  "error": {
+    "title": "Settings could not be loaded",
+    "description": "Check your connection and try again."
+  },
+  "loading": "Loading settings",
+  "autosave": {
+    "idle": "Changes saved automatically",
+    "dirty": "Unsaved changes…",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Could not save"
+  },
+  "brand": {
+    "title": "Branding",
+    "description": "How diners see your restaurant on the tablet, their phone and the receipts.",
+    "nameMin": "The name must be at least 2 characters long",
+    "name": "Restaurant name",
+    "address": "Address",
+    "addressHint": "Shown on the printed bill and on the allergen sheet.",
+    "color": {
+      "title": "Brand colour",
+      "description": "Used for buttons and details of the digital menu. Pick a colour with good contrast on a dark background.",
+      "presets": "Suggested colours",
+      "swatch": "Colour {color}",
+      "custom": "Custom colour",
+      "code": "Colour code",
+      "default": "Default"
+    },
+    "preview": {
+      "label": "Preview",
+      "fallbackName": "Your restaurant",
+      "table": "Table C4 · 2 adults",
+      "start": "Start ordering"
+    },
+    "image": {
+      "dropOrClick": "Drag or click",
+      "processing": "Processing…",
+      "change": "Change",
+      "upload": "Upload",
+      "remove": "Remove"
+    },
+    "logo": {
+      "title": "Logo",
+      "hint": "Square, at least 512 × 512 px.",
+      "changeAria": "Change logo",
+      "uploadAria": "Upload logo",
+      "confirmRemove": "Remove the logo?",
+      "uploaded": "Logo updated",
+      "removed": "Logo removed"
+    },
+    "cover": {
+      "title": "Cover image",
+      "hint": "Panoramic (3:1). Shown on the welcome screen.",
+      "changeAria": "Change cover image",
+      "uploadAria": "Upload cover image",
+      "confirmRemove": "Remove the cover image?",
+      "uploaded": "Cover image updated",
+      "removed": "Cover image removed"
+    }
+  },
+  "hours": {
+    "title": "Opening hours",
+    "description": "When the restaurant is open. Shown to customers and used as a reference for the time-based pricing of menus.",
+    "days": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "daysLower": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "openAria": "{day} open",
+    "rangeStart": "{day}, slot {n}, opening",
+    "rangeEnd": "{day}, slot {n}, closing",
+    "nextDay": "Closes the next day",
+    "removeRange": "Remove slot {n} on {day}",
+    "addRange": "Slot",
+    "closed": "Closed",
+    "copy": "Copy",
+    "copyAria": "Copy {day} hours",
+    "copyTo": "Copy {day} hours to…",
+    "allDays": "Every day",
+    "weekdays": "Monday to Friday",
+    "weekend": "Saturday and Sunday",
+    "errors": {
+      "format": "Enter times in 24 h format (e.g. 13:00)",
+      "same": "Start and end cannot be the same",
+      "overlap": "The slots overlap"
+    },
+    "footer": "Open {n, plural, one {# day} other {# days}} a week. Slots past midnight (e.g. 20:00–01:00) are allowed. Public holidays are managed in “Public holidays” and time-based prices in each buffet menu."
+  },
+  "fiscal": {
+    "title": "Tax",
+    "description": "Tax and currency used to calculate bills.",
+    "vatError": "Enter a whole percentage between 0 and 30",
+    "vat": {
+      "title": "VAT rate",
+      "description": "Menu prices are entered with VAT included. The bill shows the breakdown.",
+      "presetsAria": "Common VAT rates",
+      "other": "Other percentage"
+    },
+    "vatPresets": {
+      "hospitality": "Hospitality",
+      "general": "Standard",
+      "superReduced": "Super-reduced",
+      "igic": "IGIC (Canary Islands)",
+      "exempt": "Exempt"
+    },
+    "example": "Example: a bill of <b>{total}</b> includes <b>{vat}</b> of VAT (taxable base {base}).",
+    "currency": {
+      "title": "Currency",
+      "description": "Changing it does not convert prices already entered.",
+      "aria": "Currency"
+    },
+    "currencies": {
+      "EUR": "Euro (€)",
+      "GBP": "Pound sterling (£)",
+      "CHF": "Swiss franc (CHF)",
+      "USD": "US dollar ($)"
+    },
+    "note": "BuffetApp generates the pre-bill, not tax invoices: when a table pays, the bill is sent to your POS (Integrations tab), which issues the invoice. Tables already open keep the VAT rate they were opened with."
+  },
+  "locales": {
+    "title": "Languages",
+    "description": "Languages in which diners can view the menu on the tablet and on their phone.",
+    "default": "Default",
+    "useDefault": "Set as default",
+    "initial": "Initial language of tablets and phones",
+    "off": "Disabled",
+    "switchAria": "{name} enabled",
+    "atLeastOne": "At least one language must be enabled",
+    "fallbackNote": "If a dish has no translation in a language, it is shown in Spanish. Translations are edited in the Menu.",
+    "panelLanguageHint": "The language of this panel is changed from the user menu, at the bottom left."
+  },
+  "operation": {
+    "title": "Operation",
+    "description": "How tablets, diners' phones, the kitchen and the printers behave during service.",
+    "between": "Between {min} and {max}",
+    "lateGtWarn": "Must be greater than the attention warning",
+    "units": {
+      "min": "min",
+      "s": "s",
+      "devices": "dev."
+    },
+    "staff": {
+      "title": "Staff",
+      "description": "Waiter sessions with PIN and table PIN."
+    },
+    "guests": {
+      "title": "Diner tablets and phones",
+      "description": "Joining a table and kiosk behaviour."
+    },
+    "kds": {
+      "title": "Kitchen (KDS)",
+      "description": "Alert colours of on-screen kitchen tickets."
+    },
+    "printing": {
+      "title": "Printing",
+      "description": "What is printed automatically."
+    },
+    "fields": {
+      "staffInactivityMinutes": {
+        "label": "Log the waiter out after",
+        "hint": "With no activity on the floor tablet, the PIN is requested again."
+      },
+      "pinRotationMinutes": {
+        "label": "Rotate the table PIN every",
+        "hint": "New diners need the current PIN to join with their phone."
+      },
+      "kioskIdleSeconds": {
+        "label": "Return to the kiosk home screen after",
+        "hint": "If nobody touches the table tablet, it goes back to the start screen."
+      },
+      "maxExtraDevices": {
+        "label": "Extra phones per table",
+        "hint": "On top of one per diner (e.g. to order from two phones)."
+      },
+      "allowGuestJoin": {
+        "label": "Allow ordering from the phone",
+        "hint": "Diners scan the table QR code and join with the PIN."
+      },
+      "allowCodeEntry": {
+        "label": "Join with table code",
+        "hint": "Alternative to the QR code: enter the table code and its PIN."
+      },
+      "heightHelp": {
+        "label": "Height guide for children",
+        "hint": "Shows the height/age guide to the waiter when opening the table."
+      },
+      "kdsWarnMinutes": {
+        "label": "Mark as “attention” after",
+        "hint": "The kitchen ticket turns amber."
+      },
+      "kdsLateMinutes": {
+        "label": "Mark as “late” after",
+        "hint": "The kitchen ticket turns red."
+      },
+      "autoPrintRounds": {
+        "label": "Print every round in the kitchen",
+        "hint": "When a round is sent, the kitchen ticket is printed on its printer."
+      },
+      "printBillAtCashier": {
+        "label": "Print the bill at the cash desk",
+        "hint": "When the bill is requested, it is printed on the cash desk printer."
+      },
+      "printWaiterDrinks": {
+        "label": "Print drinks for the waiter",
+        "hint": "Ordered drinks are printed so the waiter can serve them."
+      },
+      "orderByNumber": {
+        "label": "Order by number",
+        "hint": "# button to add dishes by typing their menu number, on tablets and phones."
+      }
+    }
+  },
+  "security": {
+    "title": "Security",
+    "description": "Optional signals to check that whoever joins a table from their phone is really in the restaurant.",
+    "intro": "Both are <b>optional signals</b> that complement the QR code and the rotating table PIN; they do not replace them. Many customers use mobile data or do not grant location access, so use them as support and not as the only barrier. The restaurant's paired tablets are not affected.",
+    "errors": {
+      "radius": "Between 25 and 5,000 m",
+      "lat": "Invalid latitude (−90 to 90)",
+      "lng": "Invalid longitude (−180 to 180)",
+      "locationRequired": "Set the restaurant's location to enable the geofence"
+    },
+    "toast": {
+      "noGeo": "Your browser cannot provide the location",
+      "located": "Location obtained (accuracy ±{m} m)",
+      "denied": "You denied the location permission. Enable it in the browser or enter the coordinates.",
+      "locateFailed": "Could not get the location. Try again or enter the coordinates.",
+      "invalidIp": "Enter an IP (e.g. 83.45.120.7) or a CIDR range (e.g. 83.45.120.0/24)",
+      "duplicate": "{ip} is already in the list",
+      "max": "Up to 20 IPs",
+      "mineDuplicate": "Your current IP ({ip}) is already in the list",
+      "privateIp": "{ip} is an internal network IP: it will only work if the server is on your same network.",
+      "added": "IP {ip} added"
+    },
+    "geo": {
+      "title": "Geofence",
+      "description": "Asks for the phone's location when joining and checks that it is within the restaurant's radius.",
+      "toggle": "Enable geofence",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "useMine": "Use my location",
+      "map": "View on map",
+      "onSite": "Do it from the restaurant itself for better accuracy.",
+      "radius": "Allowed radius: {radius} m",
+      "radiusHint": "Indoor GPS can be off by 50–100 m: avoid very small radii.",
+      "radiusSlider": "Geofence radius in metres",
+      "radiusInput": "Radius in metres"
+    },
+    "ips": {
+      "title": "Restaurant public IPs",
+      "description": "If the phone connects to the restaurant's Wi-Fi, its public IP matches the restaurant's. It works as an additional signal that the diner is present.",
+      "emptyTitle": "No IPs configured",
+      "emptyDescription": "Connect to the restaurant's Wi-Fi and click “Add my current IP”.",
+      "listAria": "Allowed IPs",
+      "removeAria": "Remove {ip}",
+      "placeholder": "83.45.120.7 or 83.45.120.0/24",
+      "newAria": "New IP",
+      "add": "Add",
+      "addMine": "Add my current IP"
+    }
+  },
+  "integrations": {
+    "title": "Integrations",
+    "description": "Connect BuffetApp to your POS so it issues the invoice when a table pays.",
+    "urlHttps": "The URL must start with https://",
+    "urlInvalid": "Invalid URL",
+    "webhook": {
+      "title": "POS webhook",
+      "description": "When a table pays we send a <code>POST</code> with the bill as JSON (event <code>bill.paid</code>), signed with HMAC-SHA256 in the <code>X-BuffetApp-Signature</code> header."
+    },
+    "url": "Webhook URL",
+    "urlHint": "Leave it empty to disable sending.",
+    "secret": "Signing secret",
+    "secretHint": "Share it with your POS provider so they can verify that the notification comes from BuffetApp.",
+    "secretPlaceholder": "No secret (not recommended)",
+    "hideSecret": "Hide secret",
+    "showSecret": "Show secret",
+    "generate": "Generate",
+    "copySecret": "Copy secret",
+    "secretCopied": "Secret copied",
+    "sendTest": "Send test",
+    "testHint": "Sends a sample bill (table C4, 2 adults and 1 child) with the <code>X-BuffetApp-Test: 1</code> header.",
+    "result": {
+      "http": "HTTP {status} in {ms} ms",
+      "ok": "Successful response: {result}",
+      "fail": "The POS responded with an error: {result}",
+      "toastOk": "Test sent · {result}",
+      "toastFail": "The POS responded {result}"
+    },
+    "verify": {
+      "title": "Verify the signature",
+      "description": "Compute the HMAC-SHA256 of the received body (unmodified) with the secret and compare it with the header."
+    },
+    "snippetComment": "Node.js: verify the BuffetApp webhook signature"
+  },
+  "danger": {
+    "title": "Danger zone",
+    "description": "Irreversible actions on this restaurant.",
+    "deleteTitle": "Delete the restaurant",
+    "deleteDescription": "Its menu, buffet menus and prices, tables and QR codes, staff, paired devices, printers and the whole table and sales history are deleted forever. Printed QR codes will stop working. Your subscription and your other restaurants are not affected.",
+    "deleteButton": "Delete restaurant",
+    "ownerOnly": "Only the owner or an admin can delete it.",
+    "dialogTitle": "Delete “{name}”?",
+    "dialogDescription": "This action cannot be undone. Download any reports you need to keep first.",
+    "confirmLabel": "Type <b>{name}</b> to confirm",
+    "deleteForever": "Delete forever"
+  },
+  "actions": {
+    "invalidTime": "Invalid time (HH:mm)",
+    "nameMin": "The name must be at least 2 characters long",
+    "max80": "Up to 80 characters",
+    "max160": "Up to 160 characters",
+    "max200": "Up to 200 characters",
+    "invalidColor": "Invalid colour",
+    "selectImage": "Select an image",
+    "notImage": "The file must be an image (JPG, PNG or WebP)",
+    "tooLarge": "The image is larger than 8 MB",
+    "badImage": "The image could not be processed. Try another file.",
+    "sameStartEnd": "Start and end time cannot be the same",
+    "maxRanges": "Up to 4 slots per day",
+    "vatInt": "VAT must be a whole number",
+    "vatRange": "Between 0 and 30 %",
+    "atLeastOneLocale": "Enable at least one language",
+    "defaultLocaleActive": "The default language must be enabled",
+    "lateGtWarn": "The “late” warning must be greater than the “attention” one",
+    "radiusInt": "Radius in whole metres",
+    "radiusMin": "At least 25 m",
+    "radiusMax": "Up to 5,000 m",
+    "latInvalid": "Invalid latitude",
+    "lngInvalid": "Invalid longitude",
+    "maxIps": "Up to 20 IPs",
+    "locationRequired": "Set the restaurant's location to enable the geofence",
+    "invalidIp": "“{ip}” is not a valid IP or CIDR range",
+    "noIp": "We could not detect your IP. Type it in manually (you can look it up on any “what is my IP” website).",
+    "localIp": "You are accessing from this same machine ({ip}). Open the panel from the restaurant's network to detect its public IP.",
+    "urlHttps": "The URL must start with https://",
+    "urlInvalid": "Invalid URL",
+    "urlRequired": "Enter the webhook URL",
+    "webhookTimeout": "The POS did not respond within 8 seconds",
+    "webhookUnreachable": "Could not connect to the webhook URL",
+    "deleteForbidden": "Only the owner or an admin can delete a restaurant",
+    "nameMismatch": "The name does not match"
+  }
+}

@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 
 export default function TwoFactorPage() {
+  const t = useTranslations("admin.auth");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -15,21 +17,21 @@ export default function TwoFactorPage() {
     setLoading(true);
     const { error } = await authClient.twoFactor.verifyTotp({ code, trustDevice: true });
     setLoading(false);
-    if (error) return setError("Código incorrecto");
+    if (error) return setError(t("twoFactor.invalidCode"));
     router.push("/app");
     router.refresh();
   }
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
       <div>
-        <h1 className="font-display text-3xl">Verificación en dos pasos</h1>
-        <p className="mt-2 text-muted">Introduce el código de 6 dígitos de tu app de autenticación.</p>
+        <h1 className="font-display text-3xl">{t("twoFactor.title")}</h1>
+        <p className="mt-2 text-muted">{t("twoFactor.subtitle")}</p>
       </div>
-      <Field label="Código" htmlFor="code" error={error}>
+      <Field label={t("twoFactor.code")} htmlFor="code" error={error}>
         <Input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} autoFocus className="tabular text-center text-2xl tracking-[0.4em]" />
       </Field>
       <Button type="submit" size="lg" loading={loading}>
-        Verificar
+        {t("twoFactor.submit")}
       </Button>
     </form>
   );

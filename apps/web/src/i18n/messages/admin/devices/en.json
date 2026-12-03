@@ -1,1 +1,136 @@
-{}
+{
+  "meta": {
+    "title": "Devices"
+  },
+  "header": {
+    "description": "Table tablets (kiosk), waiter tablets, kitchen displays and cash desk. They are paired with a single-use code and you can revoke them at any time."
+  },
+  "loading": "Loading devices",
+  "types": {
+    "KIOSK": {
+      "label": "Table kiosk",
+      "plural": "Table kiosks",
+      "text": "Tablet on the table so diners can order."
+    },
+    "STAFF": {
+      "label": "Waiters",
+      "plural": "Waiter tablets",
+      "text": "Open tables, drinks, calls and bills."
+    },
+    "KDS": {
+      "label": "Kitchen display",
+      "plural": "Kitchen displays",
+      "text": "KDS with dishes by station."
+    },
+    "CASHIER": {
+      "label": "Cash desk",
+      "plural": "Cash desk",
+      "text": "Payments, pre-bills and closing."
+    }
+  },
+  "time": {
+    "justNow": "just now",
+    "expired": "expired",
+    "seconds": "{s} s",
+    "minutes": "{m}:{ss} min",
+    "hours": "{h} h",
+    "days": "{d, plural, one {# day} other {# days}}"
+  },
+  "list": {
+    "pair": "Pair device",
+    "online": "{online} of {total} online",
+    "emptyTitle": "No paired devices yet",
+    "emptyDescription": "Pair the table tablets, the waiters' tablet, the kitchen display and the cash desk. You only need to open a web page on the tablet and enter a code.",
+    "revokeConfirm": "Revoke “{name}”? The tablet will disconnect immediately and will need to be paired again.",
+    "revoked": "“{name}” revoked"
+  },
+  "pending": {
+    "title": "Pending codes",
+    "table": "Table {code}",
+    "roaming": "Roaming",
+    "expiresIn": "Expires in {time}",
+    "cancelAria": "Cancel code {code}",
+    "cancelConfirm": "Cancel code {code}? It will no longer work for pairing.",
+    "cancelled": "Code cancelled"
+  },
+  "card": {
+    "online": "Online",
+    "seen": "Seen {time}",
+    "neverConnected": "Never connected",
+    "actionsAria": "Actions for {name}",
+    "revoke": "Revoke",
+    "fixedTable": "Fixed · Table {code}",
+    "fixedNoTable": "Fixed · no table",
+    "roamingAt": "Roaming · now at {code}",
+    "roamingFree": "Roaming · free",
+    "allStations": "All stations",
+    "paired": "Paired {time}",
+    "charging": "Charging",
+    "notCharging": "Not charging",
+    "batteryAria": "Battery {level}%",
+    "batteryChargingAria": "Battery {level}%, charging"
+  },
+  "placement": {
+    "kioskMode": "Kiosk mode",
+    "fixedTitle": "Fixed to a table",
+    "fixedText": "Always on the same table; activates when the table is opened.",
+    "roamingTitle": "Roaming",
+    "roamingText": "The waiter takes it to the table they open.",
+    "table": "Table",
+    "noTablesHint": "Create the tables first in “Tables & QR”.",
+    "chooseTable": "Choose a table…",
+    "tableOption": "Table {code}",
+    "station": "Kitchen station",
+    "stationHint": "The display will only show that station's dishes.",
+    "allStations": "All stations"
+  },
+  "suggested": {
+    "kioskTable": "Table {code} tablet",
+    "kiosk": "Table tablet",
+    "kioskRoaming": "Roaming tablet",
+    "kdsStation": "{name} display",
+    "kds": "Kitchen display",
+    "staff": "Waiters tablet",
+    "cashier": "Cash desk"
+  },
+  "pair": {
+    "pairedToast": "“{name}” paired",
+    "title": "Pair device",
+    "description": "Choose what this tablet will be. We'll generate a single-use code valid for 30 minutes.",
+    "type": "Device type",
+    "nameHint": "To recognise it in this list.",
+    "generate": "Generate code",
+    "doneTitle": "Device paired!",
+    "doneDescription": "“{name}” is now connected to the restaurant.",
+    "doneHint": "It will appear in the list with its status and battery.",
+    "codeTitle": "Code for “{name}”",
+    "codeDescription": "On the tablet, open <b>{host}/pair</b> and enter the code, or scan the QR with the tablet's camera.",
+    "codeAria": "Code {digits}",
+    "codeCopied": "Code copied",
+    "copyCode": "Copy code",
+    "expired": "The code has expired",
+    "cancelled": "The code has been cancelled",
+    "waiting": "Waiting for the tablet… expires in <em>{time}</em>",
+    "qrAria": "QR to pair",
+    "keepActive": "You can close this window: the code will stay active in “Pending codes” until it expires.",
+    "another": "Generate another code"
+  },
+  "edit": {
+    "updated": "Device updated",
+    "titles": {
+      "KIOSK": "Edit table kiosk",
+      "STAFF": "Edit waiters tablet",
+      "KDS": "Edit kitchen display",
+      "CASHIER": "Edit cash desk"
+    },
+    "description": "Changes reach the tablet instantly."
+  },
+  "errors": {
+    "tableRequired": "Choose the table for the fixed kiosk",
+    "tableNotFound": "Table not found",
+    "stationNotFound": "Station not found",
+    "nameRequiredDevice": "Give the device a name",
+    "codeUsed": "The code has already been used or doesn't exist",
+    "nameRequired": "Name is required"
+  }
+}

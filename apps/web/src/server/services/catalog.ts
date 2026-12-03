@@ -13,6 +13,10 @@ export function invalidateCatalog(restaurantId: string) {
   } catch {
     /* outside request scope (seed/tests) */
   }
+  // Guests/kiosks refetch their catalog (sold-out, new dishes, prices) in real time.
+  import("../realtime")
+    .then(({ publishMany }) => publishMany([[`menu:${restaurantId}`, { type: "menu.changed" }]]))
+    .catch(() => {});
 }
 
 async function loadRaw(restaurantId: string) {

@@ -72,4 +72,5 @@ export const AUDIT_LABELS: Record<string, string> = {
   "staff.login_failed": "PIN incorrecto",
   "device.pair": "Emparejó dispositivo",
   "device.revoke": "Revocó dispositivo",
+  "device.assign": "Asignó tablet a mesa",
 };

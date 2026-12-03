@@ -28,6 +28,7 @@ export async function GET(req: Request) {
     let ok = false;
     if (kind === "restaurant" || kind === "kds") ok = restaurantIds.has(id) && (kind !== "kds" || !!sub);
     else if (kind === "device") ok = device?.id === id;
+    else if (kind === "menu") ok = restaurantIds.has(id) || (!!guest && !guest.revokedAt && guest.session.restaurantId === id);
     else if (kind === "session") {
       if (guest && guest.sessionId === id && !guest.revokedAt) ok = true;
       else {

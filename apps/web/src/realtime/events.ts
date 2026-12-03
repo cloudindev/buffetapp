@@ -5,6 +5,7 @@
  *  - session:{id}              shared cart, rounds, PIN rotation, close
  *  - kds:{restaurantId}:{stationId|all}  kitchen tickets
  *  - device:{id}               kiosk assignment, revocation
+ *  - menu:{restaurantId}       catalog changed (sold-out, prices) — readable by guests of that restaurant
  */
 
 export type Channel =
@@ -12,7 +13,8 @@ export type Channel =
   | `session:${string}`
   | `kds:${string}:${string}`
   | `device:${string}`
-  | `agent:${string}`;
+  | `agent:${string}`
+  | `menu:${string}`;
 
 export type RealtimeEvent =
   // restaurant:{id}

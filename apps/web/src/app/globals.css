@@ -144,3 +144,20 @@
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 var(--ring); }
+  100% { box-shadow: 0 0 0 14px transparent; }
+}
+@keyframes fly-to-cart {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--fly-x), var(--fly-y)) scale(0.2); opacity: 0; }
+}
+@utility animate-pulse-ring {
+  animation: pulse-ring 1.4s ease-out infinite;
+}

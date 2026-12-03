@@ -69,7 +69,7 @@ const updateInput = z.object({
   restaurantId: id,
   id,
   name: z.string().trim().min(2, "El nombre debe tener al menos 2 caracteres").max(80),
-  nameI18n: z.object({ es: z.string().trim().max(80), en: z.string().trim().max(80), fr: z.string().trim().max(80), de: z.string().trim().max(80) }),
+  nameI18n: z.object({ es: z.string().trim().max(80), en: z.string().trim().max(80), fr: z.string().trim().max(80), de: z.string().trim().max(80), zh: z.string().trim().max(80).default("") }),
   type: menuType,
   description: z.string().trim().max(400),
   includesDrinks: z.boolean(),

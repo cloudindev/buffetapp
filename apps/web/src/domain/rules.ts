@@ -305,7 +305,27 @@ export function validateRound(input: {
 }
 
 /** Human-readable, actionable Spanish message for a round error (UI also has i18n keys). */
-export function roundErrorMessage(e: RoundError): string {
+const mmss = (secs: number) => `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
+
+type RoundLocale = "es" | "en" | "fr" | "de" | "zh";
+
+/** Readable message for a rejected round, in the diner's language (Spanish by default). */
+export function roundErrorMessage(e: RoundError, locale: RoundLocale | string = "es"): string {
+  switch (locale) {
+    case "en":
+      return roundErrorEn(e);
+    case "fr":
+      return roundErrorFr(e);
+    case "de":
+      return roundErrorDe(e);
+    case "zh":
+      return roundErrorZh(e);
+    default:
+      return roundErrorEs(e);
+  }
+}
+
+function roundErrorEs(e: RoundError): string {
   switch (e.code) {
     case "SESSION_NOT_OPEN":
       return "La mesa no está abierta para pedidos.";
@@ -321,11 +341,8 @@ export function roundErrorMessage(e: RoundError): string {
       return `${e.productName} está agotado. Quítalo del pedido.`;
     case "NOT_AVAILABLE":
       return `${e.productName} no está disponible en este menú.`;
-    case "TOO_EARLY": {
-      const m = Math.floor(e.secondsLeft / 60);
-      const s = e.secondsLeft % 60;
-      return `Próxima ronda en ${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.`;
-    }
+    case "TOO_EARLY":
+      return `Próxima ronda en ${mmss(e.secondsLeft)}.`;
     case "WAITING_SERVICE":
       return "Podrás pedir la siguiente ronda cuando se sirva la anterior.";
     case "ROUND_LIMIT":
@@ -342,5 +359,151 @@ export function roundErrorMessage(e: RoundError): string {
       return `El tiempo máximo de la mesa (${e.maxMinutes} min) ha terminado.`;
     case "QUOTA_EXCEEDED":
       return `${e.label || "Cupo"}: te quedan ${e.remaining} de ${e.quota}.`;
+  }
+}
+
+function roundErrorEn(e: RoundError): string {
+  switch (e.code) {
+    case "SESSION_NOT_OPEN":
+      return "The table isn't open for orders.";
+    case "DEVICE_REVOKED":
+      return "This device is no longer connected to the table.";
+    case "EMPTY_CART":
+      return "Add a dish before sending the round.";
+    case "INVALID_QTY":
+      return `Invalid quantity for ${e.productName}.`;
+    case "UNKNOWN_PRODUCT":
+      return "A product is no longer on the menu.";
+    case "SOLD_OUT":
+      return `${e.productName} is sold out. Remove it from the order.`;
+    case "NOT_AVAILABLE":
+      return `${e.productName} isn't available on this menu.`;
+    case "TOO_EARLY":
+      return `Next round in ${mmss(e.secondsLeft)}.`;
+    case "WAITING_SERVICE":
+      return "You can order the next round once the previous one has been served.";
+    case "ROUND_LIMIT":
+      return e.remaining < 0
+        ? `Up to ${e.limit} dishes per round: remove ${-e.remaining} ${-e.remaining === 1 ? "dish" : "dishes"}.`
+        : `You can send ${e.remaining} more ${e.remaining === 1 ? "dish" : "dishes"} in this round.`;
+    case "PRODUCT_ROUND_LIMIT":
+      return `${e.productName}: up to ${e.max} per round.`;
+    case "PRODUCT_SESSION_LIMIT":
+      return `${e.productName}: up to ${e.max} per table (${e.used} already ordered).`;
+    case "MAX_ROUNDS":
+      return `You've reached the maximum of ${e.maxRounds} rounds.`;
+    case "SESSION_EXPIRED":
+      return `The table's time limit (${e.maxMinutes} min) is over.`;
+    case "QUOTA_EXCEEDED":
+      return `${e.label || "Quota"}: ${e.remaining} of ${e.quota} left.`;
+  }
+}
+
+function roundErrorFr(e: RoundError): string {
+  switch (e.code) {
+    case "SESSION_NOT_OPEN":
+      return "La table n'est pas ouverte aux commandes.";
+    case "DEVICE_REVOKED":
+      return "Cet appareil n'est plus connecté à la table.";
+    case "EMPTY_CART":
+      return "Ajoutez un plat avant d'envoyer la tournée.";
+    case "INVALID_QTY":
+      return `Quantité non valide pour ${e.productName}.`;
+    case "UNKNOWN_PRODUCT":
+      return "Un produit n'est plus à la carte.";
+    case "SOLD_OUT":
+      return `${e.productName} est épuisé. Retirez-le de la commande.`;
+    case "NOT_AVAILABLE":
+      return `${e.productName} n'est pas disponible dans ce menu.`;
+    case "TOO_EARLY":
+      return `Prochaine tournée dans ${mmss(e.secondsLeft)}.`;
+    case "WAITING_SERVICE":
+      return "Vous pourrez commander la tournée suivante une fois la précédente servie.";
+    case "ROUND_LIMIT":
+      return e.remaining < 0
+        ? `${e.limit} plats maximum par tournée : retirez-en ${-e.remaining}.`
+        : `Vous pouvez encore envoyer ${e.remaining} ${e.remaining === 1 ? "plat" : "plats"} dans cette tournée.`;
+    case "PRODUCT_ROUND_LIMIT":
+      return `${e.productName} : ${e.max} maximum par tournée.`;
+    case "PRODUCT_SESSION_LIMIT":
+      return `${e.productName} : ${e.max} maximum par table (${e.used} déjà commandés).`;
+    case "MAX_ROUNDS":
+      return `Le maximum de ${e.maxRounds} tournées est atteint.`;
+    case "SESSION_EXPIRED":
+      return `Le temps maximum de la table (${e.maxMinutes} min) est écoulé.`;
+    case "QUOTA_EXCEEDED":
+      return `${e.label || "Quota"} : il vous en reste ${e.remaining} sur ${e.quota}.`;
+  }
+}
+
+function roundErrorDe(e: RoundError): string {
+  switch (e.code) {
+    case "SESSION_NOT_OPEN":
+      return "Der Tisch ist nicht für Bestellungen geöffnet.";
+    case "DEVICE_REVOKED":
+      return "Dieses Gerät ist nicht mehr mit dem Tisch verbunden.";
+    case "EMPTY_CART":
+      return "Füge ein Gericht hinzu, bevor du die Runde sendest.";
+    case "INVALID_QTY":
+      return `Ungültige Menge für ${e.productName}.`;
+    case "UNKNOWN_PRODUCT":
+      return "Ein Produkt ist nicht mehr auf der Karte.";
+    case "SOLD_OUT":
+      return `${e.productName} ist ausverkauft. Bitte aus der Bestellung entfernen.`;
+    case "NOT_AVAILABLE":
+      return `${e.productName} ist in diesem Menü nicht verfügbar.`;
+    case "TOO_EARLY":
+      return `Nächste Runde in ${mmss(e.secondsLeft)}.`;
+    case "WAITING_SERVICE":
+      return "Die nächste Runde kannst du bestellen, sobald die vorherige serviert wurde.";
+    case "ROUND_LIMIT":
+      return e.remaining < 0
+        ? `Höchstens ${e.limit} Gerichte pro Runde: entferne ${-e.remaining}.`
+        : `Du kannst in dieser Runde noch ${e.remaining} ${e.remaining === 1 ? "Gericht" : "Gerichte"} senden.`;
+    case "PRODUCT_ROUND_LIMIT":
+      return `${e.productName}: höchstens ${e.max} pro Runde.`;
+    case "PRODUCT_SESSION_LIMIT":
+      return `${e.productName}: höchstens ${e.max} pro Tisch (bereits ${e.used} bestellt).`;
+    case "MAX_ROUNDS":
+      return `Die maximale Anzahl von ${e.maxRounds} Runden ist erreicht.`;
+    case "SESSION_EXPIRED":
+      return `Die maximale Zeit am Tisch (${e.maxMinutes} Min.) ist abgelaufen.`;
+    case "QUOTA_EXCEEDED":
+      return `${e.label || "Kontingent"}: noch ${e.remaining} von ${e.quota}.`;
+  }
+}
+
+function roundErrorZh(e: RoundError): string {
+  switch (e.code) {
+    case "SESSION_NOT_OPEN":
+      return "本桌目前无法点餐。";
+    case "DEVICE_REVOKED":
+      return "此设备已不再连接本桌。";
+    case "EMPTY_CART":
+      return "请先添加菜品再提交本轮。";
+    case "INVALID_QTY":
+      return `${e.productName} 的数量无效。`;
+    case "UNKNOWN_PRODUCT":
+      return "有菜品已不在菜单上。";
+    case "SOLD_OUT":
+      return `${e.productName} 已售罄，请从订单中移除。`;
+    case "NOT_AVAILABLE":
+      return `${e.productName} 不在此套餐内。`;
+    case "TOO_EARLY":
+      return `下一轮还需 ${mmss(e.secondsLeft)}。`;
+    case "WAITING_SERVICE":
+      return "上一轮上齐后才能点下一轮。";
+    case "ROUND_LIMIT":
+      return e.remaining < 0 ? `每轮最多 ${e.limit} 道菜：请减少 ${-e.remaining} 道。` : `本轮还可以再点 ${e.remaining} 道菜。`;
+    case "PRODUCT_ROUND_LIMIT":
+      return `${e.productName}：每轮最多 ${e.max} 份。`;
+    case "PRODUCT_SESSION_LIMIT":
+      return `${e.productName}：每桌最多 ${e.max} 份（已点 ${e.used} 份）。`;
+    case "MAX_ROUNDS":
+      return `已达到最多 ${e.maxRounds} 轮。`;
+    case "SESSION_EXPIRED":
+      return `本桌用餐时间上限（${e.maxMinutes} 分钟）已到。`;
+    case "QUOTA_EXCEEDED":
+      return `${e.label || "限额"}：还剩 ${e.remaining} / ${e.quota}。`;
   }
 }

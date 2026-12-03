@@ -1,5 +1,5 @@
 /**
- * Seed: global catalogs + demo organization "Demo Buffet" with "Demo Buffet Oviedo".
+ * Seed: global catalogs + demo organization "Perla Sushi" with the restaurant "Perla Sushi" (slug perla-sushi).
  *   pnpm db:seed              (idempotent: recreates the demo org)
  * Login: demo@buffetapp.es / Demo2026!  ·  Staff PINs: Laura 1111, Marcos 2222, Chen (cocina) 3333, Ana (caja) 4444, Pablo (encargado) 9999
  * Pairing codes (valid 1 year): KIOSC4 (kiosko C4), KIOSKR (kiosko itinerante), STAFF1 (camarero), KDSALL (cocina), CAJA01 (caja), AGENT1 (print agent)
@@ -25,12 +25,15 @@ async function main() {
   console.log("› Demo organization");
   // OrderItem → Product is RESTRICT (products with history are deactivated, not deleted),
   // so order lines go first; everything else cascades from the organization.
-  const demoRestaurants = await db.restaurant.findMany({ where: { OR: [{ slug: "demo-buffet-oviedo" }, { organization: { slug: "demo-buffet" } }] }, select: { id: true } });
+  // Also removes the demo as it was named before (Demo Buffet / demo-buffet-oviedo).
+  const ORG_SLUGS = ["perla-sushi", "demo-buffet"];
+  const RESTAURANT_SLUGS = ["perla-sushi", "demo-buffet-oviedo"];
+  const demoRestaurants = await db.restaurant.findMany({ where: { OR: [{ slug: { in: RESTAURANT_SLUGS } }, { organization: { slug: { in: ORG_SLUGS } } }] }, select: { id: true } });
   await db.orderItem.deleteMany({ where: { order: { restaurantId: { in: demoRestaurants.map((r) => r.id) } } } });
-  await db.organization.deleteMany({ where: { slug: "demo-buffet" } });
-  await db.restaurant.deleteMany({ where: { slug: "demo-buffet-oviedo" } });
+  await db.organization.deleteMany({ where: { slug: { in: ORG_SLUGS } } });
+  await db.restaurant.deleteMany({ where: { slug: { in: RESTAURANT_SLUGS } } });
   const org = await db.organization.create({
-    data: { name: "Demo Buffet", slug: "demo-buffet", plan: "PRO", subscriptionStatus: "TRIALING", trialEndsAt: new Date(Date.now() + 14 * 86400_000) },
+    data: { name: "Perla Sushi", slug: "perla-sushi", plan: "PRO", subscriptionStatus: "TRIALING", trialEndsAt: new Date(Date.now() + 14 * 86400_000) },
   });
 
   let user = await db.user.findUnique({ where: { email: DEMO_EMAIL } });
@@ -43,8 +46,9 @@ async function main() {
   const r = await db.restaurant.create({
     data: {
       organizationId: org.id,
-      name: "Demo Buffet Oviedo",
-      slug: "demo-buffet-oviedo",
+      name: "Perla Sushi",
+      slug: "perla-sushi",
+      locales: ["es", "en", "fr", "de", "zh"],
       address: "Calle Uría 10, 33003 Oviedo, Asturias",
       lat: 43.3623,
       lng: -5.8485,

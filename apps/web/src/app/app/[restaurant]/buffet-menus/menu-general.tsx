@@ -14,6 +14,7 @@ const LANGS = [
   ["en", "Inglés"],
   ["fr", "Francés"],
   ["de", "Alemán"],
+  ["zh", "Chino"],
 ] as const;
 
 /** "General" tab: autosaved menu identity and composition flags. */

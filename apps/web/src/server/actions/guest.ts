@@ -10,6 +10,22 @@ import { addToCart, clearCart, createWaiterCall, RoundRejected, sendRound, setCa
 import { getGuestCatalog } from "@/server/services/catalog";
 import { joinWithPin, type GeoSignal } from "@/server/services/join";
 import { roundErrorMessage } from "@/domain/rules";
+import { getLocale } from "next-intl/server";
+import { guestErrorMessage } from "@/i18n/guest-errors";
+import type { ActionResult } from "@/lib/actions";
+
+/** The diner's language (cookie set by the language switcher, else Accept-Language). */
+async function guestLocale() {
+  const l = await getLocale().catch(() => "es");
+  return isLocale(l) ? l : "es";
+}
+
+/** `run` for diner-facing actions: error messages come back in the diner's language. */
+async function runGuest<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
+  const r = await run(fn);
+  if (r.ok) return r;
+  return { ...r, error: guestErrorMessage(r.code, r.params, await guestLocale(), r.error) };
+}
 
 const id = z.string().min(1).max(64);
 const geo = z.object({ lat: z.number(), lng: z.number(), accuracy: z.number() }).nullable().optional();
@@ -33,7 +49,7 @@ async function participant(sessionId: string) {
 }
 
 export async function guestState(input: { sessionId: string }) {
-  return run(async () => {
+  return runGuest(async () => {
     const sessionId = id.parse(input.sessionId);
     const pt = await participant(sessionId).catch((e) => {
       // Revoked/closed guests still get the final state to show "thank you"
@@ -48,7 +64,7 @@ export async function guestState(input: { sessionId: string }) {
 export type GuestStateData = Extract<Awaited<ReturnType<typeof guestState>>, { ok: true }>["data"];
 
 export async function guestCatalog(input: { sessionId: string; locale: string }) {
-  return run(async () => {
+  return runGuest(async () => {
     const sessionId = id.parse(input.sessionId);
     const { session } = await participant(sessionId).catch(async (e) => {
       if (e instanceof AppError && e.code === "DEVICE_REVOKED") return { session: await prisma.tableSession.findUniqueOrThrow({ where: { id: sessionId } }) };
@@ -67,7 +83,7 @@ const cartOp = z.discriminatedUnion("op", [
 ]);
 
 export async function guestCart(sessionId: string, input: z.input<typeof cartOp>) {
-  return run(async () => {
+  return runGuest(async () => {
     const a = cartOp.parse(input);
     const { p } = await participant(id.parse(sessionId));
     switch (a.op) {
@@ -85,20 +101,23 @@ export async function guestCart(sessionId: string, input: z.input<typeof cartOp>
 
 /** Sends the shared cart as the next round. Validation errors come back as a readable list. */
 export async function guestSendRound(input: { sessionId: string; clientRequestId?: string }) {
-  return run(async () => {
+  return runGuest(async () => {
     const { p } = await participant(id.parse(input.sessionId));
     try {
       const r = await sendRound(p);
       return { orderId: r.order.id, roundNumber: r.order.roundNumber, dishes: r.dishes };
     } catch (e) {
-      if (e instanceof RoundRejected) throw new AppError(e.errors.map(roundErrorMessage).join(" "), "ROUND_REJECTED", 422);
+      if (e instanceof RoundRejected) {
+        const locale = await guestLocale();
+        throw new AppError(e.errors.map((x) => roundErrorMessage(x, locale)).join(" "), "ROUND_REJECTED", 422);
+      }
       throw e;
     }
   });
 }
 
 export async function guestCallWaiter(input: { sessionId: string; reason: "HELP" | "DRINKS" | "OTHER"; message?: string | null }) {
-  return run(async () => {
+  return runGuest(async () => {
     const d = z.object({ sessionId: id, reason: z.enum(["HELP", "DRINKS", "OTHER"]), message: z.string().max(140).nullable().optional() }).parse(input);
     const { p } = await participant(d.sessionId);
     await createWaiterCall(p, d.reason, d.message);
@@ -106,14 +125,14 @@ export async function guestCallWaiter(input: { sessionId: string; reason: "HELP"
 }
 
 export async function guestRequestBill(input: { sessionId: string }) {
-  return run(async () => {
+  return runGuest(async () => {
     const { p, session } = await participant(id.parse(input.sessionId));
     await requestBill({ organizationId: p.organizationId, restaurantIds: [session.restaurantId], actor: { type: "guest", id: p.sessionDeviceId, name: p.actorName } }, session.id);
   });
 }
 
 export async function guestSetNickname(input: { sessionId: string; nickname: string; emoji?: string }) {
-  return run(async () => {
+  return runGuest(async () => {
     const d = z.object({ sessionId: id, nickname: z.string().trim().min(1).max(20), emoji: z.string().max(8).optional() }).parse(input);
     const { sd, kind } = await participant(d.sessionId);
     if (kind !== "GUEST") throw new AppError("Solo los móviles pueden cambiar el apodo", "FORBIDDEN", 403);
@@ -130,7 +149,7 @@ export async function setLocale(locale: string) {
 
 /** QR (/t/[qrToken]) or manual code (/[slug]) + PIN. */
 export async function guestJoin(input: { qrToken?: string; slug?: string; tableCode?: string; pin: string; geo?: GeoSignal }) {
-  return run(async () => {
+  return runGuest(async () => {
     const d = z.object({ qrToken: z.string().max(64).optional(), slug: z.string().max(80).optional(), tableCode: z.string().trim().max(12).optional(), pin: z.string().trim(), geo }).parse(input);
     let table: { id: string } | null = null;
     let via: "QR_PIN" | "CODE_PIN" = "QR_PIN";
@@ -139,7 +158,7 @@ export async function guestJoin(input: { qrToken?: string; slug?: string; tableC
       via = "CODE_PIN";
       const r = await prisma.restaurant.findUnique({ where: { slug: d.slug }, select: { id: true, settings: true } });
       if (r) table = await prisma.table.findFirst({ where: { restaurantId: r.id, active: true, code: { equals: d.tableCode.replace(/\s+/g, ""), mode: "insensitive" } }, select: { id: true } });
-      if (!table) throw new AppError(`No existe la mesa ${d.tableCode.toUpperCase()}. Revisa el código.`, "NOT_FOUND", 404);
+      if (!table) throw new AppError(`No existe la mesa ${d.tableCode.toUpperCase()}. Revisa el código.`, "NOT_FOUND", 404, { table: d.tableCode.toUpperCase() });
     }
     if (!table) throw new AppError("Mesa no encontrada", "NOT_FOUND", 404);
     return joinWithPin(table.id, d.pin, via, d.geo ?? null);

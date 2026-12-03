@@ -28,7 +28,7 @@ export function downloadCsv(filename: string, rows: Record<string, string>[]) {
 }
 
 const TEMPLATE = [
-  { number: "101", category: "Nigiri", name_es: "Nigiri de salmón", name_en: "Salmon nigiri", name_fr: "Nigiri au saumon", name_de: "Lachs-Nigiri", description_es: "Arroz y salmón", allergens: "fish|soy", tags: "recommended", units: "2 uds", price: "3,50", counts_as_dishes: "1", mixed: "0", active: "1" },
+  { number: "101", category: "Nigiri", name_es: "Nigiri de salmón", name_en: "Salmon nigiri", name_fr: "Nigiri au saumon", name_de: "Lachs-Nigiri", name_zh: "三文鱼握寿司", description_es: "Arroz y salmón", allergens: "fish|soy", tags: "recommended", units: "2 uds", price: "3,50", counts_as_dishes: "1", mixed: "0", active: "1" },
 ];
 
 export function CsvImportDialog({ restaurantId, onClose }: { restaurantId: string; onClose: () => void }) {

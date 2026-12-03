@@ -1,7 +1,7 @@
 import type { CategoryKind, MenuProductMode, MenuType, QuotaGroup, RestaurantRulesInput } from "@/domain/menu";
 import type { HolidayMatch } from "@/domain/pricing";
 
-export type I18n = { es: string; en: string; fr: string; de: string };
+export type I18n = { es: string; en: string; fr: string; de: string; zh: string };
 
 export type PriceRuleDTO = {
   id: string;

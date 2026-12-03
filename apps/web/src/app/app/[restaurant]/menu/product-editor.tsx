@@ -17,7 +17,7 @@ import { saveProduct, uploadProductImage } from "./actions";
 import { PhotoField, type PendingPhoto } from "./photo-field";
 import type { CategoryRow, CodeLabel, I18n, ProductRow, StationRow } from "./types";
 
-const EMPTY: I18n = { es: "", en: "", fr: "", de: "" };
+const EMPTY: I18n = { es: "", en: "", fr: "", de: "", zh: "" };
 
 export function ProductEditor({
   restaurantId,

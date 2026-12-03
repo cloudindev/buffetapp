@@ -1,5 +1,6 @@
 "use server";
 import { z } from "zod";
+import { LOCALES } from "@/i18n/config";
 import { Prisma } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
 import { restaurantAction, AppError } from "@/server/context";
@@ -21,6 +22,7 @@ const i18n = (max: number, requiredEs?: string) =>
     en: z.string().trim().max(max).default(""),
     fr: z.string().trim().max(max).default(""),
     de: z.string().trim().max(max).default(""),
+    zh: z.string().trim().max(max).default(""),
   });
 
 /** Every carta change: refresh backoffice pages, drop the guest catalog cache and nudge live menus. */
@@ -322,7 +324,7 @@ export async function importCsv(restaurantId: string, records: CsvRecord[]) {
       try {
         let categoryId = catByName.get(norm(data.category));
         if (!categoryId) {
-          categoryId = (await r.rdb.category.create({ data: { restaurantId, kind: "FOOD", nameI18n: { es: data.category, en: "", fr: "", de: "" }, sortOrder: catSort++ } })).id;
+          categoryId = (await r.rdb.category.create({ data: { restaurantId, kind: "FOOD", nameI18n: { es: data.category, en: "", fr: "", de: "", zh: "" }, sortOrder: catSort++ } })).id;
           catByName.set(norm(data.category), categoryId);
           newCategories++;
         }
@@ -337,8 +339,8 @@ export async function importCsv(restaurantId: string, records: CsvRecord[]) {
         const fields = {
           categoryId,
           number: data.number,
-          nameI18n: { es: data.name_es, en: data.name_en, fr: data.name_fr, de: data.name_de },
-          descriptionI18n: { es: data.description_es, en: data.description_en, fr: data.description_fr, de: data.description_de },
+          nameI18n: { es: data.name_es, en: data.name_en, fr: data.name_fr, de: data.name_de, zh: data.name_zh },
+          descriptionI18n: { es: data.description_es, en: data.description_en, fr: data.description_fr, de: data.description_de, zh: data.description_zh },
           allergens: data.allergens,
           tags: data.tags,
           unitsLabel: data.units || null,
@@ -352,7 +354,7 @@ export async function importCsv(restaurantId: string, records: CsvRecord[]) {
           const merge = (base: unknown, col: "name" | "description") => {
             const b = (base && typeof base === "object" ? base : {}) as Record<string, string>;
             const out: Record<string, string> = { ...b };
-            for (const l of ["es", "en", "fr", "de"] as const) if (has.has(`${col}_${l}`)) out[l] = fields[col === "name" ? "nameI18n" : "descriptionI18n"][l];
+            for (const l of LOCALES) if (has.has(`${col}_${l}`)) out[l] = fields[col === "name" ? "nameI18n" : "descriptionI18n"][l];
             return out;
           };
           await r.rdb.product.update({

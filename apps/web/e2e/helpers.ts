@@ -3,7 +3,7 @@ import { expect, type Browser, type BrowserContext, type Page, type APIRequestCo
 import { Pool } from "pg";
 import { BASE_URL, E2E_DATABASE_URL } from "./env";
 
-export const SLUG = "demo-buffet-oviedo";
+export const SLUG = "perla-sushi";
 export const DEMO = { email: "demo@buffetapp.es", password: process.env.DEMO_PASSWORD ?? "Demo2026!" };
 export const PIN = { laura: "1111", marcos: "2222", chen: "3333", ana: "4444", pablo: "9999" } as const;
 /** Saturday 5 Dec 2026, 21:00 Europe/Madrid → "Fin de semana" Infinity price (26,90 € / 14,90 €). */
@@ -65,11 +65,12 @@ export async function freeTables(...codes: string[]) {
 }
 
 // ── Browser helpers ─────────────────────────────────────────────────────────────────────────
-export async function newPage(browser: Browser, opts: { mobile?: boolean } = {}): Promise<{ ctx: BrowserContext; page: Page }> {
+export async function newPage(browser: Browser, opts: { mobile?: boolean; locale?: string } = {}): Promise<{ ctx: BrowserContext; page: Page }> {
+  const locale = opts.locale ?? "es-ES";
   const ctx = await browser.newContext(
     opts.mobile
-      ? { baseURL: BASE_URL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: "es-ES", timezoneId: "Europe/Madrid" }
-      : { baseURL: BASE_URL, viewport: { width: 1280, height: 860 }, locale: "es-ES", timezoneId: "Europe/Madrid" },
+      ? { baseURL: BASE_URL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale, timezoneId: "Europe/Madrid" }
+      : { baseURL: BASE_URL, viewport: { width: 1280, height: 860 }, locale, timezoneId: "Europe/Madrid" },
   );
   const page = await ctx.newPage();
   return { ctx, page };

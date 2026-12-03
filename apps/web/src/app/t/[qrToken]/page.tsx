@@ -7,7 +7,10 @@ import { GuestShell } from "@/components/guest/guest-shell";
 import { AutoRefresh, QrJoin } from "@/components/guest/join-form";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Unirse a la mesa", robots: { index: false } };
+export async function generateMetadata() {
+  const t = await getTranslations("guest");
+  return { title: t("joinPageTitle"), robots: { index: false } };
+}
 
 export default async function TableQrPage({ params }: { params: Promise<{ qrToken: string }> }) {
   const { qrToken } = await params;

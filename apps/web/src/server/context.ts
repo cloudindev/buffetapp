@@ -24,6 +24,8 @@ export class AppError extends Error {
     message: string,
     public code: string = "ERROR",
     public status = 400,
+    /** Values for translating the message (guest-facing errors, see i18n/guest-errors.ts). */
+    public params?: Record<string, string | number>,
   ) {
     super(message);
   }

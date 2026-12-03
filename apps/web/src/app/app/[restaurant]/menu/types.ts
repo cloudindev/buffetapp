@@ -43,5 +43,5 @@ export const KIND_LABELS: Record<Kind, string> = { FOOD: "Comida", DRINK: "Bebid
 export function toI18n(v: unknown): I18n {
   const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
   const s = (k: string) => (typeof o[k] === "string" ? (o[k] as string) : "");
-  return { es: s("es"), en: s("en"), fr: s("fr"), de: s("de") };
+  return { es: s("es"), en: s("en"), fr: s("fr"), de: s("de"), zh: s("zh") };
 }

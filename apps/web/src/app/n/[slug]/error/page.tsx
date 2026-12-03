@@ -11,7 +11,7 @@ export default async function NfcErrorPage({ params, searchParams }: { params: P
   const { reason, table } = await searchParams;
   const t = await getTranslations("guest");
   const r = await prisma.restaurant.findUnique({ where: { slug }, select: { name: true, logoUrl: true } });
-  const msg = reason === "REPLAY" ? t("retryNfc") : reason === "NOT_OPEN" && table ? t("notOpen", { code: table }) : reason === "MAX_DEVICES" ? "Esta mesa ya tiene el máximo de dispositivos conectados. Pide ayuda al camarero." : reason === "IP_NOT_ALLOWED" ? "Conéctate al wifi del restaurante para unirte a la mesa." : t("invalidNfc");
+  const msg = reason === "REPLAY" ? t("retryNfc") : reason === "NOT_OPEN" && table ? t("notOpen", { code: table }) : reason === "MAX_DEVICES" ? t("maxDevices") : reason === "IP_NOT_ALLOWED" ? t("wifiRequired") : t("invalidNfc");
   return (
     <GuestShell restaurant={r}>
       <div className="my-auto space-y-6" data-testid="nfc-error" data-reason={reason}>

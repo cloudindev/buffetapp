@@ -1,9 +1,9 @@
-export const LOCALES = ["es", "en", "fr", "de"] as const;
+export const LOCALES = ["es", "en", "fr", "de", "zh"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "es";
 export const LOCALE_COOKIE = "NEXT_LOCALE";
-export const LOCALE_NAMES: Record<Locale, string> = { es: "Español", en: "English", fr: "Français", de: "Deutsch" };
-export const LOCALE_FLAGS: Record<Locale, string> = { es: "🇪🇸", en: "🇬🇧", fr: "🇫🇷", de: "🇩🇪" };
+export const LOCALE_NAMES: Record<Locale, string> = { es: "Español", en: "English", fr: "Français", de: "Deutsch", zh: "中文" };
+export const LOCALE_FLAGS: Record<Locale, string> = { es: "🇪🇸", en: "🇬🇧", fr: "🇫🇷", de: "🇩🇪", zh: "🇨🇳" };
 export function isLocale(x: unknown): x is Locale {
   return typeof x === "string" && (LOCALES as readonly string[]).includes(x);
 }

@@ -10,7 +10,7 @@ export async function run<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
     return { ok: true, data: await fn() };
   } catch (e) {
     if (e && typeof e === "object" && "digest" in e && String((e as { digest: string }).digest).startsWith("NEXT_")) throw e; // redirect/notFound
-    if (e instanceof AppError) return { ok: false, error: e.message, code: e.code };
+    if (e instanceof AppError) return { ok: false, error: e.message, code: e.code, ...(e.params ? { params: e.params } : {}) };
     if (e instanceof ZodError) {
       const fieldErrors: Record<string, string> = {};
       for (const i of e.issues) fieldErrors[i.path.join(".")] = i.message;

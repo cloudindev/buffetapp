@@ -11,7 +11,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { BASE_URL } from "./env";
-import { PIN, SATURDAY_21H, addByNumber, backofficeLogin, freeTables, newPage, openTable, q, resetLimits, restaurantId, sendRound, setClock, staffTablet, table, typePin } from "./helpers";
+import { PIN, SATURDAY_21H, SLUG, addByNumber, backofficeLogin, freeTables, newPage, openTable, q, resetLimits, restaurantId, sendRound, setClock, staffTablet, table, typePin } from "./helpers";
 
 const agentDir = path.resolve(__dirname, "../../print-agent");
 const agentCli = path.join(agentDir, "dist/cli.js");
@@ -81,7 +81,7 @@ test("10 · 2 PrintJobs por rutas, impresos por el Print Agent; en cola sin agen
 
   // Earlier scenarios left tickets queued for the seed printers' LAN addresses: discard them so
   // the fake printers only receive this scenario's tickets.
-  await q(`DELETE FROM "PrintJob" WHERE "restaurantId" = (SELECT id FROM "Restaurant" WHERE slug = 'demo-buffet-oviedo') AND status IN ('QUEUED','SENT')`);
+  await q(`DELETE FROM "PrintJob" WHERE "restaurantId" = (SELECT id FROM "Restaurant" WHERE slug = '${SLUG}') AND status IN ('QUEUED','SENT')`);
   // Point the seed printers at two local fake printers.
   const [sushi, cocina] = await Promise.all([fakePrinter(), fakePrinter()]);
   const rid = await restaurantId();
@@ -120,7 +120,7 @@ test("10 · 2 PrintJobs por rutas, impresos por el Print Agent; en cola sin agen
 
     const bo = await newPage(browser);
     await backofficeLogin(bo.page);
-    await bo.page.goto("/app/demo-buffet-oviedo/dashboard");
+    await bo.page.goto(`/app/${SLUG}/dashboard`);
     await expect(bo.page.getByText("Impresora Barra sushi sin conexión")).toBeVisible();
     await bo.ctx.close();
 

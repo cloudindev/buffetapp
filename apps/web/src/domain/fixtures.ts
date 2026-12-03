@@ -1,5 +1,5 @@
 /**
- * Canonical seed configuration for "Demo Buffet Oviedo" pricing & rules.
+ * Canonical seed configuration for "Perla Sushi" (demo) pricing & rules.
  * Shared by prisma/seed.ts and unit tests so both stay in sync.
  */
 import type { PriceRuleInput } from "./pricing";

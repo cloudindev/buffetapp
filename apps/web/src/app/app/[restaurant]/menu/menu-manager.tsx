@@ -98,7 +98,7 @@ export function MenuManager({
     if (status === "soldout" && !p.soldOut) return false;
     if (!q) return true;
     if (p.number != null && /^\d+$/.test(q)) return String(p.number).startsWith(q);
-    return norm(`${p.name.es} ${p.name.en} ${p.name.fr} ${p.name.de} ${p.description.es}`).includes(q);
+    return norm(`${p.name.es} ${p.name.en} ${p.name.fr} ${p.name.de} ${p.name.zh} ${p.description.es}`).includes(q);
   };
 
   const sections = cats
@@ -445,7 +445,7 @@ function ProductSection({
 function ProductLine({ p, dragEnabled, allergenName, onEdit, onToggleSoldOut, onToggleActive, onDuplicate, onDelete }: { p: ProductRow; dragEnabled: boolean; allergenName: Map<string, string> } & RowHandlers) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: p.id, disabled: !dragEnabled });
   const thumb = p.images?.thumb ?? p.imageUrl;
-  const missing = (["en", "fr", "de"] as const).filter((l) => !p.name[l].trim());
+  const missing = (["en", "fr", "de", "zh"] as const).filter((l) => !p.name[l].trim());
   const shownAllergens = p.allergens.length > 5 ? p.allergens.slice(0, 4) : p.allergens;
   return (
     <li

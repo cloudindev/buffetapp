@@ -97,6 +97,9 @@
     "leave": "Tisch verlassen",
     "poweredBy": "Bestellungen mit BuffetApp",
     "tapToStart": "Tippe auf den Bildschirm für die Speisekarte",
-    "wasteTitle": "Gegen Verschwendung"
+    "wasteTitle": "Gegen Verschwendung",
+    "maxDevices": "An diesem Tisch sind bereits die maximal zulässigen Geräte verbunden. Bitte frag das Servicepersonal.",
+    "wifiRequired": "Verbinde dich mit dem WLAN des Restaurants, um dem Tisch beizutreten.",
+    "joinPageTitle": "Dem Tisch beitreten"
   }
 }

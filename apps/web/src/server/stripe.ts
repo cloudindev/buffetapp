@@ -14,7 +14,7 @@ import type { SubscriptionStatus } from "@/generated/prisma/client";
  * mode (docs/DECISIONS.md #11).
  */
 
-const appUrl = () => (process.env.APP_URL ?? "http://localhost:3100").replace(/\/$/, "");
+const appUrl = () => (process.env.APP_URL ?? "https://buffetapp.es").replace(/\/$/, "");
 
 let client: Stripe | null | undefined;
 

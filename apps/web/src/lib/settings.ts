@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LOCALES } from "@/i18n/config";
 
 export const restaurantSettingsSchema = z.object({
   staffInactivityMinutes: z.number().int().min(1).max(240).default(15),
@@ -14,7 +15,7 @@ export const restaurantSettingsSchema = z.object({
   maxExtraDevices: z.number().int().min(0).max(10).default(2),
   posWebhookUrl: z.string().url().or(z.literal("")).default(""),
   posWebhookSecret: z.string().default(""),
-  defaultLocale: z.enum(["es", "en", "fr", "de"]).default("es"),
+  defaultLocale: z.enum(LOCALES).default("es"),
   heightHelp: z.boolean().default(true),
 });
 

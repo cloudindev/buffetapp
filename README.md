@@ -64,7 +64,7 @@ createdb buffetapp && createdb buffetapp_test
 cd apps/web
 pnpm prisma migrate deploy
 DATABASE_URL=postgresql://localhost:5432/buffetapp_test pnpm prisma migrate deploy
-pnpm db:seed                                  # restaurante "Demo Buffet Oviedo"
+pnpm db:seed                                  # restaurante demo "Perla Sushi"
 pnpm dev                                      # http://localhost:3100
 ```
 

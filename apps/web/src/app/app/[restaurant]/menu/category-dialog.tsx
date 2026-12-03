@@ -13,7 +13,7 @@ import { KIND_LABELS, type CategoryRow, type I18n, type Kind, type StationRow } 
 
 export function CategoryDialog({ restaurantId, category, stations, onClose }: { restaurantId: string; category: CategoryRow | null; stations: StationRow[]; onClose: () => void }) {
   const { pending, act } = useAct();
-  const [name, setName] = useState<I18n>(category?.name ?? { es: "", en: "", fr: "", de: "" });
+  const [name, setName] = useState<I18n>(category?.name ?? { es: "", en: "", fr: "", de: "", zh: "" });
   const [kind, setKind] = useState<Kind>(category?.kind ?? "FOOD");
   const [icon, setIcon] = useState<string | null>(category?.icon ?? "UtensilsCrossed");
   const [kdsStationId, setKdsStationId] = useState(category?.kdsStationId ?? "");

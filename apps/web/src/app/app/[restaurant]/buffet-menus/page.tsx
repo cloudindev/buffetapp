@@ -19,7 +19,7 @@ function quotasOf(extra: unknown): QuotaGroup[] {
 
 const i18n = (v: unknown, fallback: string): I18n => {
   const o = v && typeof v === "object" ? (v as Record<string, string>) : {};
-  return { es: o.es || fallback, en: o.en ?? "", fr: o.fr ?? "", de: o.de ?? "" };
+  return { es: o.es || fallback, en: o.en ?? "", fr: o.fr ?? "", de: o.de ?? "", zh: o.zh ?? "" };
 };
 
 export default async function BuffetMenusPage({ params, searchParams }: { params: Promise<{ restaurant: string }>; searchParams: Promise<{ menu?: string; view?: string; tab?: string }> }) {

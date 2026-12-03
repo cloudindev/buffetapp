@@ -50,16 +50,16 @@ export async function joinWithPin(tableId: string, pin: string, via: "QR_PIN" | 
   const keyIp = `join:${table.id}:${ipHash}`;
   const keyTable = `join:${table.id}`;
   const [l1, l2] = await Promise.all([isLocked(keyIp), isLocked(keyTable)]);
-  if (l1 || l2) throw new AppError(`Demasiados intentos. Espera ${Math.ceil(Math.max(l1, l2) / 60)} min o pide ayuda al camarero.`, "LOCKED", 429);
+  if (l1 || l2) throw new AppError(`Demasiados intentos. Espera ${Math.ceil(Math.max(l1, l2) / 60)} min o pide ayuda al camarero.`, "LOCKED", 429, { minutes: Math.ceil(Math.max(l1, l2) / 60) });
   const session = await getActiveSessionForTable(table.id);
-  if (!session || session.status !== "OPEN") throw new AppError(`Mesa ${table.code} · Aún no está abierta. Un camarero la abrirá en breve.`, "NOT_OPEN", 409);
+  if (!session || session.status !== "OPEN") throw new AppError(`Mesa ${table.code} · Aún no está abierta. Un camarero la abrirá en breve.`, "NOT_OPEN", 409, { table: table.code });
   await checkSignals(table.restaurant, ip, geo);
   const current = await ensureFreshPin(session.id);
   const ctx = { organizationId: table.restaurant.organizationId, actor: { type: "guest" as const, id: ipHash, name: "Comensal" } };
   if (!/^\d{4}$/.test(pin) || pin !== current.pin) {
     const [a] = await Promise.all([registerFailure(keyIp, JOIN_LIMITS.perIp, JOIN_LIMITS.windowSec, JOIN_LIMITS.lockSec), registerFailure(keyTable, JOIN_LIMITS.perTable, JOIN_LIMITS.windowSec, JOIN_LIMITS.lockSec)]);
     await audit(ctx, { action: "device.join_failed", entity: "TableSession", entityId: session.id, restaurantId: table.restaurantId, sessionId: session.id, data: { via, table: table.code, ipHash } });
-    throw new AppError(a.locked ? "Demasiados intentos. Espera 5 minutos o pide ayuda al camarero." : `PIN incorrecto. Te quedan ${a.remaining} intentos.`, a.locked ? "LOCKED" : "BAD_PIN", a.locked ? 429 : 401);
+    throw new AppError(a.locked ? "Demasiados intentos. Espera 5 minutos o pide ayuda al camarero." : `PIN incorrecto. Te quedan ${a.remaining} intentos.`, a.locked ? "LOCKED" : "BAD_PIN", a.locked ? 429 : 401, a.locked ? { minutes: 5 } : { remaining: a.remaining });
   }
   await clearFailures(keyIp);
   return finishJoin(session.id, table, via, ipHash, ctx);
@@ -77,7 +77,7 @@ async function finishJoin(sessionId: string, table: { id: string; code: string; 
 export async function joinWithNfc(table: { id: string; code: string; restaurantId: string }, geo: GeoSignal) {
   const t = await prisma.table.findUniqueOrThrow({ where: { id: table.id }, include: { restaurant: true } });
   const session = await getActiveSessionForTable(table.id);
-  if (!session || session.status !== "OPEN") throw new AppError(`Mesa ${table.code} · Aún no está abierta. Un camarero la abrirá en breve.`, "NOT_OPEN", 409);
+  if (!session || session.status !== "OPEN") throw new AppError(`Mesa ${table.code} · Aún no está abierta. Un camarero la abrirá en breve.`, "NOT_OPEN", 409, { table: table.code });
   const ip = await clientIp();
   await checkSignals(t.restaurant, ip, geo);
   const ipHash = hashIp(ip) ?? "unknown";

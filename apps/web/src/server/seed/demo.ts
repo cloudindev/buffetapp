@@ -1,5 +1,5 @@
 /**
- * Demo restaurant template ("Demo Buffet Oviedo"). Used by the seed script and by onboarding
+ * Demo restaurant template ("Perla Sushi"). Used by the seed script and by onboarding
  * ("importar plantilla de carta demo"). Takes a Prisma client so it runs in scripts too.
  * Not "server-only" on purpose (tsx scripts); never import from client code.
  */
@@ -76,7 +76,7 @@ export async function importDemoCatalog(db: PrismaClient, restaurantId: string, 
     data: {
       restaurantId,
       name: "Infinity · All you can eat",
-      nameI18n: { es: "Infinity · All you can eat", en: "Infinity · All you can eat", fr: "Infinity · À volonté", de: "Infinity · All you can eat" },
+      nameI18n: { es: "Infinity · All you can eat", en: "Infinity · All you can eat", fr: "Infinity · À volonté", de: "Infinity · All you can eat", zh: "Infinity · 无限畅吃" },
       type: "UNLIMITED_ROUNDS",
       description: "Buffet libre por rondas. No incluye bebida ni postre.",
       color: "#FFB4AA",
@@ -100,7 +100,7 @@ export async function importDemoCatalog(db: PrismaClient, restaurantId: string, 
     data: {
       restaurantId,
       name: "Menú del día",
-      nameI18n: { es: "Menú del día", en: "Set lunch menu", fr: "Menu du jour", de: "Tagesmenü" },
+      nameI18n: { es: "Menú del día", en: "Set lunch menu", fr: "Menu du jour", de: "Tagesmenü", zh: "今日套餐" },
       type: "FIXED_QUOTA",
       description: "4 platos + 1 bebida + café. De lunes a jueves a mediodía, salvo vísperas de festivo.",
       includesDrinks: true,
@@ -132,7 +132,7 @@ export async function importDemoCatalog(db: PrismaClient, restaurantId: string, 
     data: {
       restaurantId,
       name: "Takeaway",
-      nameI18n: { es: "Takeaway", en: "Takeaway", fr: "À emporter", de: "Zum Mitnehmen" },
+      nameI18n: { es: "Takeaway", en: "Takeaway", fr: "À emporter", de: "Zum Mitnehmen", zh: "外带" },
       type: "TAKEAWAY",
       description: "7 platos variados para llevar. No incluye combinados.",
       excludeMixed: true,

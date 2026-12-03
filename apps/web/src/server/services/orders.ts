@@ -15,7 +15,7 @@ import type { Channel, RealtimeEvent } from "@/realtime/events";
 
 export class RoundRejected extends AppError {
   constructor(public errors: RoundError[]) {
-    super(errors.map(roundErrorMessage).join(" "), "ROUND_REJECTED", 422);
+    super(errors.map((e) => roundErrorMessage(e)).join(" "), "ROUND_REJECTED", 422);
   }
 }
 
@@ -40,7 +40,7 @@ export async function addToCart(p: Participant, productId: string, qty: number, 
   const menu = buildMenuConfig(raw, sd.session.menuId);
   const info = (await liveProductInfo(p.restaurantId, [productId]))[productId];
   const offer = resolveOffer(menu, info);
-  if (!offer.available) throw new AppError(offer.reason === "SOLD_OUT" ? `${info.name} está agotado` : `${info.name} no está disponible en este menú`, offer.reason, 409);
+  if (!offer.available) throw new AppError(offer.reason === "SOLD_OUT" ? `${info.name} está agotado` : `${info.name} no está disponible en este menú`, offer.reason, 409, { name: info.name });
   const cleanNote = note?.trim().slice(0, 140) || null;
   // Merge with an identical line from the same device
   const existing = await prisma.cartItem.findFirst({ where: { sessionId: p.sessionId, productId, addedByDeviceId: sd.id, note: cleanNote } });

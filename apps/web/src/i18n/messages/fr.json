@@ -97,6 +97,9 @@
     "leave": "Quitter la table",
     "poweredBy": "Commandes par BuffetApp",
     "tapToStart": "Touchez l'écran pour voir la carte",
-    "wasteTitle": "Contre le gaspillage"
+    "wasteTitle": "Contre le gaspillage",
+    "maxDevices": "Cette table a déjà le nombre maximum d'appareils connectés. Demandez de l'aide au serveur.",
+    "wifiRequired": "Connectez-vous au wifi du restaurant pour rejoindre la table.",
+    "joinPageTitle": "Rejoindre la table"
   }
 }

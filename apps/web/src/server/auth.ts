@@ -7,7 +7,7 @@ import { twoFactor } from "better-auth/plugins/two-factor";
 import { prisma } from "./db";
 import { sendEmail, emailLayout } from "./email";
 
-const appUrl = process.env.APP_URL ?? "http://localhost:3100";
+const appUrl = process.env.APP_URL ?? "https://buffetapp.es";
 
 export const auth = betterAuth({
   appName: "BuffetApp",

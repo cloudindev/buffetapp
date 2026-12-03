@@ -9,6 +9,7 @@ import {
   Circle,
   Clock,
   ExternalLink,
+  KeyRound,
   LayoutGrid,
   Minus,
   Move,
@@ -35,7 +36,7 @@ import { formatMoney } from "@/lib/money";
 import { formatLocal } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { deleteZone, saveZone } from "../tables/actions";
-import { saveLayout, updateTableLayout } from "./actions";
+import { getTablePin, saveLayout, updateTableLayout } from "./actions";
 
 type Shape = "SQUARE" | "ROUND" | "RECT";
 
@@ -707,6 +708,7 @@ function LivePanel({
             <Stat label="Rondas" value={String(s.rounds)} hint={s.lastRoundAt ? `última hace ${elapsed(s.lastRoundAt, nowMs)}` : "sin rondas aún"} />
             <Stat label="Platos" value={String(s.dishes)} hint={s.pendingItems ? `${s.pendingItems} en cocina` : s.readyItems ? `${s.readyItems} listos` : "nada pendiente"} />
           </dl>
+          {s.status === "OPEN" && <TablePin key={s.id} restaurantId={restaurantId} sessionId={s.id} nowMs={nowMs} />}
           <div className="rounded-xl bg-surface-2 p-3">
             <p className="text-xs text-muted">Menú</p>
             <p className="font-medium">
@@ -772,6 +774,55 @@ function LivePanel({
           </Button>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Join PIN of an open table (what diners type after scanning the QR). Fetched when the panel opens
+ * and again right after it rotates, so the manager never reads an expired PIN.
+ */
+function TablePin({ restaurantId, sessionId, nowMs }: { restaurantId: string; sessionId: string; nowMs: number }) {
+  // `rotatesAt` is on the same (server-aligned) clock as `nowMs`, so the countdown never overshoots.
+  const [pin, setPin] = useState<{ pin: string; rotationMinutes: number; rotatesAt: number; msLeft: number } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const nowRef = useRef(nowMs);
+  useEffect(() => {
+    nowRef.current = nowMs;
+  }, [nowMs]);
+  const load = useCallback(async () => {
+    const res = await getTablePin({ restaurantId, sessionId });
+    if (!res.ok) return setFailed(true);
+    setFailed(false);
+    setPin(res.data ? { pin: res.data.pin, rotationMinutes: res.data.rotationMinutes, rotatesAt: nowRef.current + res.data.msLeft, msLeft: res.data.msLeft } : null);
+  }, [restaurantId, sessionId]);
+  useEffect(() => {
+    const t = setTimeout(load, 0);
+    return () => clearTimeout(t);
+  }, [load]);
+  useEffect(() => {
+    if (!pin) return;
+    const t = setTimeout(load, Math.max(2_000, pin.msLeft + 1_000));
+    return () => clearTimeout(t);
+  }, [pin, load]);
+
+  const minutesLeft = pin ? Math.max(1, Math.ceil((pin.rotatesAt - nowMs) / 60_000)) : null;
+  return (
+    <div className="flex items-center gap-4 rounded-xl border border-accent/30 bg-accent-soft p-3" data-testid="floor-table-pin">
+      <KeyRound className="size-5 shrink-0 text-accent" />
+      <div className="min-w-0 flex-1">
+        <p className="text-xs text-muted">PIN para unirse desde el móvil</p>
+        {failed ? (
+          <button type="button" className="text-sm text-accent underline-offset-4 hover:underline" onClick={load}>
+            No se ha podido cargar. Reintentar
+          </button>
+        ) : (
+          <p className="tabular font-mono text-3xl tracking-[0.25em]" aria-live="polite" data-testid="floor-pin">
+            {pin?.pin ?? "····"}
+          </p>
+        )}
+      </div>
+      {pin && <p className="text-right text-xs text-muted">Cambia en<br />{minutesLeft} min</p>}
     </div>
   );
 }

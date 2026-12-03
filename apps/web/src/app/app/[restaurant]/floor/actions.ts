@@ -5,6 +5,8 @@ import { restaurantAction, AppError } from "@/server/context";
 import { run } from "@/server/action";
 import { prisma } from "@/server/db";
 import { publishMany } from "@/server/realtime";
+import { now } from "@/server/clock";
+import { ensureFreshPin } from "@/server/services/sessions";
 import type { Channel, RealtimeEvent } from "@/realtime/events";
 
 const GRID = 20;
@@ -40,6 +42,26 @@ export async function saveLayout(input: z.input<typeof layoutInput>) {
     revalidatePath(`/app/${r.restaurant.slug}/floor`);
     await announce(d.restaurantId, ids);
     return { saved: ids.length };
+  });
+}
+
+const pinInput = z.object({ restaurantId: z.string().min(1), sessionId: z.string().min(1) });
+
+/**
+ * Current join PIN of an open table, for the floor plan panel. Rotates it if it is due (same as
+ * the waiter tablet and the kiosk). `msLeft` is measured on the server clock, so the panel can
+ * schedule its refresh without trusting the browser's clock.
+ */
+export async function getTablePin(input: z.input<typeof pinInput>) {
+  return run(async () => {
+    const d = pinInput.parse(input);
+    const r = await restaurantAction(d.restaurantId);
+    const s = await r.rdb.tableSession.findFirst({ where: { id: d.sessionId }, select: { id: true, status: true } });
+    if (!s) throw new AppError("Mesa no encontrada", "NOT_FOUND", 404);
+    if (s.status !== "OPEN") return null;
+    const p = await ensureFreshPin(s.id);
+    const msLeft = Math.max(0, p.rotatedAt.getTime() + p.rotationMinutes * 60_000 - (await now()).getTime());
+    return { pin: p.pin, rotationMinutes: p.rotationMinutes, msLeft };
   });
 }
 

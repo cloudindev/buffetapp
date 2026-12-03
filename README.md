@@ -70,22 +70,11 @@ pnpm dev                                      # http://localhost:3100
 
 ### Datos de demostración
 
-- **Panel**: `demo@buffetapp.es` / `Demo2026!`
-- **PIN de personal**: Laura 1111, Marcos 2222 (camareros), Chen 3333 (cocina), Ana 4444 (caja, con descuentos), Pablo 9999 (encargado)
-- **Códigos de emparejamiento** (válidos un año, reutilizables en la demo):
-
-| Código | Dispositivo |
-|---|---|
-| `KIOSC4` | Kiosko fijo de la mesa C4 |
-| `KIOSKR` | Kiosko itinerante |
-| `STAFF1` | Tablet de camarero |
-| `KDSALL` | Cocina |
-| `CAJA01` | Caja |
-| `AGENT1` | Print Agent |
+`pnpm db:seed` crea el restaurante demo **Perla Sushi**: carta de 168 platos en cinco idiomas, 22 mesas, menús, reglas, personal, impresoras y códigos de emparejamiento. Las credenciales del panel, los PIN del personal y los códigos de emparejamiento no se publican en el repositorio: pídeselos al responsable del proyecto.
 
 - **Recorrido rápido**:
-  1. Abre `/pair?code=STAFF1`, entra con el PIN 1111 y abre la mesa C4.
-  2. En otra ventana abre `/pair?code=KIOSC4`: la carta aparece con el PIN de mesa.
+  1. Empareja una tablet de camarero en `/pair`, entra con el PIN de un camarero y abre la mesa C4.
+  2. En otra ventana empareja el kiosko de la mesa C4: la carta aparece con el PIN de mesa.
   3. En el móvil, escanea el QR de C4 (Mesas y QR → PDF) e introduce ese PIN.
 
 ### Calidad

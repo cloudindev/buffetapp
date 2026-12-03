@@ -1,6 +1,7 @@
 /**
  * Seed: global catalogs + demo organization "Perla Sushi" with the restaurant "Perla Sushi" (slug perla-sushi).
- *   pnpm db:seed              (idempotent: recreates the demo org)
+ *   pnpm db:seed              (idempotent: recreates the demo org; SEED_SKIP_IMAGES=1 skips dish photos,
+ *                              DEMO_PASSWORD sets the demo owner's password when the user is created)
  * Login: demo@buffetapp.es / Demo2026!  ·  Staff PINs: Laura 1111, Marcos 2222, Chen (cocina) 3333, Ana (caja) 4444, Pablo (encargado) 9999
  * Pairing codes (valid 1 year): KIOSC4 (kiosko C4), KIOSKR (kiosko itinerante), STAFF1 (camarero), KDSALL (cocina), CAJA01 (caja), AGENT1 (print agent)
  */
@@ -58,7 +59,8 @@ async function main() {
   });
 
   console.log("› Catalog, menus and rules");
-  const cat = await importDemoCatalog(db, r.id, { images: demoImageImporter(processImage, r.id) });
+  // SEED_SKIP_IMAGES=1: no dish photos (e.g. seeding a server whose object storage is not configured yet).
+  const cat = await importDemoCatalog(db, r.id, { images: process.env.SEED_SKIP_IMAGES === "1" ? undefined : demoImageImporter(processImage, r.id) });
   await importHolidays(db, r.id);
 
   console.log("› Zones and tables");

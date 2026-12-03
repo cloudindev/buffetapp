@@ -1,0 +1,135 @@
+# BuffetApp: self-hosted stack with app + Postgres + Redis + MinIO (S3) + Caddy (automatic HTTPS).
+#   cp .env.docker.example .env      # fill in DOMAIN and secrets
+#   docker compose up -d --build
+# The `migrate` one-shot applies migrations and seeds the global catalogs on every start.
+# Optional demo restaurant:  docker compose run --rm migrate pnpm db:seed
+name: buffetapp
+
+x-app-env: &appenv
+  DATABASE_URL: postgresql://buffetapp:${POSTGRES_PASSWORD}@postgres:5432/buffetapp
+  REDIS_URL: redis://redis:6379/0
+  APP_URL: https://${DOMAIN:?set DOMAIN}
+  NEXT_PUBLIC_APP_URL: https://${DOMAIN}
+  AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}
+  NFC_MASTER_KEY: ${NFC_MASTER_KEY:?set NFC_MASTER_KEY}
+  IP_HASH_SALT: ${IP_HASH_SALT:?set IP_HASH_SALT}
+  CRON_SECRET: ${CRON_SECRET:-}
+  S3_ENDPOINT: http://minio:9000
+  S3_REGION: us-east-1
+  S3_BUCKET: ${S3_BUCKET:-buffetapp}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+  S3_SECRET_KEY: ${S3_SECRET_KEY}
+  S3_PUBLIC_URL: https://${DOMAIN}/media/${S3_BUCKET:-buffetapp}
+  RESEND_API_KEY: ${RESEND_API_KEY:-}
+  EMAIL_FROM: ${EMAIL_FROM:-BuffetApp <hola@buffetapp.es>}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  STRIPE_PRICE_STARTER: ${STRIPE_PRICE_STARTER:-}
+  STRIPE_PRICE_PRO: ${STRIPE_PRICE_PRO:-}
+  STRIPE_PRICE_BUSINESS: ${STRIPE_PRICE_BUSINESS:-}
+  LEGAL_COMPANY_NAME: ${LEGAL_COMPANY_NAME:-}
+  LEGAL_COMPANY_NIF: ${LEGAL_COMPANY_NIF:-}
+  LEGAL_COMPANY_ADDRESS: ${LEGAL_COMPANY_ADDRESS:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: buffetapp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: buffetapp
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U buffetapp"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+    volumes: [miniodata:/data]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      retries: 20
+
+  # Creates the bucket with anonymous read access for product photos.
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio: { condition: service_healthy }
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET: ${S3_BUCKET:-buffetapp}
+    entrypoint: >
+      /bin/sh -c "mc alias set local http://minio:9000 $${S3_ACCESS_KEY} $${S3_SECRET_KEY} &&
+      mc mb --ignore-existing local/$${S3_BUCKET} &&
+      mc anonymous set download local/$${S3_BUCKET}"
+
+  migrate:
+    build: { context: ., target: builder }
+    working_dir: /repo/apps/web
+    command: ["sh", "-c", "pnpm prisma migrate deploy && pnpm db:seed:globals"]
+    environment: *appenv
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    build: { context: ., target: runner }
+    restart: unless-stopped
+    environment: *appenv
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+      minio-init: { condition: service_completed_successfully }
+
+  # Daily housekeeping (GDPR IP-hash purge, expired pairing codes): same endpoint Vercel Cron calls.
+  cron:
+    image: alpine:3.20
+    restart: unless-stopped
+    environment:
+      CRON_SECRET: ${CRON_SECRET:-}
+    command: >
+      /bin/sh -c "apk add --no-cache curl >/dev/null &&
+      echo '0 4 * * * curl -fsS -H \"Authorization: Bearer '$$CRON_SECRET'\" http://app:3000/api/cron/cleanup' | crontab - &&
+      crond -f"
+    depends_on: [app]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on: [app]
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  miniodata: {}
+  caddydata: {}
+  caddyconfig: {}

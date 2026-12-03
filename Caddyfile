@@ -1,0 +1,32 @@
+# Automatic HTTPS (Let's Encrypt) for $DOMAIN; www redirects to the apex.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Product photos straight from MinIO (public-read bucket)
+	handle_path /media/* {
+		reverse_proxy minio:9000
+	}
+
+	# Server-Sent Events (realtime + print agent stream): no buffering, no read timeout
+	@sse path /api/realtime* /api/print-agent/stream*
+	reverse_proxy @sse app:3000 {
+		flush_interval -1
+		transport http {
+			read_timeout 0
+		}
+	}
+
+	reverse_proxy app:3000
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "geolocation=(self), camera=(self)"
+		-Server
+	}
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

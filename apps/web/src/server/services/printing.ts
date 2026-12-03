@@ -92,8 +92,9 @@ export async function resolveRoutes(restaurantId: string, items: RouteItem[], do
   const groups = new Map<string, { printer: Printer; stationName: string | null; items: RouteItem[] }>();
   for (const it of items) {
     const route =
-      active.find((r) => r.kdsStationId && r.kdsStationId === it.kdsStationId) ??
+      // Most specific first: category route → KDS station route → default printer
       active.find((r) => r.categoryId && r.categoryId === it.categoryId) ??
+      active.find((r) => r.kdsStationId && r.kdsStationId === it.kdsStationId) ??
       null;
     const printer = route?.printer ?? def;
     if (!printer) continue;

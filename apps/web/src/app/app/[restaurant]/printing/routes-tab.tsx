@@ -84,7 +84,7 @@ export function RoutesTab({ restaurantId, routes, printers, stations, categories
         <h2 className="mb-3 flex items-center gap-2 font-display text-lg"><Info className="size-5 text-accent" /> Cómo se reparte una ronda</h2>
         <ol className="flex flex-col gap-3 text-sm text-muted">
           <li><b className="text-text">Un ticket por impresora.</b> Una ronda se divide: cada impresora recibe un único ticket con sus platos y el nombre de la estación en la cabecera.</li>
-          <li><b className="text-text">Cada plato busca su ruta:</b> primero por su estación de cocina (KDS) y, si no hay, por su categoría de la carta.</li>
+          <li><b className="text-text">Cada plato busca su ruta:</b> primero por su categoría de la carta (la más específica) y, si no hay, por su estación de cocina (KDS).</li>
           <li><b className="text-text">Sin ruta → predeterminada.</b> Los platos sin ruta van a la impresora predeterminada{def ? <> (<span className="text-text">{def.name}</span>)</> : null}.</li>
           <li><b className="text-text">Nunca dos veces.</b> Si la petición se repite, la ronda no se vuelve a imprimir. Para otra copia usa «Reimprimir» en la cola.</li>
         </ol>

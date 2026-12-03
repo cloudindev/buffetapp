@@ -6,13 +6,14 @@
  */
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { pgConfig } from "../src/server/pg-config";
 import { hashPassword } from "better-auth/crypto";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { seedGlobals, importDemoCatalog, importHolidays, createTables, demoImageImporter, OPENING_HOURS } from "../src/server/seed/demo";
 import { hashPin, pinLookup } from "../src/server/pin";
 import { processImage } from "../src/server/storage";
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
+const db = new PrismaClient({ adapter: new PrismaPg(pgConfig(process.env.DATABASE_URL!)) });
 
 const DEMO_EMAIL = "demo@buffetapp.es";
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? "Demo2026!";

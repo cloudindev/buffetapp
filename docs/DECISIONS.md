@@ -26,3 +26,4 @@ Registro de decisiones tomadas ante ambigüedades del enunciado.
 | 20 | Datos del titular de las páginas legales por variables `LEGAL_*`. | Cada despliegue tiene su propio responsable legal; no se inventan datos fiscales. |
 | 21 | El día de servicio va de 05:00 a 05:00 hora local para dashboard, estadísticas e informes. | Las cenas que acaban pasada la medianoche cuentan en el día en que empezaron. |
 | 22 | Tras una unión de mesas, los móviles de la mesa absorbida se redirigen a la sesión superviviente (`/s/{id}`). | Sus `SessionDevice` se mueven en la unión, así que la cookie sigue siendo válida. |
+| 23 | TLS con Postgres gestionado: `DATABASE_CA_CERT` (CA del proveedor) para verificación completa; nunca se desactiva la verificación. | `pg` ≥ 8.13 trata `sslmode=require` como `verify-full` y la CA de Supabase no está en el almacén de Node. |

@@ -42,6 +42,7 @@ Opcionales:
 2. **Postgres (Supabase o Neon)**. En Supabase, en *Project → Connect*:
    - `DATABASE_URL`: el *transaction pooler* (puerto 6543), con `?sslmode=require&pgbouncer=true`.
    - `DIRECT_URL`: el *session pooler* (puerto 5432) para migraciones. El host `db.<ref>.supabase.co` es solo IPv6.
+   - `DATABASE_CA_CERT`: el certificado de Supabase (*Project Settings → Database → SSL Configuration → Download certificate*). Pega el PEM completo o su base64. Supabase firma con su propia CA, que no está en el almacén de Node, y el driver `pg` trata `sslmode=require` como verificación completa: **sin esta variable la conexión TLS falla** (`self-signed certificate in certificate chain`). Con ella la conexión se verifica por completo.
 3. **Redis**: Upstash (Vercel Marketplace → Upstash Redis) con TCP/TLS. Pon la URL `rediss://…` en `REDIS_URL`; Vercel la inyecta como `KV_URL` y BuffetApp acepta las dos.
 4. **S3**: Cloudflare R2, AWS S3 o Supabase Storage (S3 compatible). Crea un bucket de lectura pública y pon su URL en `S3_PUBLIC_URL`.
 5. **Migraciones** (desde tu máquina o desde CI):

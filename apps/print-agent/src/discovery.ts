@@ -179,7 +179,12 @@ export async function discoverPrinters(opts: DiscoverOptions = {}): Promise<Disc
   for (const svc of mdns) {
     if (!names.has(svc.host)) names.set(svc.host, svc.name);
     if (svc.type === "pdl-datastream") {
-      byKey.set(`${svc.host}:${svc.port}`, { host: svc.host, port: svc.port, name: svc.name, source: "mdns" });
+      byKey.set(`${svc.host}:${svc.port}`, {
+        host: svc.host,
+        port: svc.port,
+        name: svc.name,
+        source: "mdns",
+      });
     }
   }
   // IPP/LPD-advertised hosts outside the scanned /24s: check port 9100.

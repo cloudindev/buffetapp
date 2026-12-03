@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd daemon for the BuffetApp Print Agent (macOS).
+
+  Install:
+    sudo install -m 0755 buffetapp-print-agent-macos-arm64 /usr/local/bin/buffetapp-print-agent
+    sudo mkdir -p "/Library/Application Support/BuffetApp/agent" /Library/Logs/BuffetApp
+    sudo BUFFETAPP_AGENT_HOME="/Library/Application Support/BuffetApp/agent" \
+         /usr/local/bin/buffetapp-print-agent pair ABC123
+    sudo cp es.buffetapp.print-agent.plist /Library/LaunchDaemons/
+    sudo chown root:wheel /Library/LaunchDaemons/es.buffetapp.print-agent.plist
+    sudo launchctl bootstrap system /Library/LaunchDaemons/es.buffetapp.print-agent.plist
+    tail -f /Library/Logs/BuffetApp/print-agent.log
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>es.buffetapp.print-agent</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/buffetapp-print-agent</string>
+    <string>run</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>BUFFETAPP_AGENT_HOME</key>
+    <string>/Library/Application Support/BuffetApp/agent</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  <key>StandardOutPath</key>
+  <string>/Library/Logs/BuffetApp/print-agent.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Library/Logs/BuffetApp/print-agent.log</string>
+</dict>
+</plist>

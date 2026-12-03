@@ -43,7 +43,13 @@ async function startMockServer(
   onStream: StreamHandler,
   onAck?: (jobId: string, n: number) => number,
 ): Promise<MockServer> {
-  const state: MockServerState = { connections: 0, acks: [], heartbeats: [], discoveries: [], unauthorized: 0 };
+  const state: MockServerState = {
+    connections: 0,
+    acks: [],
+    heartbeats: [],
+    discoveries: [],
+    unauthorized: 0,
+  };
   const open = new Set<http.ServerResponse>();
   const server = http.createServer((req, res) => {
     if (req.headers.authorization !== `Bearer ${TOKEN}`) {
@@ -75,7 +81,11 @@ async function startMockServer(
       if (req.method === "POST" && ack) {
         const jobId = decodeURIComponent(ack[1]!);
         const n = state.acks.filter((a) => a.jobId === jobId).length + 1;
-        state.acks.push({ jobId, status: String(json.status), error: json.error as string | undefined });
+        state.acks.push({
+          jobId,
+          status: String(json.status),
+          error: json.error as string | undefined,
+        });
         const status = onAck?.(jobId, n) ?? 200;
         res.writeHead(status, { "Content-Type": "application/json" });
         res.end(status === 200 ? '{"ok":true}' : '{"error":"boom"}');
@@ -132,7 +142,11 @@ afterEach(async () => {
 async function setup(onStream: StreamHandler, onAck?: (jobId: string, n: number) => number) {
   const dir = await mkdtemp(path.join(os.tmpdir(), "bpa-e2e-"));
   cleanups.push(() => rm(dir, { recursive: true, force: true }));
-  const printer: FakePrinter = await startFakePrinter({ port: 0, host: "127.0.0.1", outDir: path.join(dir, "out") });
+  const printer: FakePrinter = await startFakePrinter({
+    port: 0,
+    host: "127.0.0.1",
+    outDir: path.join(dir, "out"),
+  });
   cleanups.push(() => printer.close());
   const server = await startMockServer(onStream, onAck);
   cleanups.push(() => server.close());
@@ -140,7 +154,11 @@ async function setup(onStream: StreamHandler, onAck?: (jobId: string, n: number)
   return { dir, printer, server, journal };
 }
 
-function startAgent(server: MockServer, journal: Journal, extra: Partial<ConstructorParameters<typeof PrintAgent>[0]> = {}) {
+function startAgent(
+  server: MockServer,
+  journal: Journal,
+  extra: Partial<ConstructorParameters<typeof PrintAgent>[0]> = {},
+) {
   const agent = new PrintAgent({
     server: server.url,
     token: TOKEN,
@@ -161,7 +179,12 @@ function startAgent(server: MockServer, journal: Journal, extra: Partial<Constru
 
 describe("print agent end-to-end", () => {
   it("prints a job exactly once despite duplicates, a lost ACK and re-delivery on reconnect", async () => {
-    const ticket = buildTestTicket({ host: "cocina", port: 9100, paperWidth: 58, date: new Date(0) });
+    const ticket = buildTestTicket({
+      host: "cocina",
+      port: 9100,
+      paperWidth: 58,
+      date: new Date(0),
+    });
     let printerPort = 0;
     const job = () => ({
       jobId: "job-A",
@@ -215,10 +238,15 @@ describe("print agent end-to-end", () => {
     expect(printed.preview).toContain("Acentos: á é í ó ú ü Ñ ñ");
     expect(printed.preview).toContain("26,90 €");
     expect(printed.file).toMatch(/-1\.bin$/);
-    expect(ctx.server.state.acks.every((a) => a.jobId === "job-A" && a.status === "PRINTED")).toBe(true);
+    expect(ctx.server.state.acks.every((a) => a.jobId === "job-A" && a.status === "PRINTED")).toBe(
+      true,
+    );
     expect(ctx.journal.has("job-A")).toBe(true);
     expect(ctx.server.state.heartbeats.length).toBeGreaterThan(0);
-    expect(ctx.server.state.heartbeats[0]).toMatchObject({ version: expect.any(String), hostInfo: expect.any(Object) });
+    expect(ctx.server.state.heartbeats[0]).toMatchObject({
+      version: expect.any(String),
+      hostInfo: expect.any(Object),
+    });
   });
 
   it("acks FAILED with a readable error when the printer is unreachable", async () => {
@@ -250,7 +278,9 @@ describe("print agent end-to-end", () => {
       send("discover", {});
     });
     startAgent(ctx.server, ctx.journal, {
-      discover: async () => [{ host: "192.168.1.50", port: 9100, name: "EPSON TM-T20III", source: "mdns" }],
+      discover: async () => [
+        { host: "192.168.1.50", port: 9100, name: "EPSON TM-T20III", source: "mdns" },
+      ],
     });
     await waitFor(() => ctx.server.state.discoveries.length >= 1, 10_000, "discovery POST");
     expect(ctx.server.state.discoveries[0]).toEqual({

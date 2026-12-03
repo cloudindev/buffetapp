@@ -29,11 +29,7 @@ export class Journal {
   ) {}
 
   /** Loads the journal; a corrupt file is moved aside and a fresh journal started. */
-  static async open(
-    file: string,
-    max = 2000,
-    onWarn?: (msg: string) => void,
-  ): Promise<Journal> {
+  static async open(file: string, max = 2000, onWarn?: (msg: string) => void): Promise<Journal> {
     const journal = new Journal(file, max);
     let raw: string | null = null;
     try {

@@ -41,6 +41,8 @@ export const INFINITY_RULES = {
   maxDishesPerPersonPerRound: 4,
   roundIntervalMinutes: 8,
   intervalStartsOn: "SENT" as const,
+  maxRounds: null as number | null,
+  maxSessionMinutes: null as number | null,
   childrenCountForLimit: true,
   infantsCountForLimit: false,
   drinksCountForLimit: false,

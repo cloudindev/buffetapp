@@ -32,7 +32,9 @@ export async function loadConfig(dir: string): Promise<AgentConfig | null> {
   }
   const parsed = JSON.parse(raw) as Partial<AgentConfig>;
   if (!parsed.server || !parsed.agentId || !parsed.token) {
-    throw new Error(`Configuración incompleta en ${configFile(dir)}; vuelve a emparejar el agente.`);
+    throw new Error(
+      `Configuración incompleta en ${configFile(dir)}; vuelve a emparejar el agente.`,
+    );
   }
   return parsed as AgentConfig;
 }

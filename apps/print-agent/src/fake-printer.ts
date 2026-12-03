@@ -61,7 +61,13 @@ export async function startFakePrinter(opts: FakePrinterOptions = {}): Promise<F
       void (async () => {
         const index = jobs.length + 1;
         const receivedAt = new Date();
-        const job: FakePrinterJob = { index, bytes, preview: previewEscPos(bytes), receivedAt, remote };
+        const job: FakePrinterJob = {
+          index,
+          bytes,
+          preview: previewEscPos(bytes),
+          receivedAt,
+          remote,
+        };
         jobs.push(job);
         if (outDir) {
           const stamp = receivedAt.toISOString().replace(/[:.]/g, "-");
@@ -122,21 +128,25 @@ export async function fakePrinterMain(argv: string[]): Promise<void> {
     },
   });
   const port = Number(values.port);
-  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error(`Puerto no válido: ${values.port}`);
+  if (!Number.isInteger(port) || port < 0 || port > 65535)
+    throw new Error(`Puerto no válido: ${values.port}`);
   const printer = await startFakePrinter({
     port,
     host: values.host,
     outDir: path.resolve(values.out!),
     log: (m) => console.log(m),
   });
-  console.log(`Impresora falsa escuchando en ${values.host}:${printer.port} (salida: ${path.resolve(values.out!)})`);
+  console.log(
+    `Impresora falsa escuchando en ${values.host}:${printer.port} (salida: ${path.resolve(values.out!)})`,
+  );
   const shutdown = () => void printer.close().then(() => process.exit(0));
   process.once("SIGINT", shutdown);
   process.once("SIGTERM", shutdown);
 }
 
 const invokedDirectly =
-  process.argv[1] !== undefined && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 if (invokedDirectly) {
   fakePrinterMain(process.argv.slice(2)).catch((err: unknown) => {
     console.error((err as Error).message);

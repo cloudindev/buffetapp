@@ -36,7 +36,8 @@ export async function sendRaw(
   opts: { timeoutMs?: number; platform?: NodeJS.Platform } = {},
 ): Promise<void> {
   if (target.connection === "AGENT_NETWORK") {
-    if (!target.host) throw new PrintError("La impresora de red no tiene dirección IP configurada.");
+    if (!target.host)
+      throw new PrintError("La impresora de red no tiene dirección IP configurada.");
     return sendToNetwork(target.host, target.port ?? 9100, data, opts.timeoutMs);
   }
   if (target.connection === "AGENT_USB") {
@@ -161,7 +162,9 @@ export async function sendToUsb(
   const device = resolveUsbDevice(usbId, platform);
   if (!device) {
     const os = platform === "win32" ? "Windows" : platform === "darwin" ? "macOS" : platform;
-    throw new PrintError(`Impresión USB no disponible en ${os} con el identificador "${usbId}". ${USB_HELP}`);
+    throw new PrintError(
+      `Impresión USB no disponible en ${os} con el identificador "${usbId}". ${USB_HELP}`,
+    );
   }
   let handle;
   try {
@@ -171,7 +174,10 @@ export async function sendToUsb(
   } catch (err) {
     const e = err as NodeJS.ErrnoException;
     if (e.code === "ENOENT") {
-      throw new PrintError(`No existe el dispositivo ${device} (¿impresora USB desconectada o apagada?)`, e.code);
+      throw new PrintError(
+        `No existe el dispositivo ${device} (¿impresora USB desconectada o apagada?)`,
+        e.code,
+      );
     }
     if (e.code === "EACCES" || e.code === "EPERM") {
       throw new PrintError(
@@ -180,7 +186,10 @@ export async function sendToUsb(
       );
     }
     if (e.code === "EBUSY") throw new PrintError(`El dispositivo ${device} está ocupado`, e.code);
-    throw new PrintError(`Error escribiendo en ${device}: ${e.code ?? ""} ${e.message}`.trim(), e.code);
+    throw new PrintError(
+      `Error escribiendo en ${device}: ${e.code ?? ""} ${e.message}`.trim(),
+      e.code,
+    );
   } finally {
     await handle?.close().catch(() => {});
   }
@@ -197,7 +206,9 @@ function sendToCups(queue: string, data: Buffer): Promise<void> {
     child.once("error", (err: NodeJS.ErrnoException) =>
       reject(
         new PrintError(
-          err.code === "ENOENT" ? "No se encontró el comando 'lp' (CUPS no instalado)" : err.message,
+          err.code === "ENOENT"
+            ? "No se encontró el comando 'lp' (CUPS no instalado)"
+            : err.message,
           err.code,
         ),
       ),

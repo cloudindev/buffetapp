@@ -155,7 +155,9 @@ describe("agent idempotency", () => {
     });
     await agent.enqueueJob(job);
     expect(journal.has("job-1")).toBe(false);
-    expect(acks).toEqual([{ jobId: "job-1", body: { status: "FAILED", error: "Conexión rechazada" } }]);
+    expect(acks).toEqual([
+      { jobId: "job-1", body: { status: "FAILED", error: "Conexión rechazada" } },
+    ]);
   });
 
   it("concatenates copies into a single write", async () => {

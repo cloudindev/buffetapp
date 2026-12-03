@@ -69,7 +69,8 @@ async function cmdPair(args: string[]): Promise<void> {
   const name = values.name?.trim() || os.hostname();
   const api = new ApiClient({ server });
   const res = await api.pair({ code, name, version: VERSION, hostInfo: hostInfo() });
-  if (!res?.agentId || !res?.token) throw new Error("Respuesta de emparejamiento inválida del servidor.");
+  if (!res?.agentId || !res?.token)
+    throw new Error("Respuesta de emparejamiento inválida del servidor.");
   const file = await saveConfig(dir, {
     server,
     agentId: res.agentId,
@@ -100,7 +101,9 @@ async function cmdRun(): Promise<void> {
   process.once("SIGINT", () => shutdown("SIGINT"));
   process.once("SIGTERM", () => shutdown("SIGTERM"));
   await agent.run();
-  log.info(`Detenido. Impresos ${agent.stats.printed}, fallidos ${agent.stats.failed}, duplicados ${agent.stats.duplicates}.`);
+  log.info(
+    `Detenido. Impresos ${agent.stats.printed}, fallidos ${agent.stats.failed}, duplicados ${agent.stats.duplicates}.`,
+  );
 }
 
 async function cmdDiscover(args: string[]): Promise<void> {
@@ -126,7 +129,9 @@ async function cmdDiscover(args: string[]): Promise<void> {
   } else {
     console.log(`\n${printers.length} impresora(s):`);
     for (const p of printers) {
-      console.log(`  ${`${p.host}:${p.port}`.padEnd(22)} ${(p.name ?? "").padEnd(30)} [${p.source}]`);
+      console.log(
+        `  ${`${p.host}:${p.port}`.padEnd(22)} ${(p.name ?? "").padEnd(30)} [${p.source}]`,
+      );
     }
   }
   if (values.send) {
@@ -145,7 +150,8 @@ async function cmdTestPrint(args: string[]): Promise<void> {
   const host = positionals[0];
   if (!host) throw new Error("Uso: buffetapp-print-agent test-print <host> [puerto]");
   const port = positionals[1] ? Number(positionals[1]) : 9100;
-  if (!Number.isInteger(port) || port <= 0 || port > 65535) throw new Error(`Puerto no válido: ${positionals[1]}`);
+  if (!Number.isInteger(port) || port <= 0 || port > 65535)
+    throw new Error(`Puerto no válido: ${positionals[1]}`);
   const paperWidth = values.width === "58" ? 58 : 80;
   const data = buildTestTicket({ host, port, paperWidth });
   await sendToNetwork(host, port, data);
@@ -169,7 +175,9 @@ async function cmdStatus(): Promise<void> {
   if (cfg.pairedAt) console.log(`Emparejado:    ${cfg.pairedAt}`);
   const journal = await Journal.open(journalFile(dir));
   const last = journal.list().at(-1);
-  console.log(`Diario:        ${journal.size} trabajo(s) impresos${last ? `, último ${last.at}` : ""}`);
+  console.log(
+    `Diario:        ${journal.size} trabajo(s) impresos${last ? `, último ${last.at}` : ""}`,
+  );
   try {
     await new ApiClient({ server: cfg.server, token: cfg.token, timeoutMs: 8000 }).heartbeat({
       version: VERSION,

@@ -8,7 +8,10 @@ function parseAll(chunks: string[]): SseEvent[] {
 
 describe("SseParser", () => {
   it("parses named events with JSON data", () => {
-    const events = parseAll(['event: hello\ndata: {"agentId":"a1"}\n\n', "event: ping\ndata: {\"t\":1}\n\n"]);
+    const events = parseAll([
+      'event: hello\ndata: {"agentId":"a1"}\n\n',
+      'event: ping\ndata: {"t":1}\n\n',
+    ]);
     expect(events).toEqual([
       { event: "hello", data: '{"agentId":"a1"}' },
       { event: "ping", data: '{"t":1}' },
@@ -16,7 +19,9 @@ describe("SseParser", () => {
   });
 
   it("defaults the event type to message and joins multi-line data", () => {
-    expect(parseAll(["data: a\ndata: b\ndata\n\n"])).toEqual([{ event: "message", data: "a\nb\n" }]);
+    expect(parseAll(["data: a\ndata: b\ndata\n\n"])).toEqual([
+      { event: "message", data: "a\nb\n" },
+    ]);
   });
 
   it("handles CRLF and CR line endings", () => {
@@ -27,11 +32,14 @@ describe("SseParser", () => {
   });
 
   it("handles CRLF split across chunks", () => {
-    expect(parseAll(["event: x\r", "\ndata: 1\r", "\n\r", "\n"])).toEqual([{ event: "x", data: "1" }]);
+    expect(parseAll(["event: x\r", "\ndata: 1\r", "\n\r", "\n"])).toEqual([
+      { event: "x", data: "1" },
+    ]);
   });
 
   it("reassembles events split at arbitrary positions", () => {
-    const text = 'event: job\ndata: {"jobId":"j1","escpos":"' + "QUJD".repeat(500) + '"}\n\n: keepalive\n\n';
+    const text =
+      'event: job\ndata: {"jobId":"j1","escpos":"' + "QUJD".repeat(500) + '"}\n\n: keepalive\n\n';
     for (const size of [1, 3, 7, 64, 1000]) {
       const chunks: string[] = [];
       for (let i = 0; i < text.length; i += size) chunks.push(text.slice(i, i + size));
@@ -65,7 +73,9 @@ describe("SseParser", () => {
 
 describe("readSse", () => {
   it("decodes UTF-8 split across byte chunks", async () => {
-    const bytes = new TextEncoder().encode('event: hello\ndata: {"restaurantName":"Señor Sushi €"}\n\n');
+    const bytes = new TextEncoder().encode(
+      'event: hello\ndata: {"restaurantName":"Señor Sushi €"}\n\n',
+    );
     const idx = bytes.indexOf(0xc3); // first byte of "ñ"
     const chunks = [bytes.slice(0, idx + 1), bytes.slice(idx + 1)];
     const stream = new ReadableStream<Uint8Array>({

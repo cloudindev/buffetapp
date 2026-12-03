@@ -1,0 +1,42 @@
+# systemd unit for the BuffetApp Print Agent (Linux / Raspberry Pi OS).
+#
+# Install:
+#   sudo useradd --system --home /var/lib/buffetapp-agent --shell /usr/sbin/nologin --groups lp buffetapp
+#   sudo install -m 0755 buffetapp-print-agent-linux-arm64 /usr/local/bin/buffetapp-print-agent
+#   sudo cp buffetapp-print-agent.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo -u buffetapp BUFFETAPP_AGENT_HOME=/var/lib/buffetapp-agent \
+#        /usr/local/bin/buffetapp-print-agent pair ABC123
+#   sudo systemctl enable --now buffetapp-print-agent
+#   journalctl -u buffetapp-print-agent -f
+
+[Unit]
+Description=BuffetApp Print Agent
+Documentation=https://buffetapp.es
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=buffetapp
+Group=buffetapp
+# "lp" grants access to /dev/usb/lp* for USB printers
+SupplementaryGroups=lp
+Environment=BUFFETAPP_AGENT_HOME=/var/lib/buffetapp-agent
+StateDirectory=buffetapp-agent
+StateDirectoryMode=0700
+ExecStart=/usr/local/bin/buffetapp-print-agent run
+Restart=always
+RestartSec=5
+
+# Hardening (keep device access for USB printers)
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

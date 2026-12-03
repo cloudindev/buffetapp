@@ -18,3 +18,4 @@ uploads
 
 # Original marketing photos (copies live in apps/web/public/marketing)
 /*.jpg
+.login-shot.mjs

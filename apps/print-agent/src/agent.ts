@@ -1,4 +1,11 @@
-import { ApiClient, ApiError, describeFetchError, hostInfo, type AckRequest, type FetchFn } from "./api.js";
+import {
+  ApiClient,
+  ApiError,
+  describeFetchError,
+  hostInfo,
+  type AckRequest,
+  type FetchFn,
+} from "./api.js";
 import { Backoff, sleep, type BackoffOptions } from "./backoff.js";
 import { discoverPrinters, type DiscoveredPrinter } from "./discovery.js";
 import type { Journal } from "./journal.js";
@@ -100,7 +107,10 @@ export class PrintAgent {
 
   /** Connects and processes jobs until {@link stop} is called. */
   async run(): Promise<void> {
-    const heartbeatTimer = setInterval(() => void this.heartbeat(), this.opts.heartbeatMs ?? 30_000);
+    const heartbeatTimer = setInterval(
+      () => void this.heartbeat(),
+      this.opts.heartbeatMs ?? 30_000,
+    );
     try {
       while (!this.stopped) {
         try {
@@ -189,7 +199,10 @@ export class PrintAgent {
           this.log.error(`Trabajo inválido recibido: ${errorMessage(err)}`);
           const id = (safeJson(ev.data) as { jobId?: unknown } | null)?.jobId;
           if (typeof id === "string" && id) {
-            void this.ack(id, { status: "FAILED", error: `Trabajo inválido: ${errorMessage(err)}` });
+            void this.ack(id, {
+              status: "FAILED",
+              error: `Trabajo inválido: ${errorMessage(err)}`,
+            });
           }
           break;
         }
@@ -245,7 +258,8 @@ export class PrintAgent {
     }
     const copies = Math.min(MAX_COPIES, Math.max(1, Math.floor(job.copies || 1)));
     // All copies go in a single write so a job is atomic.
-    const data = copies === 1 ? single : Buffer.concat(Array.from({ length: copies }, () => single));
+    const data =
+      copies === 1 ? single : Buffer.concat(Array.from({ length: copies }, () => single));
 
     try {
       if (this.opts.print) await this.opts.print(job, data);
@@ -266,7 +280,9 @@ export class PrintAgent {
     }
     this.stats.printed++;
     const copiesNote = copies > 1 ? ` ×${copies}` : "";
-    this.log.info(`Impreso ${job.docType || "trabajo"} ${job.jobId} → ${where} (${data.length} B${copiesNote})`);
+    this.log.info(
+      `Impreso ${job.docType || "trabajo"} ${job.jobId} → ${where} (${data.length} B${copiesNote})`,
+    );
     await this.ack(job.jobId, { status: "PRINTED" });
   }
 

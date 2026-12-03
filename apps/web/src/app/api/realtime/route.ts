@@ -2,6 +2,7 @@ import { prisma } from "@/server/db";
 import { sseResponse } from "@/server/realtime";
 import { getDevice, getGuest, getOrgCtx, getStaffCtx } from "@/server/context";
 import { json } from "@/server/http";
+import { now } from "@/server/clock";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -44,7 +45,9 @@ export async function GET(req: Request) {
   }
 
   if (device) {
-    prisma.device.update({ where: { id: device.id }, data: { lastSeenAt: new Date() } }).catch(() => {});
+    now()
+      .then((t) => prisma.device.update({ where: { id: device.id }, data: { lastSeenAt: t } }))
+      .catch(() => {});
   }
   return sseResponse(channels, req);
 }

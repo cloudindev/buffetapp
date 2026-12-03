@@ -92,8 +92,17 @@ pnpm dev                                      # http://localhost:3100
 
 ```bash
 pnpm typecheck && pnpm lint && pnpm test     # en cada fase
-pnpm test:e2e                                # Playwright (ALLOW_TEST_API=1, reloj controlable)
+pnpm test:e2e                                # Playwright: los 11 escenarios del §13
 ```
+
+La suite E2E no toca tus datos de desarrollo:
+
+- Compila la app en `.next-e2e` y la sirve en `http://localhost:3200`.
+- Usa la base de datos `buffetapp_e2e` (se crea, migra y siembra en cada ejecución) y Redis db 1.
+- Activa la API de pruebas (`/api/test/clock`, `/api/test/reset`) para mover el reloj del servidor.
+- El escenario 10 arranca el Print Agent real (`apps/print-agent`) contra dos impresoras TCP 9100 simuladas.
+
+Variables útiles: `E2E_SKIP_BUILD=1` reutiliza la última compilación; `E2E_BASE_URL` apunta a un servidor ya arrancado; `E2E_DATABASE_URL` y `E2E_REDIS_URL` cambian el destino.
 
 ## Despliegue
 

@@ -9,6 +9,8 @@ const s3Public = process.env.S3_PUBLIC_URL ? new URL(process.env.S3_PUBLIC_URL) 
 const nextConfig: NextConfig = {
   // See docs/DECISIONS.md #2
   cacheComponents: false,
+  // E2E builds into their own folder so they never clash with `next dev` (see playwright.config.ts).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   output: "standalone",
   // Monorepo: trace dependencies from the workspace root so the standalone build is self-contained.
   outputFileTracingRoot: path.join(__dirname, "../../"),

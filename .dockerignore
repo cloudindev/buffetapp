@@ -11,3 +11,4 @@
 apps/web/src/generated
 .git
 /*.jpg
+**/.next-e2e

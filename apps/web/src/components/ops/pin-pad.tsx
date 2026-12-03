@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Delete } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -10,23 +10,42 @@ import { cn } from "@/lib/utils";
 export function PinPad({ length = 4, maxLength, onSubmit, busy, error, label, className }: { length?: number; maxLength?: number; onSubmit: (pin: string) => void | Promise<void>; busy?: boolean; error?: string | null; label?: string; className?: string }) {
   const max = maxLength ?? length;
   const [pin, setPin] = useState("");
+  const pinRef = useRef("");
+  // The PIN already submitted: auto-submit at full length + Enter must not send it twice
+  // (each wrong PIN counts toward the lockout).
+  const sent = useRef<string | null>(null);
+  const update = (p: string) => {
+    pinRef.current = p;
+    if (p !== sent.current) sent.current = null;
+    setPin(p);
+  };
   const [lastError, setLastError] = useState(error);
   // A new error clears the typed digits (state adjusted during render, no effect needed).
   if (error !== lastError) {
     setLastError(error);
     if (error) setPin("");
   }
+  // Keep the ref in step when the PIN is cleared by a new error.
+  useEffect(() => {
+    if (pin === "") {
+      pinRef.current = "";
+      sent.current = null;
+    }
+  }, [pin]);
 
+  const fire = (p: string) => {
+    if (busy || sent.current === p) return;
+    sent.current = p;
+    void onSubmit(p);
+  };
   const push = (d: string) => {
     if (busy) return;
-    setPin((p) => {
-      const next = (p + d).slice(0, max);
-      if (next.length === max) queueMicrotask(() => onSubmit(next));
-      return next;
-    });
+    const next = (pinRef.current + d).slice(0, max);
+    update(next);
+    if (next.length === max) fire(next);
   };
-  const back = () => setPin((p) => p.slice(0, -1));
-  const submit = () => pin.length >= length && onSubmit(pin);
+  const back = () => update(pinRef.current.slice(0, -1));
+  const submit = () => pinRef.current.length >= length && fire(pinRef.current);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

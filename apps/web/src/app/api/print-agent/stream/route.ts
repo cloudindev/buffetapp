@@ -3,6 +3,7 @@ import { handler } from "@/server/http";
 import { subscribe } from "@/server/realtime";
 import { agentPresence, dueJobsForAgent, markSent } from "@/server/services/printing";
 import { prisma } from "@/server/db";
+import { now } from "@/server/clock";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -57,7 +58,9 @@ export const GET = handler(async (req: Request) => {
       });
       const tick = setInterval(() => {
         send("ping", { t: Date.now() });
-        prisma.printAgent.update({ where: { id: agent.id }, data: { lastSeenAt: new Date(), status: "ONLINE" } }).catch(() => {});
+        now()
+          .then((t) => prisma.printAgent.update({ where: { id: agent.id }, data: { lastSeenAt: t, status: "ONLINE" } }))
+          .catch(() => {});
         void flushJobs();
       }, 15_000);
       const close = () => {

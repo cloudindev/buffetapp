@@ -23,6 +23,10 @@ async function main() {
   await seedGlobals(db);
 
   console.log("› Demo organization");
+  // OrderItem → Product is RESTRICT (products with history are deactivated, not deleted),
+  // so order lines go first; everything else cascades from the organization.
+  const demoRestaurants = await db.restaurant.findMany({ where: { OR: [{ slug: "demo-buffet-oviedo" }, { organization: { slug: "demo-buffet" } }] }, select: { id: true } });
+  await db.orderItem.deleteMany({ where: { order: { restaurantId: { in: demoRestaurants.map((r) => r.id) } } } });
   await db.organization.deleteMany({ where: { slug: "demo-buffet" } });
   await db.restaurant.deleteMany({ where: { slug: "demo-buffet-oviedo" } });
   const org = await db.organization.create({

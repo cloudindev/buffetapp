@@ -1,0 +1,993 @@
+// BuffetApp — data model. All money in cents (Int). All times computed in the restaurant timezone.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Auth (Better Auth) ─────────────────────────────
+
+model User {
+  id               String       @id @default(cuid())
+  name             String
+  email            String       @unique
+  emailVerified    Boolean      @default(false)
+  image            String?
+  twoFactorEnabled Boolean?     @default(false)
+  locale           String       @default("es")
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  twoFactors       TwoFactor[]
+  memberships      Membership[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model TwoFactor {
+  id          String @id @default(cuid())
+  secret      String
+  backupCodes String
+  userId      String
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("twoFactor")
+}
+
+// ───────────────────────────── Tenancy ─────────────────────────────
+
+enum Plan {
+  STARTER
+  PRO
+  BUSINESS
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+}
+
+model Organization {
+  id                   String             @id @default(cuid())
+  name                 String
+  slug                 String             @unique
+  plan                 Plan               @default(STARTER)
+  subscriptionStatus   SubscriptionStatus @default(TRIALING)
+  stripeCustomerId     String?            @unique
+  stripeSubscriptionId String?            @unique
+  trialEndsAt          DateTime?
+  currentPeriodEnd     DateTime?
+  onboardingDismissed  Boolean            @default(false)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  memberships          Membership[]
+  restaurants          Restaurant[]
+  auditLogs            AuditLog[]
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MANAGER
+}
+
+model Membership {
+  id             String       @id @default(cuid())
+  userId         String
+  organizationId String
+  role           Role
+  /// Empty = all restaurants (OWNER/ADMIN). MANAGER is scoped to these.
+  restaurantIds  String[]     @default([])
+  createdAt      DateTime     @default(now())
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+}
+
+model StripeEvent {
+  id          String   @id // Stripe event id → idempotency
+  type        String
+  processedAt DateTime @default(now())
+}
+
+// ───────────────────────────── Restaurant ─────────────────────────────
+
+model Restaurant {
+  id               String          @id @default(cuid())
+  organizationId   String
+  name             String
+  slug             String          @unique
+  address          String?
+  lat              Float?
+  lng              Float?
+  timezone         String          @default("Europe/Madrid")
+  currency         String          @default("EUR")
+  vatRate          Int             @default(10)
+  logoUrl          String?
+  coverUrl         String?
+  brandColor       String?
+  /// { "mon": [["13:00","16:30"],["20:00","23:30"]], ... }
+  openingHours     Json            @default("{}")
+  locales          String[]        @default(["es", "en", "fr", "de"])
+  geoFenceEnabled  Boolean         @default(false)
+  geoFenceRadiusM  Int             @default(150)
+  allowedPublicIps String[]        @default([])
+  /// RestaurantSettings (see src/lib/settings.ts)
+  settings         Json            @default("{}")
+  active           Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  holidays         Holiday[]
+  zones            Zone[]
+  tables           Table[]
+  devices          Device[]
+  pairingCodes     PairingCode[]
+  categories       Category[]
+  products         Product[]
+  kdsStations      KdsStation[]
+  buffetMenus      BuffetMenu[]
+  rules            RestaurantRules?
+  sessions         TableSession[]
+  staff            StaffMember[]
+  printAgents      PrintAgent[]
+  printers         Printer[]
+  printRoutes      PrintRoute[]
+  printJobs        PrintJob[]
+  waiterCalls      WaiterCall[]
+  dailyStats       DailyStat[]
+
+  @@index([organizationId])
+}
+
+enum HolidayScope {
+  NATIONAL
+  REGIONAL
+  LOCAL
+}
+
+model Holiday {
+  id           String       @id @default(cuid())
+  restaurantId String
+  /// Local calendar date "YYYY-MM-DD"
+  date         String
+  name         String
+  scope        HolidayScope @default(NATIONAL)
+  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, date])
+}
+
+model Zone {
+  id           String     @id @default(cuid())
+  restaurantId String
+  name         String
+  sortOrder    Int        @default(0)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  tables       Table[]
+
+  @@index([restaurantId])
+}
+
+enum NfcMode {
+  NONE
+  STATIC
+  SUN
+}
+
+enum TableShape {
+  SQUARE
+  ROUND
+  RECT
+}
+
+model Table {
+  id             String         @id @default(cuid())
+  restaurantId   String
+  zoneId         String?
+  prefix         String         @default("")
+  number         Int
+  code           String
+  seats          Int            @default(4)
+  qrToken        String         @unique
+  qrRotatedAt    DateTime       @default(now())
+  nfcMode        NfcMode        @default(NONE)
+  nfcUid         String?
+  /// AES-GCM(NFC_MASTER_KEY) encrypted JSON { metaKey, fileKey } (hex)
+  nfcKeyEnc      String?
+  nfcLastCounter Int            @default(0)
+  posX           Float          @default(0)
+  posY           Float          @default(0)
+  shape          TableShape     @default(SQUARE)
+  active         Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  restaurant     Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  zone           Zone?          @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  sessions       TableSession[]
+  devices        Device[]
+
+  @@unique([restaurantId, code])
+  @@index([restaurantId])
+}
+
+enum DeviceType {
+  KIOSK
+  STAFF
+  KDS
+  CASHIER
+}
+
+enum DeviceMode {
+  FIXED
+  ROAMING
+}
+
+model Device {
+  id              String      @id @default(cuid())
+  restaurantId    String
+  type            DeviceType
+  name            String
+  tokenHash       String      @unique
+  pairedAt        DateTime    @default(now())
+  lastSeenAt      DateTime?
+  assignedTableId String?
+  mode            DeviceMode  @default(FIXED)
+  kdsStationId    String?
+  appVersion      String?
+  battery         Int?
+  charging        Boolean?
+  revokedAt       DateTime?
+  restaurant      Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  assignedTable   Table?      @relation(fields: [assignedTableId], references: [id], onDelete: SetNull)
+  kdsStation      KdsStation? @relation(fields: [kdsStationId], references: [id], onDelete: SetNull)
+
+  @@index([restaurantId])
+}
+
+enum PairingTarget {
+  DEVICE
+  PRINT_AGENT
+}
+
+model PairingCode {
+  id              String        @id @default(cuid())
+  restaurantId    String
+  code            String        @unique
+  target          PairingTarget @default(DEVICE)
+  deviceType      DeviceType?
+  deviceName      String
+  mode            DeviceMode    @default(FIXED)
+  assignedTableId String?
+  kdsStationId    String?
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime      @default(now())
+  restaurant      Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+}
+
+// ───────────────────────────── Staff ─────────────────────────────
+
+enum StaffRole {
+  MANAGER
+  WAITER
+  KITCHEN
+  CASHIER
+}
+
+model StaffMember {
+  id           String         @id @default(cuid())
+  restaurantId String
+  name         String
+  role         StaffRole
+  pinHash      String
+  /// sha256(restaurantId:pin) — lets us find the staff member by PIN in O(1) and enforce uniqueness
+  pinLookup    String
+  avatarUrl    String?
+  color        String?
+  canDiscount  Boolean        @default(false)
+  active       Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  restaurant   Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  openedSessions TableSession[] @relation("openedBy")
+
+  @@unique([restaurantId, pinLookup])
+  @@index([restaurantId])
+}
+
+// ───────────────────────────── Catalog ─────────────────────────────
+
+model Allergen {
+  id       String @id @default(cuid())
+  code     String @unique
+  nameI18n Json
+  icon     String
+  sortOrder Int   @default(0)
+}
+
+model DietaryTag {
+  id       String @id @default(cuid())
+  code     String @unique
+  nameI18n Json
+  icon     String
+  sortOrder Int   @default(0)
+}
+
+enum CategoryKind {
+  FOOD
+  DRINK
+  DESSERT
+}
+
+model KdsStation {
+  id           String     @id @default(cuid())
+  restaurantId String
+  name         String
+  color        String?
+  sortOrder    Int        @default(0)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  categories   Category[]
+  products     Product[]
+  devices      Device[]
+  routes       PrintRoute[]
+  orderItems   OrderItem[]
+
+  @@index([restaurantId])
+}
+
+model Category {
+  id           String             @id @default(cuid())
+  restaurantId String
+  kind         CategoryKind       @default(FOOD)
+  nameI18n     Json
+  icon         String?
+  sortOrder    Int                @default(0)
+  active       Boolean            @default(true)
+  kdsStationId String?
+  restaurant   Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  kdsStation   KdsStation?        @relation(fields: [kdsStationId], references: [id], onDelete: SetNull)
+  products     Product[]
+  menuRules    MenuCategoryRule[]
+  printRoutes  PrintRoute[]
+
+  @@index([restaurantId])
+}
+
+model Product {
+  id              String        @id @default(cuid())
+  restaurantId    String
+  categoryId      String
+  number          Int?
+  nameI18n        Json
+  descriptionI18n Json          @default("{}")
+  imageUrl        String?
+  /// { thumb, card, full } URLs
+  images          Json?
+  blurhash        String?
+  allergens       String[]      @default([])
+  tags            String[]      @default([])
+  unitsLabel      String?
+  aLaCartePrice   Int?
+  countsAsDishes  Int           @default(1)
+  isMixed         Boolean       @default(false)
+  active          Boolean       @default(true)
+  soldOut         Boolean       @default(false)
+  sortOrder       Int           @default(0)
+  kdsStationId    String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  restaurant      Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category        Category      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  kdsStation      KdsStation?   @relation(fields: [kdsStationId], references: [id], onDelete: SetNull)
+  menuProducts    MenuProduct[]
+  cartItems       CartItem[]
+  orderItems      OrderItem[]
+
+  @@index([restaurantId])
+  @@index([categoryId])
+}
+
+// ───────────────────────────── Buffet menus ─────────────────────────────
+
+enum MenuType {
+  UNLIMITED_ROUNDS
+  FIXED_QUOTA
+  TAKEAWAY
+}
+
+model BuffetMenu {
+  id              String             @id @default(cuid())
+  restaurantId    String
+  name            String
+  nameI18n        Json               @default("{}")
+  type            MenuType
+  description     String?
+  includesDrinks  Boolean            @default(false)
+  includesDessert Boolean            @default(false)
+  active          Boolean            @default(true)
+  color           String?
+  sortOrder       Int                @default(0)
+  /// FIXED_QUOTA / TAKEAWAY: exclude isMixed products
+  excludeMixed    Boolean            @default(false)
+  /// Products not listed in MenuProduct default to this mode
+  defaultMode     MenuProductMode    @default(INCLUDED)
+  restaurant      Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  priceRules      MenuPriceRule[]
+  products        MenuProduct[]
+  categoryRules   MenuCategoryRule[]
+  rules           MenuRules?
+  sessions        TableSession[]
+
+  @@index([restaurantId])
+}
+
+enum HolidayMatch {
+  ANY
+  ONLY
+  EXCLUDE
+}
+
+model MenuPriceRule {
+  id                String       @id @default(cuid())
+  menuId            String
+  label             String
+  /// 0=Sunday … 6=Saturday
+  daysOfWeek        Int[]
+  startTime         String // "HH:mm"
+  endTime           String // "HH:mm"
+  onHolidays        HolidayMatch @default(ANY)
+  excludeHolidayEve Boolean      @default(false)
+  /// When true, matches on holiday eves regardless of daysOfWeek (e.g. "viernes noche y vísperas")
+  includeHolidayEve Boolean      @default(false)
+  adultPrice        Int
+  childPrice        Int
+  infantPrice       Int          @default(0)
+  priority          Int          @default(0)
+  menu              BuffetMenu   @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  sessions          TableSession[]
+
+  @@index([menuId])
+}
+
+enum MenuProductMode {
+  INCLUDED
+  SUPPLEMENT
+  NOT_AVAILABLE
+}
+
+model MenuProduct {
+  menuId               String
+  productId            String
+  mode                 MenuProductMode
+  supplementPrice      Int?
+  maxPerPersonPerRound Int?
+  maxPerSession        Int?
+  menu                 BuffetMenu      @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  product              Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([menuId, productId])
+}
+
+model MenuCategoryRule {
+  menuId         String
+  categoryId     String
+  mode           MenuProductMode
+  /// FIXED_QUOTA: units per person for this category (null = no quota)
+  quotaPerPerson Int?
+  /// Whether dishes from this category count towards the per-round limit
+  countsForLimit Boolean?
+  menu           BuffetMenu      @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  category       Category        @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([menuId, categoryId])
+}
+
+enum IntervalStart {
+  SENT
+  SERVED
+}
+
+model MenuRules {
+  menuId                     String        @id
+  maxDishesPerPersonPerRound Int?
+  roundIntervalMinutes       Int?
+  intervalStartsOn           IntervalStart?
+  maxRounds                  Int?
+  maxSessionMinutes          Int?
+  childrenCountForLimit      Boolean?
+  infantsCountForLimit       Boolean?
+  drinksCountForLimit        Boolean?
+  dessertsCountForLimit      Boolean?
+  wastePolicyText            String?
+  extra                      Json          @default("{}")
+  menu                       BuffetMenu    @relation(fields: [menuId], references: [id], onDelete: Cascade)
+}
+
+model RestaurantRules {
+  restaurantId               String        @id
+  maxDishesPerPersonPerRound Int           @default(4)
+  roundIntervalMinutes       Int           @default(8)
+  intervalStartsOn           IntervalStart @default(SENT)
+  maxRounds                  Int?
+  maxSessionMinutes          Int?
+  childrenCountForLimit      Boolean       @default(true)
+  infantsCountForLimit       Boolean       @default(false)
+  drinksCountForLimit        Boolean       @default(false)
+  dessertsCountForLimit      Boolean       @default(false)
+  wastePolicyText            String?
+  restaurant                 Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+}
+
+// ───────────────────────────── Service ─────────────────────────────
+
+enum SessionStatus {
+  OPEN
+  BILL_REQUESTED
+  PAID
+  CANCELLED
+}
+
+model TableSession {
+  id                 String          @id @default(cuid())
+  restaurantId       String
+  tableId            String
+  menuId             String
+  priceRuleId        String?
+  adults             Int
+  children           Int             @default(0)
+  infants            Int             @default(0)
+  adultPriceSnapshot Int
+  childPriceSnapshot Int
+  infantPriceSnapshot Int            @default(0)
+  menuNameSnapshot   String
+  priceLabelSnapshot String?
+  vatRateSnapshot    Int             @default(10)
+  status             SessionStatus   @default(OPEN)
+  joinPin            String
+  joinPinRotatedAt   DateTime        @default(now())
+  openedByStaffId    String?
+  openedAt           DateTime        @default(now())
+  billRequestedAt    DateTime?
+  closedAt           DateTime?
+  closedByStaffId    String?
+  notes              String?
+  maxDevices         Int
+  /// Tables merged into this session (codes), informational
+  mergedTableIds     String[]        @default([])
+  restaurant         Restaurant      @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  table              Table           @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  menu               BuffetMenu      @relation(fields: [menuId], references: [id])
+  priceRule          MenuPriceRule?  @relation(fields: [priceRuleId], references: [id], onDelete: SetNull)
+  openedBy           StaffMember?    @relation("openedBy", fields: [openedByStaffId], references: [id], onDelete: SetNull)
+  devices            SessionDevice[]
+  cartItems          CartItem[]
+  orders             Order[]
+  extraCharges       ExtraCharge[]
+  discounts          Discount[]
+  payments           Payment[]
+  waiterCalls        WaiterCall[]
+  printJobs          PrintJob[]
+
+  @@index([restaurantId, status])
+  @@index([tableId, status])
+  @@index([restaurantId, openedAt])
+}
+
+enum SessionDeviceKind {
+  KIOSK
+  GUEST
+}
+
+enum JoinMethod {
+  KIOSK
+  QR_PIN
+  NFC_SUN
+  STAFF
+  CODE_PIN
+}
+
+model SessionDevice {
+  id         String            @id @default(cuid())
+  sessionId  String
+  kind       SessionDeviceKind
+  tokenHash  String            @unique
+  deviceId   String?
+  nickname   String?
+  emoji      String?
+  joinedVia  JoinMethod
+  ipHash     String?
+  userAgent  String?
+  joinedAt   DateTime          @default(now())
+  lastSeenAt DateTime          @default(now())
+  revokedAt  DateTime?
+  session    TableSession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+
+  @@index([sessionId])
+}
+
+model CartItem {
+  id              String         @id @default(cuid())
+  sessionId       String
+  productId       String
+  qty             Int
+  note            String?
+  addedByDeviceId String?
+  createdAt       DateTime       @default(now())
+  session         TableSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  product         Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  addedBy         SessionDevice? @relation(fields: [addedByDeviceId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId])
+}
+
+enum OrderStatus {
+  SENT
+  IN_PROGRESS
+  SERVED
+  CANCELLED
+}
+
+model Order {
+  id             String       @id @default(cuid())
+  sessionId      String
+  restaurantId   String
+  roundNumber    Int
+  shortCode      String
+  status         OrderStatus  @default(SENT)
+  sentAt         DateTime     @default(now())
+  servedAt       DateTime?
+  sentByDeviceId String?
+  /// Staff that added it (drinks added by waiter)
+  sentByStaffId  String?
+  session        TableSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  items          OrderItem[]
+  printJobs      PrintJob[]
+
+  @@unique([sessionId, roundNumber])
+  @@index([restaurantId, sentAt])
+}
+
+enum PriceMode {
+  INCLUDED
+  SUPPLEMENT
+  A_LA_CARTE
+}
+
+enum OrderItemStatus {
+  PENDING
+  PREPARING
+  READY
+  SERVED
+  CANCELLED
+}
+
+model OrderItem {
+  id               String          @id @default(cuid())
+  orderId          String
+  productId        String
+  productNumber    Int?
+  productName      String
+  qty              Int
+  unitPrice        Int
+  priceMode        PriceMode
+  countsAsDishes   Int             @default(1)
+  categoryKind     CategoryKind    @default(FOOD)
+  categoryId       String?
+  note             String?
+  status           OrderItemStatus @default(PENDING)
+  kdsStationId     String?
+  startedAt        DateTime?
+  readyAt          DateTime?
+  servedAt         DateTime?
+  cancelledAt      DateTime?
+  cancelledByStaffId String?
+  order            Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product          Product         @relation(fields: [productId], references: [id])
+  kdsStation       KdsStation?     @relation(fields: [kdsStationId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([kdsStationId, status])
+}
+
+model ExtraCharge {
+  id        String       @id @default(cuid())
+  sessionId String
+  label     String
+  amount    Int
+  qty       Int          @default(1)
+  productId String?
+  staffId   String?
+  voidedAt  DateTime?
+  createdAt DateTime     @default(now())
+  session   TableSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+enum DiscountType {
+  PERCENT
+  AMOUNT
+}
+
+model Discount {
+  id        String       @id @default(cuid())
+  sessionId String
+  type      DiscountType
+  value     Int
+  reason    String
+  staffId   String?
+  createdAt DateTime     @default(now())
+  session   TableSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  OTHER
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  sessionId String
+  amount    Int
+  method    PaymentMethod
+  staffId   String?
+  paidAt    DateTime      @default(now())
+  session   TableSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+enum WaiterCallReason {
+  HELP
+  DRINKS
+  BILL
+  OTHER
+}
+
+enum WaiterCallStatus {
+  PENDING
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+model WaiterCall {
+  id               String           @id @default(cuid())
+  restaurantId     String
+  sessionId        String
+  reason           WaiterCallReason
+  message          String?
+  status           WaiterCallStatus @default(PENDING)
+  createdAt        DateTime         @default(now())
+  resolvedAt       DateTime?
+  resolvedByStaffId String?
+  restaurant       Restaurant       @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  session          TableSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, status])
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  restaurantId   String?
+  sessionId      String?
+  /// "user:<id>" | "staff:<id>" | "device:<id>" | "guest:<id>" | "system"
+  actor          String
+  actorName      String?
+  action         String
+  entity         String
+  entityId       String?
+  data           Json?
+  ip             String?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([sessionId])
+  @@index([restaurantId, action, createdAt])
+}
+
+// ───────────────────────────── Printing ─────────────────────────────
+
+enum AgentStatus {
+  ONLINE
+  OFFLINE
+}
+
+model PrintAgent {
+  id           String      @id @default(cuid())
+  restaurantId String
+  name         String
+  tokenHash    String      @unique
+  status       AgentStatus @default(OFFLINE)
+  lastSeenAt   DateTime?
+  version      String?
+  hostInfo     Json?
+  /// Last discovery scan result
+  discovered   Json?
+  revokedAt    DateTime?
+  createdAt    DateTime    @default(now())
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  printers     Printer[]
+}
+
+enum PrinterConnection {
+  AGENT_NETWORK
+  AGENT_USB
+  STAR_CLOUDPRNT
+  EPSON_SDP
+}
+
+model Printer {
+  id           String            @id @default(cuid())
+  restaurantId String
+  name         String
+  connection   PrinterConnection
+  printAgentId String?
+  host         String?
+  port         Int               @default(9100)
+  usbId        String?
+  deviceKey    String?           @unique
+  paperWidth   Int               @default(80)
+  charset      String            @default("CP858")
+  copies       Int               @default(1)
+  cutPaper     Boolean           @default(true)
+  beep         Boolean           @default(false)
+  largeNumbers Boolean           @default(true)
+  active       Boolean           @default(true)
+  isDefault    Boolean           @default(false)
+  lastSeenAt   DateTime?
+  createdAt    DateTime          @default(now())
+  restaurant   Restaurant        @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  printAgent   PrintAgent?       @relation(fields: [printAgentId], references: [id], onDelete: SetNull)
+  routes       PrintRoute[]
+  jobs         PrintJob[]
+}
+
+enum PrintDocType {
+  KITCHEN_TICKET
+  BILL
+  DRINKS
+  TEST
+}
+
+model PrintRoute {
+  id           String       @id @default(cuid())
+  restaurantId String
+  printerId    String
+  kdsStationId String?
+  categoryId   String?
+  docType      PrintDocType
+  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  printer      Printer      @relation(fields: [printerId], references: [id], onDelete: Cascade)
+  kdsStation   KdsStation?  @relation(fields: [kdsStationId], references: [id], onDelete: Cascade)
+  category     Category?    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+}
+
+enum PrintJobStatus {
+  QUEUED
+  SENT
+  PRINTED
+  FAILED
+}
+
+model PrintJob {
+  id                 String         @id @default(cuid())
+  restaurantId       String
+  printerId          String
+  orderId            String?
+  sessionId          String?
+  docType            PrintDocType
+  /// Idempotency key: e.g. "order:<id>:printer:<id>" — a round is never printed twice by a retry
+  dedupeKey          String         @unique
+  /// { escpos: base64, text: string, starLine?: base64 }
+  payload            Json
+  status             PrintJobStatus @default(QUEUED)
+  attempts           Int            @default(0)
+  nextAttemptAt      DateTime       @default(now())
+  error              String?
+  createdAt          DateTime       @default(now())
+  sentAt             DateTime?
+  printedAt          DateTime?
+  requestedByStaffId String?
+  reprintOfId        String?
+  restaurant         Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  printer            Printer        @relation(fields: [printerId], references: [id], onDelete: Cascade)
+  order              Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  session            TableSession?  @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@index([printerId, status])
+  @@index([restaurantId, createdAt])
+}
+
+// ───────────────────────────── Reporting ─────────────────────────────
+
+/// Daily summary per restaurant (refreshed on session close + nightly)
+model DailyStat {
+  restaurantId String
+  date         String // YYYY-MM-DD local
+  sessions     Int        @default(0)
+  adults       Int        @default(0)
+  children     Int        @default(0)
+  infants      Int        @default(0)
+  revenue      Int        @default(0)
+  supplements  Int        @default(0)
+  drinks       Int        @default(0)
+  dishes       Int        @default(0)
+  rounds       Int        @default(0)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@id([restaurantId, date])
+}
+
+// Guest PIN attempts are rate-limited in Redis; staff inactivity sessions live here.
+model StaffSession {
+  id           String   @id @default(cuid())
+  tokenHash    String   @unique
+  staffId      String
+  restaurantId String
+  deviceId     String?
+  createdAt    DateTime @default(now())
+  lastActiveAt DateTime @default(now())
+  endedAt      DateTime?
+
+  @@index([staffId])
+}

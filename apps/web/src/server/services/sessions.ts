@@ -515,7 +515,7 @@ export async function sessionState(sessionId: string, opts: { includePin?: boole
       maxDevices: s.maxDevices,
       notes: s.notes,
     },
-    restaurant: { id: s.restaurant.id, name: s.restaurant.name, slug: s.restaurant.slug, logoUrl: s.restaurant.logoUrl, brandColor: s.restaurant.brandColor, currency: s.restaurant.currency, timezone: s.restaurant.timezone },
+    restaurant: { id: s.restaurant.id, name: s.restaurant.name, slug: s.restaurant.slug, logoUrl: s.restaurant.logoUrl, brandColor: s.restaurant.brandColor, currency: s.restaurant.currency, timezone: s.restaurant.timezone, orderByNumber: parseSettings(s.restaurant.settings).orderByNumber },
     rules: {
       maxDishesPerPersonPerRound: menu.rules.maxDishesPerPersonPerRound,
       roundIntervalMinutes: menu.rules.roundIntervalMinutes,

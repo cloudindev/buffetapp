@@ -100,6 +100,10 @@
     "wasteTitle": "Gegen Verschwendung",
     "maxDevices": "An diesem Tisch sind bereits die maximal zulässigen Geräte verbunden. Bitte frag das Servicepersonal.",
     "wifiRequired": "Verbinde dich mit dem WLAN des Restaurants, um dem Tisch beizutreten.",
-    "joinPageTitle": "Dem Tisch beitreten"
+    "joinPageTitle": "Dem Tisch beitreten",
+    "rotate": {
+      "title": "Tablet drehen",
+      "body": "Die Speisekarte funktioniert im Querformat. Halte das Tablet quer, um fortzufahren."
+    }
   }
 }

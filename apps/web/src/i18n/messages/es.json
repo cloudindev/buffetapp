@@ -100,6 +100,10 @@
     "wasteTitle": "Contra el desperdicio",
     "maxDevices": "Esta mesa ya tiene el máximo de dispositivos conectados. Pide ayuda al camarero.",
     "wifiRequired": "Conéctate al wifi del restaurante para unirte a la mesa.",
-    "joinPageTitle": "Unirse a la mesa"
+    "joinPageTitle": "Unirse a la mesa",
+    "rotate": {
+      "title": "Gira la tablet",
+      "body": "La carta se usa en horizontal. Pon la tablet apaisada para seguir."
+    }
   }
 }

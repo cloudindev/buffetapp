@@ -17,6 +17,8 @@ export const restaurantSettingsSchema = z.object({
   posWebhookSecret: z.string().default(""),
   defaultLocale: z.enum(LOCALES).default("es"),
   heightHelp: z.boolean().default(true),
+  /** Diners can add dishes by typing their menu number (# button). */
+  orderByNumber: z.boolean().default(true),
 });
 
 export type RestaurantSettings = z.infer<typeof restaurantSettingsSchema>;

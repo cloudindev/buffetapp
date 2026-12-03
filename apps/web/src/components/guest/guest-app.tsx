@@ -18,7 +18,9 @@ import { cn } from "@/lib/utils";
 import type { GuestCatalog, GuestProduct } from "@/server/services/catalog";
 import { guestCallWaiter, guestCart, guestCatalog, guestRequestBill, guestSendRound, guestState, setLocale, type GuestStateData } from "@/server/actions/guest";
 import { ProductCard } from "./product-card";
+import { BlurImage } from "./blur-image";
 import { ProductSheet } from "./product-sheet";
+import { LandscapeGuard } from "./landscape-guard";
 import { NumberPad } from "./numpad";
 import { ProgressRing } from "./progress-ring";
 import { useOutbox } from "./outbox";
@@ -65,11 +67,16 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
   const [nowMs, setNowMs] = useState(() => Date.now());
   const sections = useRef<Record<string, HTMLElement | null>>({});
   const scroller = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLElement>(null);
+  const chips = useRef<HTMLDivElement>(null);
+  /** Cart writes in flight: server snapshots are ignored meanwhile so they don't undo the optimistic cart. */
+  const pending = useRef(0);
+  const [flash, setFlash] = useState<{ productId: string; key: number } | null>(null);
 
   // ── data ────────────────────────────────────────────────────────────────
   const load = useCallback(async () => {
     const r = await guestState({ sessionId });
-    if (r.ok) {
+    if (r.ok && pending.current === 0) {
       setState(r.data);
       setOffset(new Date(r.data.serverTime).getTime() - Date.now());
     }
@@ -83,7 +90,11 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
     [`session:${sessionId}`, `menu:${restaurantId}`],
     (e) => {
       if (e.type === "ping" || e.type === "hello") return;
-      if (e.type === "menu.changed") return void loadCatalog();
+      if (e.type === "menu.changed") {
+        // Menu or restaurant settings (e.g. order by number) changed in the panel.
+        loadCatalog();
+        return void load();
+      }
       if (e.type === "order.updated") chime("order");
       load();
     },
@@ -162,20 +173,46 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
   const blocked = secondsLeft > 0 || r.waitingService || (state.rules.maxRounds != null && r.countingRoundsSent >= state.rules.maxRounds);
   const canSend = cartItems > 0 && !limitExceeded && !quotaExceeded && !blocked && state.session.status === "OPEN";
 
-  // scroll-spy
+  // scroll-spy: the active category is the last one whose title has passed the top third of the
+  // list; at the very end of the list, the last category (short ones never get that high).
   useEffect(() => {
     const root = scroller.current;
     if (!root || view !== "menu") return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (top) setActiveCat(top.target.getAttribute("data-cat"));
-      },
-      { root, rootMargin: "0px 0px -70% 0px" },
-    );
-    Object.values(sections.current).forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const ids = visibleCats.map((c) => c.id);
+      if (!ids.length) return;
+      const atEnd = root.scrollTop > 0 && root.scrollTop + root.clientHeight >= root.scrollHeight - 4;
+      const line = root.getBoundingClientRect().top + root.clientHeight * 0.3;
+      let current = ids[0]!;
+      for (const id of ids) if ((sections.current[id]?.getBoundingClientRect().top ?? Infinity) <= line) current = id;
+      setActiveCat(atEnd ? ids.at(-1)! : current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    root.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      root.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, [visibleCats, view]);
+
+  // Keep the active category visible in the side rail (tablet) and the chip bar (phone) while the
+  // dishes scroll, with the next category peeking, so the rail follows the list.
+  useEffect(() => {
+    if (!activeCat) return;
+    for (const [box, vertical] of [[rail.current, true], [chips.current, false]] as const) {
+      const el = box?.querySelector<HTMLElement>(`[data-cat-btn="${CSS.escape(activeCat)}"]`);
+      if (!box || !el || !box.offsetParent) continue;
+      const b = box.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const [start, end, bStart, bEnd, size] = vertical ? [r.top, r.bottom, b.top, b.bottom, r.height] : [r.left, r.right, b.left, b.right, r.width];
+      const delta = start < bStart + size ? start - bStart - size : end > bEnd - size ? end - bEnd + size : 0;
+      if (delta) box.scrollBy({ [vertical ? "top" : "left"]: delta, behavior: "smooth" });
+    }
+  }, [activeCat]);
 
   const jumpTo = (id: string) => {
     setActiveCat(id);
@@ -183,22 +220,39 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
   };
 
   // ── actions ─────────────────────────────────────────────────────────────
-  const add = async (p: GuestProduct, qty = 1, note: string | null = null) => {
-    if (p.soldOut) return;
-    const res = await outbox.run({ kind: "cart", op: { op: "add", productId: p.id, qty, note } }, () => guestCart(sessionId, { op: "add", productId: p.id, qty, note }));
-    if (res === "queued") toast(t("queued"), { icon: "📶" });
-    else if (!res.ok) toast.error(res.error);
-    else {
-      toast.success(t("added", { qty, name: p.name }), { duration: 1500 });
-      navigator.vibrate?.(20);
-      load();
+  /** Runs a cart write and reloads the real state once no other write is in flight. */
+  const cartWrite = async (write: () => Promise<"queued" | { ok: boolean; error?: string }>) => {
+    pending.current++;
+    let queued = false;
+    try {
+      const res = await write();
+      if (res === "queued") {
+        queued = true;
+        toast(t("queued"), { icon: "📶" });
+      } else if (!res.ok) toast.error(res.error);
+    } finally {
+      pending.current--;
+      if (pending.current === 0 && !queued) load();
     }
   };
-  const setQty = async (cartItemId: string, qty: number) => {
-    const res = await guestCart(sessionId, { op: "qty", cartItemId, qty });
-    if (!res.ok) toast.error(res.error);
-    load();
+  // Added dishes show up in the table order at once (with a flash), the server confirms behind.
+  const add = async (p: GuestProduct, qty = 1, note: string | null = null) => {
+    if (p.soldOut) return;
+    setState((s) => optimisticAdd(s, p, qty, note?.trim() || null));
+    setFlash((f) => ({ productId: p.id, key: (f?.key ?? 0) + 1 }));
+    navigator.vibrate?.(20);
+    await cartWrite(() => outbox.run({ kind: "cart", op: { op: "add", productId: p.id, qty, note } }, () => guestCart(sessionId, { op: "add", productId: p.id, qty, note })));
   };
+  const setQty = async (cartItemId: string, qty: number) => {
+    if (cartItemId.startsWith("tmp-")) return; // not saved yet
+    setState((s) => optimisticQty(s, catalog, cartItemId, qty));
+    await cartWrite(() => guestCart(sessionId, { op: "qty", cartItemId, qty }));
+  };
+  useEffect(() => {
+    if (!flash) return;
+    const tm = setTimeout(() => setFlash(null), 1200);
+    return () => clearTimeout(tm);
+  }, [flash]);
   const send = () =>
     startSend(async () => {
       const res = await outbox.run({ kind: "send" }, () => guestSendRound({ sessionId }));
@@ -237,11 +291,12 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
   }
 
   const cartPanel = (
-    <CartPanel state={state} catalog={catalog} canSend={canSend} sending={sending} blocked={blocked} secondsLeft={secondsLeft} limitExceeded={limitExceeded} quotaExceeded={quotaExceeded} onQty={setQty} onSend={send} onClear={async () => { await guestCart(sessionId, { op: "clear" }); load(); }} />
+    <CartPanel state={state} catalog={catalog} flash={flash} canSend={canSend} sending={sending} blocked={blocked} secondsLeft={secondsLeft} limitExceeded={limitExceeded} quotaExceeded={quotaExceeded} onQty={setQty} onSend={send} onClear={async () => { await guestCart(sessionId, { op: "clear" }); load(); }} />
   );
 
   return (
     <div className={cn("flex h-dvh flex-col overflow-hidden", kiosk && "kiosk-mode")}>
+      <LandscapeGuard />
       {/* ── header ─────────────────────────────────────────────── */}
       <header className="z-20 flex items-center gap-3 border-b border-border bg-surface/95 px-3 py-2 backdrop-blur md:px-5 md:py-3">
         {brandSlot}
@@ -291,12 +346,12 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
         <span className="tabular font-medium">{secondsLeft > 0 ? t("nextRoundIn", { time: formatCountdown(secondsLeft) }) : r.waitingService ? t("waitingService") : t("canOrder")}</span>
       </div>
 
-      <div className={cn("flex min-h-0 flex-1", kiosk ? "" : "lg:grid lg:grid-cols-[200px_1fr_360px]")}>
+      <div className={cn("flex min-h-0 flex-1", kiosk ? "" : "lg:grid lg:grid-cols-[200px_1fr_360px] lg:grid-rows-[minmax(0,1fr)]")}>
         {/* ── category rail (tablet) ─────────────────────────── */}
-        <nav className={cn("hidden shrink-0 flex-col gap-1 overflow-y-auto border-r border-border p-3 scrollbar-none", kiosk ? "flex w-52" : "lg:flex")} aria-label="Categorías">
+        <nav ref={rail} className={cn("hidden shrink-0 flex-col gap-1 overflow-y-auto border-r border-border p-3 scrollbar-none", kiosk ? "flex w-52" : "lg:flex")} aria-label="Categorías">
           {view === "menu" &&
             visibleCats.map((c) => (
-              <button key={c.id} type="button" onClick={() => jumpTo(c.id)} className={cn("press flex items-center gap-2 rounded-xl px-3 py-3 text-left text-[0.95rem]", activeCat === c.id ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-surface-2")}>
+              <button key={c.id} type="button" data-cat-btn={c.id} onClick={() => jumpTo(c.id)} className={cn("press flex items-center gap-2 rounded-xl px-3 py-3 text-left text-[0.95rem]", activeCat === c.id ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-surface-2")}>
                 <CategoryIcon iconName={c.icon} className="size-5 shrink-0" />
                 <span className="line-clamp-2">{c.name}</span>
               </button>
@@ -316,15 +371,15 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
                 <Input className="h-11 pl-9" placeholder={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} inputMode="search" data-testid="guest-search" />
                 {query && <button type="button" aria-label={t("close")} className="absolute top-1/2 right-2 -translate-y-1/2 p-1 text-muted" onClick={() => setQuery("")}><X className="size-4" /></button>}
               </div>
-              <Button variant="secondary" size="lg" onClick={() => setNumpad(true)} data-testid="open-numpad"><Hash />{kiosk && <span className="hidden md:inline">{t("byNumber")}</span>}</Button>
+              {state.restaurant.orderByNumber && <Button variant="secondary" size="lg" onClick={() => setNumpad(true)} data-testid="open-numpad"><Hash />{kiosk && <span className="hidden md:inline">{t("byNumber")}</span>}</Button>}
               <Button variant={excluded.length ? "primary" : "secondary"} size="lg" onClick={() => setFilterOpen(true)} aria-label={t("allergenFilter")}><Filter />{excluded.length > 0 && <span className="tabular">{excluded.length}</span>}</Button>
             </div>
           )}
           {/* mobile category chips */}
           {view === "menu" && !kiosk && (
-            <div className="flex gap-2 overflow-x-auto border-b border-border px-3 py-2 scrollbar-none lg:hidden">
+            <div ref={chips} className="flex gap-2 overflow-x-auto border-b border-border px-3 py-2 scrollbar-none lg:hidden">
               {visibleCats.map((c) => (
-                <button key={c.id} type="button" onClick={() => jumpTo(c.id)} className={cn("press h-9 shrink-0 rounded-full px-3 text-sm", activeCat === c.id ? "bg-text text-bg" : "bg-surface-2 text-muted")}>
+                <button key={c.id} type="button" data-cat-btn={c.id} onClick={() => jumpTo(c.id)} className={cn("press h-9 shrink-0 rounded-full px-3 text-sm", activeCat === c.id ? "bg-text text-bg" : "bg-surface-2 text-muted")}>
                   <CategoryIcon iconName={c.icon} className="mr-1 inline size-4 align-[-2px]" />{c.name}
                 </button>
               ))}
@@ -364,7 +419,7 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
             <Button variant={view === "bill" ? "primary" : "secondary"} size="icon-lg" aria-label={t("bill")} onClick={() => setView(view === "bill" ? "menu" : "bill")}><Receipt /></Button>
             <Button size="xl" className="min-w-0 flex-1 justify-between px-5" onClick={() => setCartOpen(true)} data-testid="open-cart">
               <span className="flex min-w-0 items-center gap-2"><ChevronUp /><span className="truncate">{t("cart")}</span></span>
-              <span className="tabular rounded-full bg-accent-fg/15 px-2.5 py-0.5">{cartItems}</span>
+              <span key={flash?.key} className={cn("tabular rounded-full bg-accent-fg/15 px-2.5 py-0.5", flash && "animate-cart-pop")}>{cartItems}</span>
             </Button>
           </div>
         </div>
@@ -482,11 +537,33 @@ function LocaleMenu({ locales, current, onChange }: { locales: string[]; current
   );
 }
 
-function CartPanel({ state, catalog, canSend, sending, blocked, secondsLeft, limitExceeded, quotaExceeded, onQty, onSend, onClear }: { state: GuestStateData; catalog: GuestCatalog; canSend: boolean; sending: boolean; blocked: boolean; secondsLeft: number; limitExceeded: boolean; quotaExceeded: boolean; onQty: (id: string, qty: number) => void; onSend: () => void; onClear: () => void }) {
+type CartLine = GuestStateData["cart"][number];
+
+function optimisticAdd(s: GuestStateData, p: GuestProduct, qty: number, note: string | null): GuestStateData {
+  // Same merge rule as the server: my line of the same product and note grows.
+  const i = s.cart.findIndex((c) => c.mine && c.productId === p.id && (c.note ?? null) === note);
+  const line: CartLine = { id: `tmp-${p.id}-${Date.now()}`, productId: p.id, qty, note, mine: true, addedBy: s.me ? { id: s.me.id, nickname: s.me.nickname, emoji: s.me.emoji, kind: s.me.kind } : null };
+  const cart = i >= 0 ? s.cart.map((c, j) => (j === i ? { ...c, qty: c.qty + qty } : c)) : [...s.cart, line];
+  return { ...s, cart, round: { ...s.round, dishesInCart: s.round.dishesInCart + (p.countsForLimit ? p.countsAsDishes * qty : 0) } };
+}
+
+function optimisticQty(s: GuestStateData, catalog: GuestCatalog, cartItemId: string, qty: number): GuestStateData {
+  const c = s.cart.find((x) => x.id === cartItemId);
+  if (!c) return s;
+  const p = catalog.products[c.productId];
+  const cart = qty <= 0 ? s.cart.filter((x) => x.id !== cartItemId) : s.cart.map((x) => (x.id === cartItemId ? { ...x, qty } : x));
+  return { ...s, cart, round: { ...s.round, dishesInCart: s.round.dishesInCart + (p?.countsForLimit ? p.countsAsDishes * (Math.max(0, qty) - c.qty) : 0) } };
+}
+
+function CartPanel({ state, catalog, flash, canSend, sending, blocked, secondsLeft, limitExceeded, quotaExceeded, onQty, onSend, onClear }: { state: GuestStateData; catalog: GuestCatalog; flash: { productId: string; key: number } | null; canSend: boolean; sending: boolean; blocked: boolean; secondsLeft: number; limitExceeded: boolean; quotaExceeded: boolean; onQty: (id: string, qty: number) => void; onSend: () => void; onClear: () => void }) {
   const t = useTranslations("guest");
   const r = state.round;
   const dishes = r.dishesInCart;
   const items = state.cart.reduce((s, c) => s + c.qty, 0);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (flash) list.current?.querySelector("[data-flash]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [flash]);
   const extra = state.cart.reduce((s, c) => {
     const o = catalog.products[c.productId]?.offer;
     return s + (o && o.priceMode !== "INCLUDED" ? o.unitPrice * c.qty : 0);
@@ -497,16 +574,27 @@ function CartPanel({ state, catalog, canSend, sending, blocked, secondsLeft, lim
         <h2 className="font-display text-xl">{t("cart")}</h2>
         {items > 0 && <Button variant="ghost" size="sm" onClick={onClear}><Trash2 className="size-4" />{t("clear")}</Button>}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-5" data-testid="cart">
+      <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-5" data-testid="cart">
         {state.cart.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-muted"><UtensilsCrossed className="size-8 text-subtle" />{t("cartEmpty")}</div>
         ) : (
           <ul className="divide-y divide-border">
             {state.cart.map((c) => {
               const p = catalog.products[c.productId];
+              const img = p?.images?.thumb ?? p?.images?.card ?? p?.imageUrl;
+              const flashing = !!flash && c.mine && c.productId === flash.productId;
               return (
-                <li key={c.id} className="flex items-center gap-3 py-3" data-testid="cart-line">
-                  <span className="text-xl" title={c.addedBy?.nickname ?? ""}>{c.addedBy?.emoji ?? "•"}</span>
+                // My lines keep their key while the temporary id becomes the real one (no second flash).
+                <li key={c.mine ? `mine:${c.productId}:${c.note ?? ""}` : c.id} className="relative -mx-2 flex items-center gap-3 rounded-xl px-2 py-3" data-testid="cart-line" data-flash={flashing || undefined}>
+                  {flashing && <span key={flash.key} className="pointer-events-none absolute inset-0 rounded-xl animate-cart-flash" aria-hidden />}
+                  <div className="relative shrink-0" title={c.addedBy?.nickname ?? ""}>
+                    {img ? (
+                      <BlurImage src={img} blurhash={p?.blurhash} alt="" className="size-12 rounded-lg" />
+                    ) : (
+                      <span className="grid size-12 place-items-center rounded-lg bg-surface-2 text-xl">{c.addedBy?.emoji ?? "•"}</span>
+                    )}
+                    {img && c.addedBy?.emoji && <span className="absolute -right-1.5 -bottom-1.5 grid size-6 place-items-center rounded-full bg-surface text-sm shadow">{c.addedBy.emoji}</span>}
+                  </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{p?.number != null && <b className="mr-1 text-accent">{p.number}</b>}{p?.name ?? "—"}</p>
                     <p className="truncate text-xs text-muted">{c.mine ? t("you") : c.addedBy?.nickname}{c.note ? ` · “${c.note}”` : ""}{p?.offer && p.offer.priceMode !== "INCLUDED" ? ` · ${formatMoney(p.offer.unitPrice * c.qty)}` : ""}</p>

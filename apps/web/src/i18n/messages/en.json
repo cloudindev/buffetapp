@@ -100,6 +100,10 @@
     "wasteTitle": "Against food waste",
     "maxDevices": "This table already has the maximum number of connected devices. Ask the waiter for help.",
     "wifiRequired": "Connect to the restaurant's wifi to join the table.",
-    "joinPageTitle": "Join the table"
+    "joinPageTitle": "Join the table",
+    "rotate": {
+      "title": "Turn the tablet",
+      "body": "The menu works in landscape. Hold the tablet sideways to continue."
+    }
   }
 }

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Lock, RefreshCw, Unlink, LogOut, Maximize, Plus } from "lucide-react";
 import { GuestApp } from "@/components/guest/guest-app";
+import { lockLandscape } from "@/components/guest/landscape-guard";
 import { PoweredBy } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -96,7 +97,7 @@ export function KioskClient({ device, restaurant, idleSeconds, heightHelp, sessi
 
   const goFullscreen = () => {
     unlockAudio();
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().then(lockLandscape, () => {});
   };
 
   const logo = restaurant.logoUrl ? (

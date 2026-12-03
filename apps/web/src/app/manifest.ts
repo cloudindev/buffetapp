@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/kiosk",
     scope: "/",
     display: "fullscreen",
-    orientation: "any",
+    orientation: "landscape",
     background_color: "#0B0B0E",
     theme_color: "#0B0B0E",
     lang: "es",

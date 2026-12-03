@@ -163,3 +163,29 @@
 @utility animate-pulse-ring {
   animation: pulse-ring 1.4s ease-out infinite;
 }
+/* A dish just added to the table order: the line glows and the counter pops. */
+@keyframes cart-flash {
+  0% { background-color: color-mix(in oklab, var(--accent) 38%, transparent); box-shadow: 0 0 0 2px var(--accent); }
+  100% { background-color: transparent; box-shadow: 0 0 0 2px transparent; }
+}
+@keyframes cart-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@utility animate-cart-flash {
+  animation: cart-flash 1.1s ease-out both;
+}
+@utility animate-cart-pop {
+  animation: cart-pop 0.35s ease-out;
+}
+
+/* Diner menu on tablets is landscape-only: overlay shown on portrait touch screens ≥ 600px wide (not phones). */
+.landscape-guard {
+  display: none;
+}
+@media (orientation: portrait) and (pointer: coarse) and (min-width: 600px) {
+  .landscape-guard {
+    display: flex;
+  }
+}

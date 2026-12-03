@@ -100,6 +100,10 @@
     "wasteTitle": "Contre le gaspillage",
     "maxDevices": "Cette table a déjà le nombre maximum d'appareils connectés. Demandez de l'aide au serveur.",
     "wifiRequired": "Connectez-vous au wifi du restaurant pour rejoindre la table.",
-    "joinPageTitle": "Rejoindre la table"
+    "joinPageTitle": "Rejoindre la table",
+    "rotate": {
+      "title": "Tournez la tablette",
+      "body": "La carte s'utilise à l'horizontale. Tenez la tablette en mode paysage pour continuer."
+    }
   }
 }

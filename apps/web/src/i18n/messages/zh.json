@@ -100,6 +100,10 @@
     "wasteTitle": "反对食物浪费",
     "maxDevices": "本桌已连接的设备数量已达上限，请向服务员寻求帮助。",
     "wifiRequired": "请连接餐厅的 Wi-Fi 后再加入餐桌。",
-    "joinPageTitle": "加入餐桌"
+    "joinPageTitle": "加入餐桌",
+    "rotate": {
+      "title": "请横置平板",
+      "body": "菜单需横屏使用。请将平板横过来继续。"
+    }
   }
 }

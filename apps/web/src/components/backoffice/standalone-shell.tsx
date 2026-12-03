@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, CreditCard, Store, UserRound } from "lucide-react";
-import { BrandLogo } from "@/components/brand";
+import { BrandLogo, BrandMark } from "@/components/brand";
 import { cn, initials } from "@/lib/utils";
 
 type Role = "OWNER" | "ADMIN" | "MANAGER" | null;
@@ -23,10 +23,8 @@ export function StandaloneShell({ user, role, children }: { user: { name: string
       <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 sm:px-6">
           <Link href="/app" className="flex shrink-0 items-center gap-2" aria-label="BuffetApp · volver al panel">
-            <BrandLogo className="size-7" />
-            <span className="font-display hidden text-lg sm:inline">
-              Buffet<span className="text-accent">App</span>
-            </span>
+            <BrandLogo className="size-7 sm:hidden" />
+            <BrandMark className="hidden h-7 sm:block" />
           </Link>
           <nav aria-label="Cuenta" className="scrollbar-none flex min-w-0 flex-1 items-center justify-center gap-1 overflow-x-auto">
             {links.map(({ href, label, icon: Icon }) => {

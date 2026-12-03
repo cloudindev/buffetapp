@@ -13,7 +13,7 @@ Font.registerHyphenationCallback((word) => [word]);
 const INK = "#17130B";
 const MUTED = "#5f5a52";
 const LINE = "#d9d2c3";
-const GOLD = "#B8914F";
+const BRAND = "#FFB4AA";
 const MARK_BG = "#F1E6CF";
 const CAT_BG = "#F4F0E8";
 
@@ -27,7 +27,7 @@ const s = StyleSheet.create({
   brand: { fontFamily: "Times-Bold", fontSize: 20 },
   title: { fontSize: 10, color: MUTED, marginTop: 2 },
   meta: { fontSize: 8, color: MUTED, textAlign: "right" },
-  rule: { height: 1.2, backgroundColor: GOLD, marginBottom: 8 },
+  rule: { height: 1.2, backgroundColor: BRAND, marginBottom: 8 },
   row: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: LINE, minHeight: 15, alignItems: "stretch" },
   headRow: { flexDirection: "row", borderTopWidth: 0.8, borderBottomWidth: 0.8, borderColor: INK, backgroundColor: "#ffffff" },
   num: { width: W_NUM, paddingHorizontal: 3, paddingVertical: 3.5, textAlign: "right", color: MUTED },

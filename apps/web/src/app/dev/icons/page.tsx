@@ -52,7 +52,7 @@ const SIZES: readonly BadgeSize[] = ["sm", "md", "lg"];
 const RAW_SIZES = [20, 24, 48] as const;
 
 function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#D8B67A]">{children}</h2>;
+  return <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-accent">{children}</h2>;
 }
 
 export default function DevIconsPage() {

@@ -139,9 +139,9 @@ export const DAY_SHORT = ["D", "L", "M", "X", "J", "V", "S"] as const;
 export const DAY_ABBR = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"] as const;
 export const DAY_NAME = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"] as const;
 
-export const MENU_COLORS = ["#D8B67A", "#7AA7FF", "#5BD69A", "#F06A6A", "#F2B84B", "#C38CFF", "#4FD1C5", "#FF8FB1"];
+export const MENU_COLORS = ["#FFB4AA", "#7AA7FF", "#5BD69A", "#F06A6A", "#F2B84B", "#C38CFF", "#4FD1C5", "#FF8FB1"];
 
 /** Distinct hues for price-rule blocks in the weekly calendar. */
-export const RULE_COLORS = ["#D8B67A", "#7AA7FF", "#5BD69A", "#C38CFF", "#F2B84B", "#4FD1C5", "#FF8FB1", "#F06A6A"];
+export const RULE_COLORS = ["#FFB4AA", "#7AA7FF", "#5BD69A", "#C38CFF", "#F2B84B", "#4FD1C5", "#FF8FB1", "#F06A6A"];
 
 export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$|^24:00$/;

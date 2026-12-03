@@ -11,8 +11,8 @@ import { SaveIndicator, useAutosave } from "./autosave";
 import { Section, type RestaurantData } from "./shared";
 import { removeBrandImage, saveBrand, uploadBrandImage } from "./actions";
 
-const PRESETS = ["#D8B67A", "#E4572E", "#F2B84B", "#5BD69A", "#4FB6C9", "#7AA7FF", "#C084FC", "#F06A6A"];
-const DEFAULT_COLOR = "#D8B67A";
+const PRESETS = ["#FFB4AA", "#E4572E", "#F2B84B", "#5BD69A", "#4FB6C9", "#7AA7FF", "#C084FC", "#F06A6A"];
+const DEFAULT_COLOR = "#FFB4AA";
 
 export function BrandTab({ r }: { r: RestaurantData }) {
   const [form, setForm] = useState({ name: r.name, address: r.address, brandColor: r.brandColor });

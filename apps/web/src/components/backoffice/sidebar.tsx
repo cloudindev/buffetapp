@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronsUpDown, CreditCard, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search, Store, ExternalLink, ShieldCheck } from "lucide-react";
-import { BrandLogo } from "@/components/brand";
+import { BrandLogo, BrandMark } from "@/components/brand";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
 import { cn, initials } from "@/lib/utils";
@@ -39,8 +39,7 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
     <div className="flex h-full flex-col gap-2 p-3">
       <div className="flex items-center justify-between gap-2 px-1 py-1">
         <Link href={`${base}/dashboard`} className="flex items-center gap-2 overflow-hidden" aria-label="BuffetApp">
-          <BrandLogo className="size-7 shrink-0" />
-          {!collapsed && <span className="font-display truncate text-lg">Buffet<span className="text-accent">App</span></span>}
+          {collapsed ? <BrandLogo className="size-7 shrink-0" /> : <BrandMark className="h-7 shrink-0" />}
         </Link>
         <button onClick={toggle} className="hidden size-8 place-items-center rounded-lg text-subtle hover:bg-surface-2 hover:text-text md:grid" aria-label={collapsed ? "Expandir menú" : "Contraer menú"}>
           {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}

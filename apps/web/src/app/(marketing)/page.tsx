@@ -59,30 +59,26 @@ export default function LandingPage() {
     <>
       {/* Hero */}
       <section className="relative isolate overflow-hidden">
-        <Image src="/marketing/hero-sushi.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover object-[75%_center] opacity-90" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-bg via-bg/75 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-bg to-transparent" />
-        <div className="mx-auto flex min-h-[78dvh] max-w-6xl flex-col justify-center px-5 py-24">
-          <span className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
-            <Sparkles className="size-3.5" /> Para buffets libres y restaurantes de menú
-          </span>
-          <h1 className="font-display max-w-2xl text-5xl leading-[1.05] md:text-7xl">
-            Rondas sin papel.
-            <br />
-            <span className="text-accent">Cocina sin esperas.</span>
+        {/* Photo on the right, untouched except a fade on its left edge (under the copy) and bottom. On phones it sits above the copy. */}
+        <div className="relative aspect-[16/10] w-full [mask-image:linear-gradient(to_bottom,transparent,black_30%)] md:absolute md:inset-y-0 md:right-0 md:-z-10 md:aspect-auto md:w-[62%] md:[mask-image:linear-gradient(to_right,transparent,black_38%),linear-gradient(to_top,transparent,black_22%)] md:[mask-composite:intersect]">
+          <Image src="/marketing/hero-sushi.jpg" alt="Sushi de salmón con huevas, uramaki y nigiri" fill priority sizes="(min-width: 768px) 62vw, 100vw" className="object-cover object-[22%_center]" />
+        </div>
+        <div className="relative mx-auto flex max-w-6xl flex-col justify-center px-5 pt-4 pb-10 md:min-h-[78dvh] md:py-24">
+          <h1 className="font-display text-[clamp(1.6rem,6vw,3.75rem)] leading-[1.1] whitespace-nowrap">
+            <span className="block">Software gestión bufets</span>
+            <span className="block text-accent">Pedidos directos a cocina</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted">
             BuffetApp sustituye la carta en papel y la hoja de números por tablets en las mesas y el móvil de cada comensal. Pedidos por rondas con reglas claras, cocina en tiempo real, comandas impresas y caja.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/signup" className="press rounded-full bg-accent px-7 py-3.5 text-base font-semibold text-accent-fg">
-              Empieza gratis {TRIAL_DAYS} días
+              Pruébalo gratis
             </Link>
             <a href="#como-funciona" className="press rounded-full border border-border-strong px-7 py-3.5 text-base text-text hover:bg-surface-2">
               Ver cómo funciona
             </a>
           </div>
-          <p className="mt-4 text-sm text-subtle">Sin tarjeta · Sin permanencia · Configuración en una tarde</p>
         </div>
       </section>
 

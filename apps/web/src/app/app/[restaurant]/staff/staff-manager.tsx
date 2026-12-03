@@ -40,7 +40,7 @@ const ROLES: { id: StaffRoleT; text: string }[] = [
   { id: "MANAGER", text: "Todo, incluidos descuentos y anulaciones." },
 ];
 
-const COLORS = ["#D8B67A", "#7AA7FF", "#F2B84B", "#5BD69A", "#F06A6A", "#B98CFF", "#4FD1C5", "#F78FB3"];
+const COLORS = ["#FFB4AA", "#7AA7FF", "#F2B84B", "#5BD69A", "#F06A6A", "#B98CFF", "#4FD1C5", "#F78FB3"];
 
 type PinChoice = { mode: "auto"; length: 4 | 6 } | { mode: "manual"; pin: string };
 

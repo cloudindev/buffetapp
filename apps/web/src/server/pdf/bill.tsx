@@ -6,7 +6,7 @@ import { formatLocal } from "@/lib/time";
 import type { CashierBill } from "@/server/services/cashier";
 
 const mm = (v: number) => (v * 72) / 25.4;
-const GOLD = "#B8914F";
+const BRAND = "#FFB4AA";
 const INK = "#17130B";
 const MUTED = "#6b655b";
 
@@ -15,7 +15,7 @@ const s = StyleSheet.create({
   center: { alignItems: "center" },
   name: { fontFamily: "Times-Bold", fontSize: 16, textAlign: "center" },
   small: { fontSize: 7.5, color: MUTED, textAlign: "center" },
-  rule: { height: 0.8, backgroundColor: GOLD, marginVertical: mm(3) },
+  rule: { height: 0.8, backgroundColor: BRAND, marginVertical: mm(3) },
   dashed: { borderBottomWidth: 0.6, borderBottomColor: "#cfc8ba", borderStyle: "dashed", marginVertical: mm(2) },
   title: { fontFamily: "Helvetica-Bold", fontSize: 11, textAlign: "center", letterSpacing: 1 },
   meta: { flexDirection: "row", justifyContent: "space-between", marginTop: mm(1) },

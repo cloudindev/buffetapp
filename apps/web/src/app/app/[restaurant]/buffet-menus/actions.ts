@@ -52,7 +52,7 @@ export async function createMenu(input: z.input<typeof createInput>) {
         nameI18n: { es: d.name },
         type: d.type,
         excludeMixed: quota,
-        color: ["#D8B67A", "#7AA7FF", "#5BD69A", "#C38CFF", "#F2B84B", "#4FD1C5"][count % 6],
+        color: ["#FFB4AA", "#7AA7FF", "#5BD69A", "#C38CFF", "#F2B84B", "#4FD1C5"][count % 6],
         sortOrder: count,
         active: true,
         // Quota menus have no round limit/interval by default; quotas are configured afterwards.

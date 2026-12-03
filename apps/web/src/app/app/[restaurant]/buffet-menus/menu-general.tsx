@@ -87,7 +87,7 @@ export function GeneralTab({ menu, restaurantId, onDraft }: { menu: MenuDTO; res
             ))}
             <label className="relative grid size-9 cursor-pointer place-items-center overflow-hidden rounded-full border border-dashed border-border-strong text-xs text-muted" title="Otro color">
               +
-              <input type="color" className="absolute inset-0 cursor-pointer opacity-0" value={d.color ?? "#D8B67A"} onChange={(e) => set({ color: e.target.value.toUpperCase() })} aria-label="Elegir otro color" />
+              <input type="color" className="absolute inset-0 cursor-pointer opacity-0" value={d.color ?? "#FFB4AA"} onChange={(e) => set({ color: e.target.value.toUpperCase() })} aria-label="Elegir otro color" />
             </label>
           </div>
         </fieldset>

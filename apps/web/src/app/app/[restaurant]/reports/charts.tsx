@@ -9,7 +9,7 @@ import { dayLabel, fmtInt, fmtMoney } from "./format";
  * Identity is never colour-only: every multi-series chart has a legend and a data table/CSV.
  */
 export const VIZ = { s1: "var(--accent)", s2: "var(--info)", s3: "var(--viz-3)", prev: "var(--text-muted)" };
-export const vizRootClass = "[--viz-3:#e58a9a] [.light_&]:[--viz-3:#c8566a]";
+export const vizRootClass = "[--viz-3:#d8b67a] [.light_&]:[--viz-3:#a9803e]";
 
 type Series = { key: string; label: string; color: string; dashed?: boolean };
 

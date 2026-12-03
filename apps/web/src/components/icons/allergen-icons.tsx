@@ -75,7 +75,7 @@ export const TAG_COLORS: Record<TagCode, string> = {
   spicy_2: "#F2654E",
   spicy_3: "#F2654E",
   new: "#8EC5FF",
-  recommended: "#D8B67A",
+  recommended: "#FFB4AA",
 };
 
 // ---------------------------------------------------------------------------

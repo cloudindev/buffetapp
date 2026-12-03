@@ -7,7 +7,7 @@ import { tableQrUrl } from "@/lib/urls";
 export type QrFormat = "a4" | "a6" | "5x5";
 
 const mm = (v: number) => (v * 72) / 25.4;
-const GOLD = "#B8914F";
+const BRAND = "#FFB4AA";
 
 const s = StyleSheet.create({
   card: { borderWidth: 0.6, borderColor: "#d9d2c3", borderStyle: "dashed", alignItems: "center", justifyContent: "center", padding: mm(4) },
@@ -15,7 +15,7 @@ const s = StyleSheet.create({
   mesa: { fontFamily: "Times-Bold", fontSize: 26, color: "#17130B" },
   hint: { fontFamily: "Helvetica", fontSize: 8, color: "#5f5a52", marginTop: mm(2), textAlign: "center" },
   powered: { fontFamily: "Helvetica", fontSize: 5.5, color: "#a39a8a", marginTop: mm(1.5) },
-  rule: { width: mm(18), height: 1, backgroundColor: GOLD, marginVertical: mm(1.5) },
+  rule: { width: mm(18), height: 1, backgroundColor: BRAND, marginVertical: mm(1.5) },
 });
 
 type T = { code: string; qrToken: string };

@@ -9,7 +9,7 @@ import type { ReportData } from "../services/reports";
 const INK = "#17130B";
 const MUTED = "#5f5a52";
 const LINE = "#d9d2c3";
-const GOLD = "#B8914F";
+const BRAND = "#FFB4AA";
 const SOFT = "#F4F0E8";
 const GOOD = "#1f7a4d";
 const BAD = "#b23b3b";
@@ -20,7 +20,7 @@ const s = StyleSheet.create({
   brand: { fontFamily: "Times-Bold", fontSize: 20 },
   title: { fontSize: 10, color: MUTED, marginTop: 2 },
   meta: { fontSize: 8, color: MUTED, textAlign: "right" },
-  rule: { height: 1.2, backgroundColor: GOLD, marginBottom: 12 },
+  rule: { height: 1.2, backgroundColor: BRAND, marginBottom: 12 },
   h2: { fontFamily: "Helvetica-Bold", fontSize: 10.5, marginBottom: 6, marginTop: 4 },
   kpis: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4, marginBottom: 8 },
   kpi: { width: "25%", paddingHorizontal: 4, marginBottom: 8 },

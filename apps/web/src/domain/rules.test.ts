@@ -267,6 +267,11 @@ describe("effectiveRules inheritance & describeRules", () => {
     expect(r.maxSessionMinutes).toBe(120);
     expect(r.maxDishesPerPersonPerRound).toBe(4);
   });
+  it("an empty waste notice on a menu hides the general one; null inherits it", () => {
+    const general = { ...INFINITY_RULES, wastePolicyText: "Pide lo que vayas a comer." };
+    expect(effectiveRules(general, { wastePolicyText: "" }).wastePolicyText).toBe("");
+    expect(effectiveRules(general, { wastePolicyText: null }).wastePolicyText).toBe("Pide lo que vayas a comer.");
+  });
   it("produces a natural language preview", () => {
     expect(describeRules(effectiveRules(INFINITY_RULES, null))).toBe(
       "Máx. 4 platos por persona cada 8 minutos; el tiempo cuenta desde el envío; las bebidas y los postres no cuentan.",

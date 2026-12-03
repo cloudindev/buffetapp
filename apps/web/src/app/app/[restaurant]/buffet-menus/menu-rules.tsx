@@ -29,7 +29,7 @@ const FIELDS: { key: Key; label: string; hint: string; kind: "int" | "bool" | "s
   { key: "infantsCountForLimit", label: "Los bebés suman al límite", hint: "", kind: "bool", fmt: yesNo },
   { key: "drinksCountForLimit", label: "Las bebidas cuentan como plato", hint: "", kind: "bool", fmt: yesNo },
   { key: "dessertsCountForLimit", label: "Los postres cuentan como plato", hint: "", kind: "bool", fmt: yesNo },
-  { key: "wastePolicyText", label: "Aviso de desperdicio", hint: "Texto que ven los comensales antes de enviar la ronda.", kind: "text", fmt: (v) => (typeof v === "string" && v ? `«${v.length > 60 ? v.slice(0, 60) + "…" : v}»` : "Sin aviso") },
+  { key: "wastePolicyText", label: "Aviso de desperdicio", hint: "Texto que ven los comensales encima de la carta. Déjalo vacío para que este menú no muestre ningún aviso.", kind: "text", fmt: (v) => (typeof v === "string" && v ? `«${v.length > 60 ? v.slice(0, 60) + "…" : v}»` : "Sin aviso") },
 ];
 
 /** "Reglas y cupos" tab: menu-level overrides (null = inherit from general rules) and quota groups. */

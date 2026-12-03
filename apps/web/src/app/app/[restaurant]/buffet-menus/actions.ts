@@ -362,7 +362,7 @@ export async function updateMenuRules(input: z.input<typeof rulesInput>) {
     const { restaurantId, menuId, quotas, ...fields } = rulesInput.parse(input);
     const r = await restaurantAction(restaurantId);
     await loadMenu(r, menuId);
-    if (fields.wastePolicyText === "") fields.wastePolicyText = null;
+    // null = inherit the general text; "" = this menu shows no waste notice (an explicit override).
     const existing = await r.rdb.menuRules.findFirst({ where: { menuId } });
     const prevExtra = existing?.extra && typeof existing.extra === "object" && !Array.isArray(existing.extra) ? (existing.extra as Record<string, unknown>) : {};
     const extra = { ...prevExtra, quotas: quotas.map((q) => ({ key: q.key, label: q.label, perPerson: q.perPerson, ...(q.kinds?.length ? { kinds: q.kinds } : {}), ...(q.categoryIds?.length ? { categoryIds: q.categoryIds } : {}) })) } as Prisma.InputJsonValue;

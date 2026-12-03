@@ -200,29 +200,81 @@ export function quotaApplies(q: QuotaGroup, p: Pick<ProductInfo, "categoryId" | 
 }
 
 /** Natural-language preview of the rules (Spanish), e.g. for the backoffice. */
-export function describeRules(r: EffectiveRules): string {
+type RulesLocale = "es" | "en" | "zh";
+
+const RULES_TEXT = {
+  es: {
+    perPerson: (n: number, every: number | null) => `Máx. ${n} platos por persona${every ? ` cada ${every} minutos` : " por ronda"}`,
+    oneRoundEvery: (m: number) => `Una ronda cada ${m} minutos`,
+    fromServed: "el tiempo cuenta desde que se sirve la ronda",
+    fromSent: "el tiempo cuenta desde el envío",
+    maxRounds: (n: number) => `máximo ${n} rondas`,
+    maxMinutes: (n: number) => `duración máxima ${n} min`,
+    drinks: "las bebidas",
+    desserts: "los postres",
+    and: " y ",
+    dontCount: (list: string) => `${list} no cuentan`,
+    childrenDont: "los niños no suman al límite",
+    infantsDo: "los bebés suman al límite",
+    quota: (n: number, label: string) => `${n} × ${label || "unidades"} por persona`,
+    sep: "; ",
+    end: ".",
+    none: "Sin límites.",
+  },
+  en: {
+    perPerson: (n: number, every: number | null) => `Up to ${n} dishes per person${every ? ` every ${every} minutes` : " per round"}`,
+    oneRoundEvery: (m: number) => `One round every ${m} minutes`,
+    fromServed: "the time counts from when the round is served",
+    fromSent: "the time counts from when it is sent",
+    maxRounds: (n: number) => `up to ${n} rounds`,
+    maxMinutes: (n: number) => `maximum ${n} min`,
+    drinks: "drinks",
+    desserts: "desserts",
+    and: " and ",
+    dontCount: (list: string) => `${list} don't count`,
+    childrenDont: "children don't count towards the limit",
+    infantsDo: "infants count towards the limit",
+    quota: (n: number, label: string) => `${n} × ${label || "units"} per person`,
+    sep: "; ",
+    end: ".",
+    none: "No limits.",
+  },
+  zh: {
+    perPerson: (n: number, every: number | null) => `每人${every ? `每 ${every} 分钟` : "每轮"}最多 ${n} 道菜`,
+    oneRoundEvery: (m: number) => `每 ${m} 分钟一轮`,
+    fromServed: "从上菜时开始计时",
+    fromSent: "从提交时开始计时",
+    maxRounds: (n: number) => `最多 ${n} 轮`,
+    maxMinutes: (n: number) => `最长 ${n} 分钟`,
+    drinks: "饮料",
+    desserts: "甜品",
+    and: "和",
+    dontCount: (list: string) => `${list}不计入限额`,
+    childrenDont: "儿童不计入限额",
+    infantsDo: "婴儿计入限额",
+    quota: (n: number, label: string) => `每人 ${n} × ${label || "份"}`,
+    sep: "；",
+    end: "。",
+    none: "无限制。",
+  },
+} as const;
+
+/** Natural-language summary of a menu's rules, for the backoffice previews (panel language). */
+export function describeRules(r: EffectiveRules, locale: RulesLocale = "es"): string {
+  const T = RULES_TEXT[locale] ?? RULES_TEXT.es;
   const parts: string[] = [];
-  if (r.maxDishesPerPersonPerRound) {
-    parts.push(
-      `Máx. ${r.maxDishesPerPersonPerRound} platos por persona${
-        r.roundIntervalMinutes ? ` cada ${r.roundIntervalMinutes} minutos` : " por ronda"
-      }`,
-    );
-  } else if (r.roundIntervalMinutes) {
-    parts.push(`Una ronda cada ${r.roundIntervalMinutes} minutos`);
-  }
-  if (r.roundIntervalMinutes) {
-    parts.push(r.intervalStartsOn === "SERVED" ? "el tiempo cuenta desde que se sirve la ronda" : "el tiempo cuenta desde el envío");
-  }
-  if (r.maxRounds) parts.push(`máximo ${r.maxRounds} rondas`);
-  if (r.maxSessionMinutes) parts.push(`duración máxima ${r.maxSessionMinutes} min`);
+  if (r.maxDishesPerPersonPerRound) parts.push(T.perPerson(r.maxDishesPerPersonPerRound, r.roundIntervalMinutes || null));
+  else if (r.roundIntervalMinutes) parts.push(T.oneRoundEvery(r.roundIntervalMinutes));
+  if (r.roundIntervalMinutes) parts.push(r.intervalStartsOn === "SERVED" ? T.fromServed : T.fromSent);
+  if (r.maxRounds) parts.push(T.maxRounds(r.maxRounds));
+  if (r.maxSessionMinutes) parts.push(T.maxMinutes(r.maxSessionMinutes));
   const nc: string[] = [];
-  if (!r.drinksCountForLimit) nc.push("las bebidas");
-  if (!r.dessertsCountForLimit) nc.push("los postres");
-  if (nc.length) parts.push(`${nc.join(" y ")} no cuentan`);
-  if (!r.childrenCountForLimit) parts.push("los niños no suman al límite");
-  if (r.infantsCountForLimit) parts.push("los bebés suman al límite");
-  for (const q of r.quotas) parts.push(`${q.perPerson} × ${q.label || "unidades"} por persona`);
-  const s = parts.join("; ");
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) + "." : "Sin límites.";
+  if (!r.drinksCountForLimit) nc.push(T.drinks);
+  if (!r.dessertsCountForLimit) nc.push(T.desserts);
+  if (nc.length) parts.push(T.dontCount(nc.join(T.and)));
+  if (!r.childrenCountForLimit) parts.push(T.childrenDont);
+  if (r.infantsCountForLimit) parts.push(T.infantsDo);
+  for (const q of r.quotas) parts.push(T.quota(q.perPerson, q.label));
+  const s = parts.join(T.sep);
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) + T.end : T.none;
 }

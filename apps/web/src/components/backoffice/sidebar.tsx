@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronsUpDown, CreditCard, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search, Store, ExternalLink, ShieldCheck } from "lucide-react";
 import { BrandLogo, BrandMark } from "@/components/brand";
+import { AdminLocaleMenuItems } from "./admin-locale-switcher";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
 import { cn, initials } from "@/lib/utils";
@@ -158,6 +159,8 @@ export function Sidebar({ current, restaurants, org, orgs, user, role }: Props) 
             <DropdownMenuItem onSelect={() => router.push("/app/account")}>
               <ShieldCheck /> Cuenta y seguridad
             </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <AdminLocaleMenuItems />
             <DropdownMenuSeparator />
             <DropdownMenuItem danger onSelect={async () => { await authClient.signOut(); router.push("/login"); }}>
               <LogOut /> Cerrar sesión

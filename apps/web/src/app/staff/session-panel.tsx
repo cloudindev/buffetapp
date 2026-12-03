@@ -40,7 +40,8 @@ export function SessionPanel({ sessionId, tables, roamingKiosks, offset, tick, h
   }, [sessionId, onClosed]);
 
   useEffect(() => {
-    load();
+    const t = setTimeout(load, 0);
+    return () => clearTimeout(t);
   }, [load, tick]);
   useRealtime([`session:${sessionId}`], (e) => {
     if (e.type !== "ping" && e.type !== "hello") load();

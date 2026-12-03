@@ -15,6 +15,8 @@ export const metadata: Metadata = {
     "BuffetApp sustituye la carta en papel de tu buffet libre: pedidos por rondas desde la tablet o el móvil, cocina en tiempo real, impresión de comandas y caja.",
   applicationName: "BuffetApp",
   manifest: "/manifest.webmanifest",
+  icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "BuffetApp" },
 };
 
 export const viewport: Viewport = {

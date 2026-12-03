@@ -10,10 +10,10 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <BrandMark />
           </Link>
           <div className="hidden items-center gap-7 text-sm text-muted md:flex">
-            <a href="/#funciones" className="hover:text-text">Funciones</a>
-            <a href="/#como-funciona" className="hover:text-text">Cómo funciona</a>
-            <a href="/#precios" className="hover:text-text">Precios</a>
-            <a href="/#faq" className="hover:text-text">Preguntas</a>
+            <Link href="/#funciones" className="hover:text-text">Funciones</Link>
+            <Link href="/#como-funciona" className="hover:text-text">Cómo funciona</Link>
+            <Link href="/#precios" className="hover:text-text">Precios</Link>
+            <Link href="/#faq" className="hover:text-text">Preguntas</Link>
           </div>
           <div className="flex items-center gap-2">
             <Link href="/login" className="rounded-full px-4 py-2 text-sm text-muted hover:text-text">Entrar</Link>
@@ -30,8 +30,8 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           </div>
           <div className="flex flex-col gap-2">
             <span className="text-text">Producto</span>
-            <a href="/#funciones" className="hover:text-text">Funciones</a>
-            <a href="/#precios" className="hover:text-text">Precios</a>
+            <Link href="/#funciones" className="hover:text-text">Funciones</Link>
+            <Link href="/#precios" className="hover:text-text">Precios</Link>
             <Link href="/signup" className="hover:text-text">Crear cuenta</Link>
           </div>
           <div className="flex flex-col gap-2">

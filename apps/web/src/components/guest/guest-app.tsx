@@ -62,7 +62,7 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
   const [billOpen, setBillOpen] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
   const [sending, startSend] = useTransition();
-  const [, tick] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const sections = useRef<Record<string, HTMLElement | null>>({});
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -94,10 +94,10 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
 
   // countdown ticker
   useEffect(() => {
-    const i = setInterval(() => tick((x) => x + 1), 1000);
+    const i = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(i);
   }, []);
-  const secondsLeft = state.round.nextRoundAt ? Math.max(0, Math.ceil((new Date(state.round.nextRoundAt).getTime() - (Date.now() + offset)) / 1000)) : 0;
+  const secondsLeft = state.round.nextRoundAt ? Math.max(0, Math.ceil((new Date(state.round.nextRoundAt).getTime() - (nowMs + offset)) / 1000)) : 0;
   const prevLeft = useRef(secondsLeft);
   useEffect(() => {
     if (prevLeft.current > 0 && secondsLeft === 0) load();

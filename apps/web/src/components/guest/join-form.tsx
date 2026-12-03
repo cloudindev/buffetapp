@@ -25,7 +25,6 @@ function useGeo(enabled: boolean) {
 
 /** QR flow: the table is known; ask for the rotating PIN. */
 export function QrJoin({ qrToken, geoFence }: { qrToken: string; geoFence: boolean }) {
-  const t = useTranslations("guest");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();

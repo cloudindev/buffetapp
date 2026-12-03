@@ -10,16 +10,12 @@ import { cn } from "@/lib/utils";
 export function PinPad({ length = 4, maxLength, onSubmit, busy, error, label, className }: { length?: number; maxLength?: number; onSubmit: (pin: string) => void | Promise<void>; busy?: boolean; error?: string | null; label?: string; className?: string }) {
   const max = maxLength ?? length;
   const [pin, setPin] = useState("");
-  const [shake, setShake] = useState(false);
-
-  useEffect(() => {
-    if (error) {
-      setShake(true);
-      setPin("");
-      const t = setTimeout(() => setShake(false), 450);
-      return () => clearTimeout(t);
-    }
-  }, [error]);
+  const [lastError, setLastError] = useState(error);
+  // A new error clears the typed digits (state adjusted during render, no effect needed).
+  if (error !== lastError) {
+    setLastError(error);
+    if (error) setPin("");
+  }
 
   const push = (d: string) => {
     if (busy) return;
@@ -45,7 +41,7 @@ export function PinPad({ length = 4, maxLength, onSubmit, busy, error, label, cl
   return (
     <div className={cn("flex flex-col items-center gap-6", className)}>
       {label && <p className="text-muted">{label}</p>}
-      <div className={cn("flex gap-3", shake && "animate-[shake_0.4s]")} aria-label={`${pin.length} de ${max} cifras`} role="status">
+      <div key={error ?? "ok"} className={cn("flex gap-3", error && "animate-[shake_0.4s]")} aria-label={`${pin.length} de ${max} cifras`} role="status">
         {Array.from({ length: max }).map((_, i) => (
           <span key={i} className={cn("size-4 rounded-full border-2 transition-colors", i < pin.length ? "border-accent bg-accent" : "border-border-strong", i >= length && i >= pin.length && "opacity-40")} />
         ))}

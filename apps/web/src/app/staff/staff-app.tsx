@@ -74,7 +74,8 @@ export function StaffApp({ restaurant, staff, inactivityMinutes, heightHelp, isD
   }, [load]);
 
   useEffect(() => {
-    load();
+    const t = setTimeout(load, 0);
+    return () => clearTimeout(t);
   }, [load]);
 
   const status = useRealtime(

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Lock, RefreshCw, Unlink, LogOut, Maximize, Plus } from "lucide-react";
 import { GuestApp } from "@/components/guest/guest-app";
-import { BrandMark, PoweredBy } from "@/components/brand";
+import { PoweredBy } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { PinPad } from "@/components/ops/pin-pad";
@@ -91,7 +91,7 @@ export function KioskClient({ device, restaurant, idleSeconds, heightHelp, sessi
 
   useRealtime([`device:${device.id}`], (e) => {
     if (e.type === "kiosk.assigned") router.refresh();
-    if (e.type === "device.revoke") window.location.href = "/pair";
+    if (e.type === "device.revoke") router.replace("/pair");
   }, { onSync: () => router.refresh() });
 
   const goFullscreen = () => {
@@ -208,7 +208,7 @@ function KioskAdmin({ open, onClose, device, restaurantId, hasSession }: { open:
               if (!confirm("¿Desemparejar esta tablet? Habrá que volver a introducir un código.")) return;
               await staffLogout();
               await unpairThisDevice();
-              window.location.href = "/pair";
+              router.replace("/pair");
             }}><LogOut />Desemparejar</Button>
             <Button variant="ghost" className="w-full" onClick={close}>Volver a la carta</Button>
           </div>

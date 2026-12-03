@@ -21,6 +21,15 @@ export function ScanDialog({ open, onOpenChange, onTable }: { open: boolean; onO
   const [msg, setMsg] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const busy = useRef(false);
+  // Feature support is derived at render time (the dialog only renders client-side when open).
+  const unsupported =
+    typeof window === "undefined"
+      ? null
+      : mode === "camera" && (!("BarcodeDetector" in window) || !navigator.mediaDevices?.getUserMedia)
+        ? "Este navegador no puede leer QR con la cámara. Usa NFC o escribe el código de la mesa."
+        : mode === "nfc" && !("NDEFReader" in window)
+          ? "Web NFC solo funciona en Chrome para Android."
+          : null;
 
   const resolve = async (text: string) => {
     if (busy.current) return;
@@ -38,10 +47,7 @@ export function ScanDialog({ open, onOpenChange, onTable }: { open: boolean; onO
     let stream: MediaStream | null = null;
     let stop = false;
     const BD = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => Detector }).BarcodeDetector;
-    if (!BD || !navigator.mediaDevices?.getUserMedia) {
-      setMsg("Este navegador no puede leer QR con la cámara. Usa NFC o escribe el código de la mesa.");
-      return;
-    }
+    if (!BD || !navigator.mediaDevices?.getUserMedia) return;
     const detector = new BD({ formats: ["qr_code"] });
     (async () => {
       try {
@@ -75,10 +81,7 @@ export function ScanDialog({ open, onOpenChange, onTable }: { open: boolean; onO
   useEffect(() => {
     if (!open || mode !== "nfc") return;
     const NR = (window as unknown as { NDEFReader?: new () => NDEFReaderT }).NDEFReader;
-    if (!NR) {
-      setMsg("Web NFC solo funciona en Chrome para Android.");
-      return;
-    }
+    if (!NR) return;
     const ac = new AbortController();
     const reader = new NR();
     reader
@@ -113,7 +116,7 @@ export function ScanDialog({ open, onOpenChange, onTable }: { open: boolean; onO
               <Button type="submit" size="xl">Abrir</Button>
             </form>
           )}
-          {msg && <p className="text-sm text-muted" role="status">{msg}</p>}
+          {(unsupported ?? msg) && <p className="text-sm text-muted" role="status">{unsupported ?? msg}</p>}
         </div>
       </DialogContent>
     </Dialog>

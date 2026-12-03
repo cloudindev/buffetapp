@@ -18,7 +18,17 @@ export function ProductSheet({ p, catalog, flagged, mobile, onClose, onAdd }: { 
   const tagName = (c: string) => catalog.tags.find((a) => a.code === c)?.name ?? c;
   return (
     <Dialog open={!!p} onOpenChange={(o) => { if (!o) { onClose(); setQty(1); setNote(""); } }}>
-      <DialogContent side={mobile ? "bottom" : "center"} className={mobile ? "" : "max-w-xl"} aria-describedby={undefined}>
+      <DialogContent
+        side={mobile ? "bottom" : "center"}
+        className={mobile ? "" : "max-w-xl"}
+        aria-describedby={undefined}
+        // Focus the sheet itself, not the note field: on phones and tablets that would pop up the keyboard
+        // and scroll the dish photo away. The note is optional; diners tap it when they want it.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+        }}
+      >
         {p && (
           <>
             <div className="flex-1 overflow-y-auto">

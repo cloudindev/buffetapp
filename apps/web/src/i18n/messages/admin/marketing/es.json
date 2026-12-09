@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "title": "BuffetApp · Pedidos por rondas para buffets libres",
+    "description": "BuffetApp sustituye la carta en papel de tu buffet libre: pedidos por rondas desde la tablet o el móvil, cocina en tiempo real, impresión de comandas y caja."
+  },
+  "language": "Idioma",
+  "nav": {
+    "label": "Principal",
+    "features": "Funciones",
+    "howItWorks": "Cómo funciona",
+    "pricing": "Precios",
+    "faq": "Preguntas",
+    "login": "Entrar",
+    "tryFree": "Prueba gratis"
+  },
+  "footer": {
+    "tagline": "Pedidos por rondas para restaurantes buffet libre y de menú. Hecho en España.",
+    "product": "Producto",
+    "features": "Funciones",
+    "pricing": "Precios",
+    "signup": "Crear cuenta",
+    "legal": "Legal",
+    "legalNotice": "Aviso legal",
+    "privacy": "Privacidad",
+    "cookies": "Cookies"
+  },
+  "hero": {
+    "imageAlt": "Sushi de salmón con huevas, uramaki y nigiri",
+    "title1": "Software gestión bufets",
+    "title2": "Pedidos directos a cocina",
+    "subtitle": "BuffetApp automatiza tu restaurante buffet con tablets en las mesas y el móvil de cada comensal. Pedidos por rondas con reglas claras, cocina en tiempo real, comandas impresas y caja.",
+    "cta": "Pruébalo gratis",
+    "secondary": "Ver cómo funciona"
+  },
+  "features": {
+    "title": "Todo lo que pasa en un buffet, en una sola app",
+    "subtitle": "Pensado para la dirección, camareros, cocineros y encargados de buffets. Táctil, rápido y muy sencillo.",
+    "items": {
+      "tablet": { "title": "Tablet en cada mesa", "text": "La carta con fotos, alérgenos y pedido por número. Se activa sola cuando el camarero abre la mesa." },
+      "phone": { "title": "El móvil de cada comensal", "text": "Se unen por QR + PIN o acercando el móvil a la etiqueta NFC. Un carrito compartido en tiempo real." },
+      "rounds": { "title": "Rondas con reglas claras", "text": "Platos por persona, minutos entre rondas, cuotas del menú del día. El comensal ve cuántos le quedan." },
+      "kitchen": { "title": "Cocina en tiempo real", "text": "Pantallas por estación, cronómetro con SLA y modo «agrupar por plato» para preparar en lote." },
+      "printing": { "title": "Comandas impresas", "text": "Cada ronda se imprime en la impresora de su estación. Cola con reintentos y sin duplicados." },
+      "cashier": { "title": "Caja y pre-cuenta", "text": "Comensales × precio, suplementos y bebidas, descuentos con permiso y pre-cuenta de 80 mm." },
+      "antifraud": { "title": "Antifraude de verdad", "text": "Nadie pide si un camarero no ha abierto su mesa. PIN rotativo cada 10 minutos y NFC criptográfico." },
+      "allergens": { "title": "Alérgenos bien hechos", "text": "Los 14 de la UE separados de las etiquetas. El comensal filtra lo que no puede tomar." },
+      "pricing": { "title": "Precios por franja", "text": "Mediodía, noche, fin de semana, festivos y vísperas. El precio se congela al abrir la mesa." },
+      "reports": { "title": "Informes que se usan", "text": "Ventas por servicio, platos más pedidos, desperdicio por comensal y rendimiento por camarero." },
+      "languages": { "title": "Cinco idiomas", "text": "Español, inglés, francés, alemán y chino, con la carta traducida plato a plato." },
+      "callWaiter": { "title": "Llamar al camarero", "text": "Avisos con sonido y vibración en la tablet del personal. Tiempo de respuesta medido." }
+    }
+  },
+  "photos": {
+    "nigiri": "Nigiris de salmón y atún",
+    "tataki": "Tataki de salmón"
+  },
+  "steps": {
+    "title": "En marcha en minutos",
+    "items": {
+      "floor": { "title": "Configura tu sala", "text": "Crea las mesas C1–C20 de una vez e imprime los QR en pegatinas o tent cards." },
+      "menu": { "title": "Carga la carta", "text": "Fotos, números, alérgenos y traducciones. Importa desde CSV o empieza con la plantilla." },
+      "pair": { "title": "Empareja las tablets", "text": "Abre /pair en la tablet y escribe el código de 6 caracteres. Modo kiosko a pantalla completa." },
+      "open": { "title": "Abre la primera mesa", "text": "El camarero indica comensales y menú; la tablet de la mesa se enciende con la carta." }
+    }
+  },
+  "security": {
+    "title": "Solo pide quien está sentado",
+    "text": "El QR de la mesa se puede fotografiar y compartir, así que por sí solo no da acceso. La mesa la abre siempre un empleado. Para unirse con el móvil hace falta el PIN que se ve en la tablet (rota cada 10 minutos) o acercar el móvil a una etiqueta NFC NTAG 424 DNA, que genera una firma única en cada lectura.",
+    "points": ["Mesa cerrada = sin pedidos", "PIN de 4 dígitos rotativo", "5 intentos y 5 minutos de bloqueo", "Máximo comensales + 2 dispositivos", "El camarero ve y expulsa dispositivos", "Todo queda registrado"]
+  },
+  "pricing": {
+    "title": "Un único plan, todo incluido",
+    "subtitle": "{days} días gratis. Sin permanencia. Precio sin IVA.",
+    "perMonth": "/mes por restaurante",
+    "cta": "Pruébalo gratis"
+  },
+  "faq": {
+    "title": "Preguntas frecuentes",
+    "items": [
+      { "q": "¿Necesito comprar tablets especiales?", "a": "No. Cualquier tablet Android con Chrome sirve. Recomendamos Fully Kiosk Browser para bloquearla en modo kiosko, y te damos la guía paso a paso." },
+      { "q": "¿Los comensales pagan desde la app?", "a": "No. Piden la cuenta desde la mesa y pagan en caja al salir, como siempre. BuffetApp genera la pre-cuenta y puede enviarla a tu TPV, que es quien emite la factura." },
+      { "q": "¿Qué pasa si alguien comparte la foto del QR?", "a": "El QR por sí solo no permite pedir. Hace falta que un camarero haya abierto la mesa y el PIN de 4 dígitos que se ve en la tablet, que cambia cada 10 minutos. Con etiquetas NFC NTAG 424 DNA cada lectura es única e irrepetible." },
+      { "q": "¿Funciona si se cae el wifi?", "a": "La tablet guarda la carta en caché y deja los envíos en cola para reintentarlos al volver la conexión. Las comandas también se encolan si la impresora no responde." },
+      { "q": "¿Cómo imprimo las comandas?", "a": "Instala el BuffetApp Print Agent en un PC o una Raspberry Pi del local (sin abrir puertos) o usa una impresora Star CloudPRNT / Epson Server Direct Print." },
+      { "q": "¿Puedo cancelar cuando quiera?", "a": "Sí. Tienes {days} días de prueba sin tarjeta y después pagas mes a mes ({price} por restaurante), sin permanencia." }
+    ]
+  },
+  "contact": {
+    "title": "¿Hablamos?",
+    "text": "Cuéntanos cuántas mesas y restaurantes tienes y te enseñamos BuffetApp con tu propia carta.",
+    "name": "Nombre",
+    "email": "Email",
+    "restaurant": "Restaurante",
+    "tables": "Nº de mesas",
+    "message": "Mensaje",
+    "submit": "Enviar mensaje",
+    "thanks": "¡Gracias! Te escribimos en menos de 24 h.",
+    "errors": {
+      "name": "Indica tu nombre",
+      "email": "Email no válido",
+      "message": "Cuéntanos algo más",
+      "rateLimited": "Has enviado varios mensajes. Inténtalo más tarde."
+    }
+  },
+  "legal": {
+    "updated": "Última actualización: diciembre de 2026",
+    "translationNote": "",
+    "docs": {
+      "aviso-legal": {
+        "title": "Aviso legal",
+        "sections": [
+          { "h": "Titular del sitio", "p": ["En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se informa de que el sitio web {domain} es titularidad de {name}{nif}, con domicilio en {address}. Contacto: {email}."] },
+          { "h": "Objeto", "p": ["BuffetApp es un software como servicio (SaaS) para restaurantes que permite gestionar pedidos por rondas desde tablets y móviles, cocina, impresión de comandas y caja. El acceso al panel de gestión requiere registro."] },
+          { "h": "Condiciones de uso", "p": ["El usuario se compromete a hacer un uso adecuado de los contenidos y servicios, a no emplearlos para actividades ilícitas y a no intentar acceder a áreas restringidas de los sistemas. Los comensales solo pueden pedir en mesas abiertas por el personal del restaurante."] },
+          { "h": "Propiedad intelectual", "p": ["El software, el diseño, los textos y los logotipos de BuffetApp pertenecen a su titular. Los contenidos que cada restaurante publica (cartas, fotografías, marcas) pertenecen a ese restaurante, que garantiza disponer de los derechos necesarios."] },
+          { "h": "Responsabilidad", "p": ["La información de alérgenos de cada carta la introduce y mantiene el restaurante, que es el responsable de su exactitud conforme al Reglamento (UE) 1169/2011. El titular no se hace responsable de los daños derivados de un uso indebido del servicio ni de interrupciones causadas por terceros."] },
+          { "h": "Legislación aplicable", "p": ["Estas condiciones se rigen por la legislación española. Para cualquier controversia, las partes se someten a los juzgados y tribunales que correspondan conforme a la normativa de consumidores, o en su defecto a los del domicilio del titular."] }
+        ]
+      },
+      "privacidad": {
+        "title": "Política de privacidad",
+        "sections": [
+          { "h": "Responsable del tratamiento", "p": ["{name}{nif}, {address}. Contacto: {email}."] },
+          {
+            "h": "Qué datos tratamos y para qué",
+            "table": {
+              "head": ["Interesado", "Datos", "Finalidad", "Base jurídica"],
+              "rows": [
+                ["Clientes (restaurantes)", "Nombre, email, datos de la organización, facturación", "Prestar el servicio, facturar, soporte", "Ejecución del contrato (art. 6.1.b RGPD)"],
+                ["Personal del restaurante", "Nombre, rol, PIN (cifrado), acciones realizadas", "Control de acceso y trazabilidad de operaciones", "Interés legítimo del restaurante (art. 6.1.f)"],
+                ["Comensales", "Identificador técnico del dispositivo, IP cifrada (hash) y navegador", "Unirse a la mesa, evitar pedidos fraudulentos", "Interés legítimo (art. 6.1.f)"],
+                ["Contacto web", "Nombre, email, mensaje", "Responder a la solicitud", "Consentimiento (art. 6.1.a)"]
+              ]
+            }
+          },
+          { "h": "Encargado del tratamiento", "p": ["Respecto de los datos de su personal y de sus comensales, cada restaurante es responsable del tratamiento y BuffetApp actúa como encargado conforme al art. 28 RGPD, siguiendo sus instrucciones."] },
+          { "h": "Conservación", "list": ["Los hashes de IP de los comensales se eliminan automáticamente a los 30 días.", "Los datos de pedidos y facturación se conservan durante los plazos legales (6 años, Código de Comercio).", "Las cuentas se eliminan a petición del titular o al finalizar el contrato, salvo obligaciones legales."] },
+          { "h": "Destinatarios", "p": ["Proveedores de infraestructura en la UE (alojamiento, base de datos, almacenamiento), procesador de pagos (Stripe) y envío de emails transaccionales (Resend), con las garantías del RGPD. No se ceden datos a terceros salvo obligación legal."] },
+          { "h": "Derechos", "p": ["Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a {email}. Si consideras que el tratamiento no es adecuado, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es)."] }
+        ]
+      },
+      "cookies": {
+        "title": "Política de cookies",
+        "sections": [
+          { "p": ["{domain} solo utiliza cookies técnicas necesarias para el funcionamiento del servicio. No usamos cookies de publicidad ni de analítica de terceros, por lo que no es necesario tu consentimiento (art. 22.2 LSSI-CE)."] },
+          {
+            "table": {
+              "head": ["Cookie", "Finalidad", "Duración"],
+              "rows": [
+                ["ba.session_token", "Sesión del panel de gestión", "7 días"],
+                ["ba_org", "Organización seleccionada en el panel", "1 año"],
+                ["ba_device", "Emparejamiento de la tablet o pantalla del restaurante", "5 años"],
+                ["ba_staff", "Sesión del empleado identificado con PIN", "12 horas (caduca por inactividad)"],
+                ["ba_guest", "Mantener al comensal unido a su mesa", "12 horas (se revoca al cobrar)"],
+                ["NEXT_LOCALE", "Idioma elegido por el comensal", "1 año"],
+                ["BA_ADMIN_LOCALE", "Idioma de la web y del panel de gestión", "1 año"]
+              ]
+            }
+          },
+          { "p": ["Además, las tablets guardan en el almacenamiento local del navegador una copia de la carta y una cola de pedidos pendientes para funcionar sin conexión.", "Puedes borrar las cookies desde la configuración de tu navegador; algunas funciones dejarán de estar disponibles."] }
+        ]
+      }
+    }
+  }
+}

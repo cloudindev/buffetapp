@@ -7,6 +7,7 @@ import { stripeConfig, stripeEnabled, trialDaysLeft } from "@/server/stripe";
 import { can } from "@/lib/permissions";
 import { PLAN, TRIAL_DAYS, monthlyTotal } from "@/lib/plans";
 import { formatMoney } from "@/lib/money";
+import { FEATURE_KEYS } from "@/lib/plan-features";
 import { getAdminLocale, getAdminT } from "@/i18n/admin";
 import { ADMIN_INTL_LOCALE } from "@/i18n/admin-config";
 import { Badge } from "@/components/ui/badge";
@@ -27,18 +28,6 @@ const STATUS: Record<StatusKey, "accent" | "success" | "warning" | "danger" | "n
   PAST_DUE: "warning",
   CANCELED: "danger",
   INCOMPLETE: "warning",
-};
-
-/** PLAN.features (src/lib/plans.ts, Spanish, shared with the landing page) → message keys under `plan.features`. */
-const FEATURE_KEYS: Record<string, string> = {
-  "Mesas ilimitadas": "unlimitedTables",
-  "Tablets y móviles ilimitados": "unlimitedDevices",
-  "Cocina (KDS), caja e impresión de comandas": "kitchen",
-  "NFC seguro (NTAG 424 DNA)": "nfc",
-  "Informes avanzados y por camarero": "reports",
-  "Usuarios de gestión ilimitados": "users",
-  "Integración con TPV (webhook)": "pos",
-  "Cuatro idiomas": "languages",
 };
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {

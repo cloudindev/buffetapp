@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "title": "BuffetApp · Round-based ordering for all-you-can-eat buffets",
+    "description": "BuffetApp replaces the paper menu of your all-you-can-eat buffet: round-based ordering from the tablet or phone, a real-time kitchen, ticket printing and the cash desk."
+  },
+  "language": "Language",
+  "nav": {
+    "label": "Main",
+    "features": "Features",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "login": "Sign in",
+    "tryFree": "Free trial"
+  },
+  "footer": {
+    "tagline": "Round-based ordering for all-you-can-eat and set-menu restaurants. Made in Spain.",
+    "product": "Product",
+    "features": "Features",
+    "pricing": "Pricing",
+    "signup": "Create account",
+    "legal": "Legal",
+    "legalNotice": "Legal notice",
+    "privacy": "Privacy",
+    "cookies": "Cookies"
+  },
+  "hero": {
+    "imageAlt": "Salmon sushi with roe, uramaki and nigiri",
+    "title1": "Buffet management software",
+    "title2": "Orders straight to the kitchen",
+    "subtitle": "BuffetApp automates your buffet restaurant with tablets on the tables and every diner's phone. Round-based ordering with clear rules, a real-time kitchen, printed tickets and the cash desk.",
+    "cta": "Try it free",
+    "secondary": "See how it works"
+  },
+  "features": {
+    "title": "Everything that happens in a buffet, in one app",
+    "subtitle": "Built for buffet owners, waiters, cooks and managers. Touch-first, fast and very simple.",
+    "items": {
+      "tablet": { "title": "A tablet on every table", "text": "The menu with photos, allergens and ordering by number. It switches on by itself when the waiter opens the table." },
+      "phone": { "title": "Every diner's phone", "text": "Diners join with QR + PIN or by tapping their phone on the NFC tag. One cart shared in real time." },
+      "rounds": { "title": "Rounds with clear rules", "text": "Dishes per person, minutes between rounds, set-menu quotas. Diners see how many they have left." },
+      "kitchen": { "title": "Real-time kitchen", "text": "Screens per station, timers with SLA and a “group by dish” mode for batch cooking." },
+      "printing": { "title": "Printed tickets", "text": "Each round prints on its station's printer. A queue with retries and no duplicates." },
+      "cashier": { "title": "Cash desk and pre-bill", "text": "Diners × price, supplements and drinks, discounts with permission and an 80 mm pre-bill." },
+      "antifraud": { "title": "Real anti-fraud", "text": "Nobody can order unless a waiter has opened their table. A PIN that rotates every 10 minutes and cryptographic NFC." },
+      "allergens": { "title": "Allergens done right", "text": "The 14 EU allergens, kept apart from dietary tags. Diners filter out what they can't eat." },
+      "pricing": { "title": "Prices by time slot", "text": "Lunch, dinner, weekends, public holidays and their eves. The price is locked when the table opens." },
+      "reports": { "title": "Reports you'll actually use", "text": "Sales per service, most-ordered dishes, waste per diner and performance per waiter." },
+      "languages": { "title": "Five languages", "text": "Spanish, English, French, German and Chinese, with the menu translated dish by dish." },
+      "callWaiter": { "title": "Call the waiter", "text": "Alerts with sound and vibration on the staff tablet. Response time is measured." }
+    }
+  },
+  "photos": {
+    "nigiri": "Salmon and tuna nigiri",
+    "tataki": "Salmon tataki"
+  },
+  "steps": {
+    "title": "Up and running in minutes",
+    "items": {
+      "floor": { "title": "Set up your floor", "text": "Create tables C1–C20 in one go and print the QR codes on stickers or tent cards." },
+      "menu": { "title": "Load your menu", "text": "Photos, numbers, allergens and translations. Import from CSV or start from the template." },
+      "pair": { "title": "Pair the tablets", "text": "Open /pair on the tablet and type the 6-character code. Full-screen kiosk mode." },
+      "open": { "title": "Open the first table", "text": "The waiter enters the number of diners and the menu; the table's tablet lights up with the menu." }
+    }
+  },
+  "security": {
+    "title": "Only the people at the table can order",
+    "text": "A table's QR code can be photographed and shared, so on its own it grants no access. A table is always opened by a member of staff. To join from a phone you need the PIN shown on the tablet (it rotates every 10 minutes) or to tap the phone on an NFC NTAG 424 DNA tag, which produces a unique signature on every read.",
+    "points": ["Closed table = no orders", "Rotating 4-digit PIN", "5 attempts, then a 5-minute lockout", "At most diners + 2 devices", "Waiters see and remove devices", "Everything is logged"]
+  },
+  "pricing": {
+    "title": "One plan, everything included",
+    "subtitle": "{days} days free. No commitment. Prices exclude VAT.",
+    "perMonth": "/month per restaurant",
+    "cta": "Try it free"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "items": [
+      { "q": "Do I need to buy special tablets?", "a": "No. Any Android tablet with Chrome will do. We recommend Fully Kiosk Browser to lock it in kiosk mode, and we give you a step-by-step guide." },
+      { "q": "Do diners pay through the app?", "a": "No. They ask for the bill from the table and pay at the cash desk on the way out, as always. BuffetApp produces the pre-bill and can send it to your POS, which issues the invoice." },
+      { "q": "What if someone shares a photo of the QR code?", "a": "The QR code alone doesn't let anyone order. A waiter must have opened the table, and the 4-digit PIN shown on the tablet is needed too; it changes every 10 minutes. With NFC NTAG 424 DNA tags every read is unique and can't be replayed." },
+      { "q": "Does it work if the wifi drops?", "a": "The tablet caches the menu and queues orders to retry when the connection is back. Kitchen tickets are queued too if the printer doesn't respond." },
+      { "q": "How do I print kitchen tickets?", "a": "Install the BuffetApp Print Agent on a PC or a Raspberry Pi in the restaurant (no open ports needed) or use a Star CloudPRNT / Epson Server Direct Print printer." },
+      { "q": "Can I cancel at any time?", "a": "Yes. You get a {days}-day trial with no card and then pay month by month ({price} per restaurant), with no commitment." }
+    ]
+  },
+  "contact": {
+    "title": "Shall we talk?",
+    "text": "Tell us how many tables and restaurants you have and we'll show you BuffetApp with your own menu.",
+    "name": "Name",
+    "email": "Email",
+    "restaurant": "Restaurant",
+    "tables": "No. of tables",
+    "message": "Message",
+    "submit": "Send message",
+    "thanks": "Thank you! We'll get back to you within 24 hours.",
+    "errors": {
+      "name": "Please enter your name",
+      "email": "Invalid email",
+      "message": "Tell us a bit more",
+      "rateLimited": "You've sent several messages. Please try again later."
+    }
+  },
+  "legal": {
+    "updated": "Last updated: December 2026",
+    "translationNote": "This is a translation provided for convenience. The Spanish version is the legally binding one.",
+    "docs": {
+      "aviso-legal": {
+        "title": "Legal notice",
+        "sections": [
+          { "h": "Website owner", "p": ["In accordance with article 10 of Spanish Law 34/2002 on Information Society Services and Electronic Commerce (LSSI-CE), the website {domain} is owned by {name}{nif}, with registered address at {address}. Contact: {email}."] },
+          { "h": "Purpose", "p": ["BuffetApp is software as a service (SaaS) for restaurants to manage round-based ordering from tablets and phones, the kitchen, ticket printing and the cash desk. Access to the management panel requires registration."] },
+          { "h": "Terms of use", "p": ["Users undertake to make appropriate use of the content and services, not to use them for unlawful activities and not to attempt to access restricted areas of the systems. Diners can only order at tables opened by the restaurant's staff."] },
+          { "h": "Intellectual property", "p": ["The software, design, texts and logos of BuffetApp belong to their owner. The content each restaurant publishes (menus, photos, brands) belongs to that restaurant, which guarantees it holds the necessary rights."] },
+          { "h": "Liability", "p": ["The allergen information of each menu is entered and maintained by the restaurant, which is responsible for its accuracy under Regulation (EU) 1169/2011. The owner is not liable for damage arising from misuse of the service or from interruptions caused by third parties."] },
+          { "h": "Applicable law", "p": ["These terms are governed by Spanish law. For any dispute, the parties submit to the courts that are competent under consumer law or, failing that, to those of the owner's registered address."] }
+        ]
+      },
+      "privacidad": {
+        "title": "Privacy policy",
+        "sections": [
+          { "h": "Data controller", "p": ["{name}{nif}, {address}. Contact: {email}."] },
+          {
+            "h": "What data we process and why",
+            "table": {
+              "head": ["Data subject", "Data", "Purpose", "Legal basis"],
+              "rows": [
+                ["Customers (restaurants)", "Name, email, organisation details, billing", "Providing the service, invoicing, support", "Performance of a contract (art. 6.1.b GDPR)"],
+                ["Restaurant staff", "Name, role, PIN (encrypted), actions performed", "Access control and traceability of operations", "Legitimate interest of the restaurant (art. 6.1.f)"],
+                ["Diners", "Technical device identifier, hashed IP and browser", "Joining the table, preventing fraudulent orders", "Legitimate interest (art. 6.1.f)"],
+                ["Website contact", "Name, email, message", "Answering the request", "Consent (art. 6.1.a)"]
+              ]
+            }
+          },
+          { "h": "Data processor", "p": ["For the data of its staff and diners, each restaurant is the data controller and BuffetApp acts as processor under art. 28 GDPR, following its instructions."] },
+          { "h": "Retention", "list": ["Diners' IP hashes are deleted automatically after 30 days.", "Order and billing data are kept for the legal periods (6 years, Spanish Commercial Code).", "Accounts are deleted at the owner's request or when the contract ends, except where the law requires otherwise."] },
+          { "h": "Recipients", "p": ["Infrastructure providers in the EU (hosting, database, storage), the payment processor (Stripe) and the transactional email service (Resend), with the safeguards of the GDPR. No data is disclosed to third parties unless required by law."] },
+          { "h": "Your rights", "p": ["You can exercise your rights of access, rectification, erasure, objection, restriction and portability by writing to {email}. If you believe the processing is not appropriate, you can lodge a complaint with the Spanish Data Protection Agency (aepd.es)."] }
+        ]
+      },
+      "cookies": {
+        "title": "Cookie policy",
+        "sections": [
+          { "p": ["{domain} only uses technical cookies that are necessary for the service to work. We don't use advertising or third-party analytics cookies, so your consent is not required (art. 22.2 LSSI-CE)."] },
+          {
+            "table": {
+              "head": ["Cookie", "Purpose", "Duration"],
+              "rows": [
+                ["ba.session_token", "Management panel session", "7 days"],
+                ["ba_org", "Organisation selected in the panel", "1 year"],
+                ["ba_device", "Pairing of the restaurant's tablet or screen", "5 years"],
+                ["ba_staff", "Session of the employee identified with a PIN", "12 hours (expires after inactivity)"],
+                ["ba_guest", "Keeping the diner joined to their table", "12 hours (revoked when the bill is paid)"],
+                ["NEXT_LOCALE", "Language chosen by the diner", "1 year"],
+                ["BA_ADMIN_LOCALE", "Language of the website and the management panel", "1 year"]
+              ]
+            }
+          },
+          { "p": ["In addition, tablets keep a copy of the menu and a queue of pending orders in the browser's local storage so they can work offline.", "You can delete cookies from your browser settings; some features will stop working."] }
+        ]
+      }
+    }
+  }
+}

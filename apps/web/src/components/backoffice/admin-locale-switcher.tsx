@@ -41,12 +41,17 @@ export function AdminLocaleMenuItems() {
   );
 }
 
-/** Compact segmented switcher (login/signup pages, account page). */
-export function AdminLocaleSwitcher({ className }: { className?: string }) {
+const SHORT: Record<AdminLocale, string> = { es: "ES", en: "EN", zh: "中文" };
+
+/**
+ * Compact segmented switcher (login/signup pages, account page, public website).
+ * `compact` shows short labels (ES · EN · 中文) for tight headers; `label` overrides the accessible name.
+ */
+export function AdminLocaleSwitcher({ className, compact, label }: { className?: string; compact?: boolean; label?: string }) {
   const t = useTranslations("admin.common");
   const { current, change, pending } = useSwitch();
   return (
-    <div role="radiogroup" aria-label={t("panelLanguage")} className={cn("inline-flex gap-1 rounded-full border border-border bg-surface-2 p-1", pending && "opacity-60", className)}>
+    <div role="radiogroup" aria-label={label ?? t("panelLanguage")} className={cn("inline-flex gap-1 rounded-full border border-border bg-surface-2 p-1", pending && "opacity-60", className)}>
       {ADMIN_LOCALES.map((l) => (
         <button
           key={l}
@@ -55,10 +60,17 @@ export function AdminLocaleSwitcher({ className }: { className?: string }) {
           aria-checked={l === current}
           onClick={() => change(l)}
           data-testid={`admin-locale-${l}`}
-          className={cn("press flex items-center gap-1.5 rounded-full px-3 py-1 text-sm", l === current ? "bg-surface-3 text-text" : "text-muted hover:text-text")}
+          aria-label={compact ? ADMIN_LOCALE_NAMES[l] : undefined}
+          className={cn("press flex items-center gap-1.5 rounded-full text-sm", compact ? "px-2.5 py-1" : "px-3 py-1", l === current ? "bg-surface-3 text-text" : "text-muted hover:text-text")}
         >
-          <span aria-hidden>{ADMIN_LOCALE_FLAGS[l]}</span>
-          {ADMIN_LOCALE_NAMES[l]}
+          {compact ? (
+            SHORT[l]
+          ) : (
+            <>
+              <span aria-hidden>{ADMIN_LOCALE_FLAGS[l]}</span>
+              {ADMIN_LOCALE_NAMES[l]}
+            </>
+          )}
         </button>
       ))}
     </div>

@@ -29,7 +29,7 @@ export const PLAN: PlanDef = {
     "Informes avanzados y por camarero",
     "Usuarios de gestión ilimitados",
     "Integración con TPV (webhook)",
-    "Cuatro idiomas",
+    "Cinco idiomas",
   ],
 };
 

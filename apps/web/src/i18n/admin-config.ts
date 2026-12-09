@@ -40,5 +40,6 @@ export const ADMIN_AREAS = [
   "devices",
   "holidays",
   "allergens",
+  "marketing",
 ] as const;
 export type AdminArea = (typeof ADMIN_AREAS)[number];

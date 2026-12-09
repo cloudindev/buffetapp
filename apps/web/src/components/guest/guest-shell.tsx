@@ -7,7 +7,7 @@ export function GuestShell({ restaurant, children }: { restaurant: { name: strin
       <div className="flex w-full max-w-sm flex-1 flex-col items-center gap-8 text-center">
         {restaurant?.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={restaurant.logoUrl} alt={restaurant.name} className="h-16 w-auto object-contain" />
+          <img src={restaurant.logoUrl} alt={restaurant.name} className="h-16 w-auto rounded-2xl object-contain" />
         ) : restaurant ? (
           <p className="font-display text-2xl">{restaurant.name}</p>
         ) : (

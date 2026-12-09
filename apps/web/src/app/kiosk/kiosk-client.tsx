@@ -102,7 +102,7 @@ export function KioskClient({ device, restaurant, idleSeconds, heightHelp, sessi
 
   const logo = restaurant.logoUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={restaurant.logoUrl} alt={restaurant.name} className="h-10 w-auto max-w-32 object-contain" draggable={false} />
+    <img src={restaurant.logoUrl} alt={restaurant.name} className="size-12 rounded-xl object-cover" draggable={false} data-testid="kiosk-logo-img" />
   ) : (
     <span className="font-display text-lg text-accent">{restaurant.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
   );
@@ -122,7 +122,7 @@ export function KioskClient({ device, restaurant, idleSeconds, heightHelp, sessi
           initialCatalog={session.catalog}
           idleSeconds={idleSeconds}
           onEnded={() => router.refresh()}
-          brandSlot={<LongPress onTrigger={() => setAdmin(true)} className="grid h-12 min-w-12 place-items-center rounded-xl bg-surface-2 px-2">{logo}</LongPress>}
+          brandSlot={<LongPress onTrigger={() => setAdmin(true)} className={cn("grid h-12 min-w-12 shrink-0 place-items-center overflow-hidden rounded-xl", !restaurant.logoUrl && "bg-surface-2 px-2")}>{logo}</LongPress>}
         />
         {adminDialog}
       </div>
@@ -141,7 +141,7 @@ export function KioskClient({ device, restaurant, idleSeconds, heightHelp, sessi
         <LongPress onTrigger={() => setAdmin(true)} className="rounded-2xl p-2">
           {restaurant.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={restaurant.logoUrl} alt={restaurant.name} className="h-28 w-auto object-contain" draggable={false} />
+            <img src={restaurant.logoUrl} alt={restaurant.name} className="h-28 w-auto rounded-3xl object-contain" draggable={false} />
           ) : (
             <p className="font-display text-6xl">{restaurant.name}</p>
           )}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand";
 import { AdminIntlProvider } from "@/components/backoffice/admin-intl";
-import { AdminLocaleSwitcher } from "@/components/backoffice/admin-locale-switcher";
+import { AdminLocaleDropdown, AdminLocaleSwitcher } from "@/components/backoffice/admin-locale-switcher";
 import { getAdminT } from "@/i18n/admin";
 
 /**
@@ -25,6 +25,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
               <Link href="/#faq" className="hover:text-text">{t("nav.faq")}</Link>
             </div>
             <div className="flex items-center gap-2">
+              <AdminLocaleDropdown label={t("language")} className="sm:hidden" />
               <AdminLocaleSwitcher compact label={t("language")} className="hidden sm:inline-flex" />
               <Link href="/login" className="hidden rounded-full px-3 py-2 text-sm text-muted hover:text-text sm:block">{t("nav.login")}</Link>
               <Link href="/signup" className="press whitespace-nowrap rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-fg">{t("nav.tryFree")}</Link>

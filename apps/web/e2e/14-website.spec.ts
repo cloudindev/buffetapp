@@ -25,3 +25,18 @@ test("14 · la web pública cambia a inglés y chino y el login sigue el idioma 
   await page.locator("header").getByTestId("admin-locale-es").click();
   await expect(page.getByRole("heading", { level: 1, name: "Política de privacidad" })).toBeVisible();
 });
+
+test("14b · en el móvil el idioma de la web se cambia desde la cabecera", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  const menu = page.locator("header").getByTestId("admin-locale-menu");
+  await expect(menu).toBeVisible();
+  await expect(menu).toContainText("ES");
+  await menu.click();
+  await page.getByRole("menuitem", { name: "English" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Everything that happens in a buffet, in one app" })).toBeVisible();
+  await expect(menu).toContainText("EN");
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/web-mobile-en.png` });
+  await ctx.close();
+});

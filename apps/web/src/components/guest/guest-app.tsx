@@ -299,7 +299,11 @@ export function GuestApp({ sessionId, restaurantId, mode, locales, initialState,
       <LandscapeGuard />
       {/* ── header ─────────────────────────────────────────────── */}
       <header className="z-20 flex items-center gap-3 border-b border-border bg-surface/95 px-3 py-2 backdrop-blur md:px-5 md:py-3">
-        {brandSlot}
+        {brandSlot ??
+          (state.restaurant.logoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={state.restaurant.logoUrl} alt={state.restaurant.name} className="size-11 shrink-0 rounded-xl object-cover" data-testid="guest-logo" draggable={false} />
+          ))}
         <div className="min-w-0">
           <p className="font-display text-2xl leading-none md:text-3xl" data-testid="guest-table">{state.session.tableCode}</p>
           <p className="mt-0.5 truncate text-xs text-muted">{state.session.menuName} · {t("guests", { n: state.session.adults + state.session.children + state.session.infants })}</p>

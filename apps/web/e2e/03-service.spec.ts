@@ -155,6 +155,14 @@ test("6 · el KDS recibe la comanda → preparando → listo, y el comensal lo v
   for (let i = 0; i < n; i++) await kds.locator('[data-testid="kds-order-card"][data-table="C4"][data-column]:not([data-column="READY"])').first().getByTestId("kds-ready").click();
   await expect(phone.locator('[data-testid="item-status"]:not([data-status="READY"])')).toHaveCount(0);
   await expect(phone.getByTestId("item-status").filter({ hasText: "Listo" }).first()).toBeVisible();
+
+  // The sound control stays in the header after the first tap and the mute choice survives a reload.
+  const sound = kds.getByTestId("kds-sound-toggle");
+  await expect(sound).toHaveAttribute("aria-pressed", "true");
+  await sound.click();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  await kds.reload();
+  await expect(kds.getByTestId("kds-sound-toggle")).toHaveAttribute("aria-pressed", "false");
   await k.ctx.close();
 });
 

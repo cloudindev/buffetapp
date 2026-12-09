@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChefHat, Layers, LayoutGrid, Maximize2, Minimize2, Volume2 } from "lucide-react";
+import { ChefHat, Layers, LayoutGrid, Maximize2, Minimize2, Volume2, VolumeX } from "lucide-react";
 import { useRealtime } from "@/realtime/use-realtime";
 import { useDeviceHeartbeat } from "@/components/ops/use-heartbeat";
 import { chime, unlockAudio } from "@/components/ops/sound";
@@ -15,6 +15,7 @@ type Station = { id: string; name: string; color: string | null };
 type Board = { serverNow: string; orders: KdsOrder[] };
 
 const HIGHLIGHT_MS = 12_000;
+const MUTED_KEY = "kds:muted";
 
 function useTicker(ms: number) {
   const [t, setT] = useState(() => Date.now());
@@ -45,6 +46,9 @@ export function KdsScreen(props: {
   const [loading, setLoading] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [soundReady, setSoundReady] = useState(true);
+  // New-order chime can be muted from the header; the choice is kept per screen (localStorage).
+  const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false);
   const known = useRef<Set<string>>(new Set(props.initial.orders.map((o) => o.id)));
   const seq = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,7 +78,7 @@ export function KdsScreen(props: {
       known.current = new Set(r.data.orders.map((o) => o.id));
       setOrders(r.data.orders);
       if (fresh.length && !silent) {
-        chime("order");
+        if (!mutedRef.current) chime("order");
         const until = Date.now() + HIGHLIGHT_MS;
         // highlights expire by time (checked at render); prune old entries here
         setHighlight((h) => ({ ...Object.fromEntries(Object.entries(h).filter(([, u]) => u > Date.now())), ...Object.fromEntries(fresh.map((o) => [o.id, until])) }));
@@ -114,6 +118,9 @@ export function KdsScreen(props: {
   // Sound needs a user gesture after a full page load (TV screens): show a hint until then.
   useEffect(() => {
     const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    // Restored after mount (not in the initial state) so the server-rendered header matches.
+    mutedRef.current = localStorage.getItem(MUTED_KEY) === "1";
+    const restore = setTimeout(() => setMuted(mutedRef.current), 0);
     const check = setTimeout(() => {
       if (ua && !ua.hasBeenActive) setSoundReady(false);
     }, 1500);
@@ -121,6 +128,7 @@ export function KdsScreen(props: {
     document.addEventListener("fullscreenchange", onFs);
     return () => {
       clearTimeout(check);
+      clearTimeout(restore);
       document.removeEventListener("fullscreenchange", onFs);
     };
   }, []);
@@ -178,6 +186,14 @@ export function KdsScreen(props: {
   const groups = useMemo(() => (view === "group" ? groupDishes(orders) : []), [orders, view]);
   const timeFmt = useMemo(() => new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: props.restaurant.timezone }), [props.restaurant.timezone]);
 
+  const toggleMuted = () => {
+    const next = !muted;
+    mutedRef.current = next;
+    setMuted(next);
+    localStorage.setItem(MUTED_KEY, next ? "1" : "0");
+    if (!next) chime("order"); // audible confirmation that the sound is back on
+  };
+
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void document.documentElement.requestFullscreen?.().catch(() => toast.error("Pantalla completa no disponible"));
@@ -227,9 +243,21 @@ export function KdsScreen(props: {
         </div>
 
         <div className="ml-auto flex items-center gap-3">
-          {!soundReady && (
+          {!soundReady && !muted ? (
             <button type="button" onClick={() => { unlockAudio(); setSoundReady(true); }} className="press inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-3 py-1.5 text-sm text-warning">
               <Volume2 className="size-4" aria-hidden /> Toca para activar el sonido
+            </button>
+          ) : (
+            <button
+              type="button"
+              data-testid="kds-sound-toggle"
+              aria-pressed={!muted}
+              onClick={toggleMuted}
+              title={muted ? "Sonido desactivado: toca para activarlo" : "Sonido activado: toca para silenciar"}
+              aria-label={muted ? "Activar sonido" : "Silenciar"}
+              className={cn("press grid size-10 place-items-center rounded-full bg-surface-2 hover:text-text", muted ? "text-warning" : "text-muted")}
+            >
+              {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
             </button>
           )}
           <span className="inline-flex items-center gap-1.5 text-sm text-muted" title={status === "open" ? "Conectado en tiempo real" : "Reconectando…"}>

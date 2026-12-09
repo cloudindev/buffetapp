@@ -6,19 +6,58 @@
       "venue": "Venue"
     },
     "items": {
-      "dashboard": { "label": "Dashboard", "keywords": "home kpi live" },
-      "floor": { "label": "Floor plan", "keywords": "dining room tables floor plan" },
-      "reports": { "label": "Reports", "keywords": "sales statistics waiter" },
-      "menu": { "label": "Menu", "keywords": "products dishes categories drinks" },
-      "buffetMenus": { "label": "Buffet menus", "keywords": "prices time slots infinity" },
-      "rules": { "label": "Rules", "keywords": "limits rounds minutes" },
-      "allergens": { "label": "Allergens", "keywords": "allergen sheet pdf" },
-      "holidays": { "label": "Public holidays", "keywords": "holidays eves calendar" },
-      "tables": { "label": "Tables and QR", "keywords": "tables qr nfc zones stickers" },
-      "devices": { "label": "Devices", "keywords": "tablets pair kiosk" },
-      "staff": { "label": "Staff", "keywords": "waiters pin kitchen cash desk" },
-      "printing": { "label": "Printing", "keywords": "printers kitchen tickets agent" },
-      "settings": { "label": "Settings", "keywords": "brand opening hours vat security" }
+      "dashboard": {
+        "label": "Dashboard",
+        "keywords": "home kpi live"
+      },
+      "floor": {
+        "label": "Floor plan",
+        "keywords": "dining room tables floor plan"
+      },
+      "reports": {
+        "label": "Reports",
+        "keywords": "sales statistics waiter"
+      },
+      "menu": {
+        "label": "Menu",
+        "keywords": "products dishes categories drinks"
+      },
+      "buffetMenus": {
+        "label": "Buffet menus",
+        "keywords": "prices time slots infinity"
+      },
+      "rules": {
+        "label": "Rules",
+        "keywords": "limits rounds minutes"
+      },
+      "allergens": {
+        "label": "Allergens",
+        "keywords": "allergen sheet pdf"
+      },
+      "holidays": {
+        "label": "Public holidays",
+        "keywords": "holidays eves calendar"
+      },
+      "tables": {
+        "label": "Tables and QR",
+        "keywords": "tables qr nfc zones stickers"
+      },
+      "devices": {
+        "label": "Devices",
+        "keywords": "tablets pair kiosk"
+      },
+      "staff": {
+        "label": "Staff",
+        "keywords": "waiters pin kitchen cash desk"
+      },
+      "printing": {
+        "label": "Printing",
+        "keywords": "printers kitchen tickets agent"
+      },
+      "settings": {
+        "label": "Settings",
+        "keywords": "brand opening hours vat security"
+      }
     }
   },
   "roles": {
@@ -69,5 +108,12 @@
     "choosePlan": "Choose a plan",
     "problem": "There is a problem with your subscription.",
     "reviewBilling": "Review billing"
+  },
+  "suspended": {
+    "title": "Account suspended",
+    "text": "{org}'s access to BuffetApp is suspended. Tablets, screens and the panel won't work until it is reactivated; no data has been deleted.",
+    "reason": "Reason",
+    "contact": "To sort it out, write to us at <email></email>.",
+    "signOut": "Sign out"
   }
 }

@@ -43,9 +43,26 @@ export async function requireUser() {
   return s.user;
 }
 
+/**
+ * BuffetApp staff only (/admin). Anyone else gets a plain 404 so the area isn't advertised.
+ * The flag is read from the database on every request, never from the cached session.
+ */
+export async function requirePlatformAdmin() {
+  const s = await getUserSession();
+  if (!s) redirect("/login?next=/admin");
+  const u = await prisma.user.findUnique({ where: { id: s.user.id }, select: { id: true, name: true, email: true, platformAdmin: true } });
+  if (!u?.platformAdmin) notFound();
+  return u;
+}
+
+export async function isPlatformAdmin(userId: string) {
+  const u = await prisma.user.findUnique({ where: { id: userId }, select: { platformAdmin: true } });
+  return !!u?.platformAdmin;
+}
+
 export type OrgCtx = {
   user: { id: string; name: string; email: string };
-  organization: { id: string; name: string; slug: string; plan: "STARTER" | "PRO" | "BUSINESS"; subscriptionStatus: string; trialEndsAt: Date | null };
+  organization: { id: string; name: string; slug: string; plan: "STARTER" | "PRO" | "BUSINESS"; subscriptionStatus: string; trialEndsAt: Date | null; suspendedAt: Date | null };
   role: OrgRole;
   memberships: { organizationId: string; name: string; role: OrgRole }[];
   ctx: TenantCtx;
@@ -85,6 +102,7 @@ export const getOrgCtx = cache(async (): Promise<OrgCtx | null> => {
       plan: m.organization.plan,
       subscriptionStatus: m.organization.subscriptionStatus,
       trialEndsAt: m.organization.trialEndsAt,
+      suspendedAt: m.organization.suspendedAt,
     },
     role: m.role,
     memberships: memberships.map((x) => ({ organizationId: x.organizationId, name: x.organization.name, role: x.role })),
@@ -100,6 +118,7 @@ export async function requireOrgCtx(permission?: Permission) {
     if (!(await getUserSession())) redirect("/login");
     redirect("/onboarding");
   }
+  if (o.organization.suspendedAt) redirect("/suspended");
   if (permission && !can(o.role, permission)) throw new AppError("No tienes permiso para esta acción", "FORBIDDEN", 403);
   return o;
 }
@@ -133,10 +152,19 @@ export async function getDevice() {
 export async function deviceFromToken(token: string) {
   const device = await prisma.device.findUnique({
     where: { tokenHash: sha256(token) },
-    include: { restaurant: true, assignedTable: true, kdsStation: true },
+    include: { restaurant: { include: { organization: { select: { suspendedAt: true } } } }, assignedTable: true, kdsStation: true },
   });
   if (!device || device.revokedAt) return null;
+  if (device.restaurant.organization.suspendedAt) return null; // suspended from /admin
   return device;
+}
+
+/** True when this browser is a paired device of an organization suspended from /admin. */
+export async function deviceSuspended() {
+  const token = (await cookies()).get(DEVICE_COOKIE)?.value;
+  if (!token) return false;
+  const d = await prisma.device.findUnique({ where: { tokenHash: sha256(token) }, select: { revokedAt: true, restaurant: { select: { organization: { select: { suspendedAt: true } } } } } });
+  return !!d && !d.revokedAt && !!d.restaurant.organization.suspendedAt;
 }
 
 export type DeviceWithRestaurant = NonNullable<Awaited<ReturnType<typeof deviceFromToken>>>;
@@ -177,8 +205,8 @@ export async function getStaffCtx(opts: { touch?: boolean } = { touch: true }): 
   if (!token) return null;
   const ss = await prisma.staffSession.findUnique({ where: { tokenHash: sha256(token) } });
   if (!ss || ss.endedAt) return null;
-  const staff = await prisma.staffMember.findUnique({ where: { id: ss.staffId }, include: { restaurant: true } });
-  if (!staff || !staff.active) return null;
+  const staff = await prisma.staffMember.findUnique({ where: { id: ss.staffId }, include: { restaurant: { include: { organization: { select: { suspendedAt: true } } } } } });
+  if (!staff || !staff.active || staff.restaurant.organization.suspendedAt) return null;
   const settings = parseSettings(staff.restaurant.settings);
   const t = await now();
   if (t.getTime() - ss.lastActiveAt.getTime() > settings.staffInactivityMinutes * 60_000) {
@@ -234,9 +262,9 @@ export async function getGuest(sessionId?: string) {
   if (!token) return null;
   const sd = await prisma.sessionDevice.findUnique({
     where: { tokenHash: sha256(token) },
-    include: { session: { include: { table: true, restaurant: true } } },
+    include: { session: { include: { table: true, restaurant: { include: { organization: { select: { suspendedAt: true } } } } } } },
   });
-  if (!sd) return null;
+  if (!sd || sd.session.restaurant.organization.suspendedAt) return null;
   if (sessionId && sd.sessionId !== sessionId) return null;
   return sd;
 }

@@ -12,4 +12,4 @@ export function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/app/:path*", "/onboarding"] };
+export const config = { matcher: ["/app/:path*", "/onboarding", "/admin/:path*", "/suspended"] };

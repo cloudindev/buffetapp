@@ -20,6 +20,8 @@ model User {
   image            String?
   twoFactorEnabled Boolean?     @default(false)
   locale           String       @default("es")
+  /// BuffetApp staff: access to /admin (all organizations). Set only from the database or scripts/platform-admin.ts.
+  platformAdmin    Boolean      @default(false)
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
   sessions         Session[]
@@ -118,6 +120,9 @@ model Organization {
   trialEndsAt          DateTime?
   currentPeriodEnd     DateTime?
   onboardingDismissed  Boolean            @default(false)
+  /// Set from /admin: blocks the panel, paired devices, staff PIN sessions and diners until cleared.
+  suspendedAt          DateTime?
+  suspendedReason      String?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
   memberships          Membership[]

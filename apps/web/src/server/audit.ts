@@ -74,4 +74,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   "device.pair": "Emparejó dispositivo",
   "device.revoke": "Revocó dispositivo",
   "device.assign": "Asignó tablet a mesa",
+  "platform.trial_extended": "BuffetApp amplió la prueba",
+  "platform.suspended": "BuffetApp suspendió la cuenta",
+  "platform.reactivated": "BuffetApp reactivó la cuenta",
 };

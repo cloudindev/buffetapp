@@ -6,19 +6,58 @@
       "venue": "Local"
     },
     "items": {
-      "dashboard": { "label": "Dashboard", "keywords": "inicio kpi en vivo" },
-      "floor": { "label": "Plano de sala", "keywords": "sala mesas plano" },
-      "reports": { "label": "Informes", "keywords": "ventas estadísticas camarero" },
-      "menu": { "label": "Carta", "keywords": "productos platos categorías bebidas" },
-      "buffetMenus": { "label": "Menús de buffet", "keywords": "precios franjas infinity" },
-      "rules": { "label": "Reglas", "keywords": "límites rondas minutos" },
-      "allergens": { "label": "Alérgenos", "keywords": "ficha alérgenos pdf" },
-      "holidays": { "label": "Festivos", "keywords": "festivos vísperas calendario" },
-      "tables": { "label": "Mesas y QR", "keywords": "mesas qr nfc zonas pegatinas" },
-      "devices": { "label": "Dispositivos", "keywords": "tablets emparejar kiosko" },
-      "staff": { "label": "Personal", "keywords": "camareros pin cocina caja" },
-      "printing": { "label": "Impresión", "keywords": "impresoras comandas agente" },
-      "settings": { "label": "Ajustes", "keywords": "marca horarios iva seguridad" }
+      "dashboard": {
+        "label": "Dashboard",
+        "keywords": "inicio kpi en vivo"
+      },
+      "floor": {
+        "label": "Plano de sala",
+        "keywords": "sala mesas plano"
+      },
+      "reports": {
+        "label": "Informes",
+        "keywords": "ventas estadísticas camarero"
+      },
+      "menu": {
+        "label": "Carta",
+        "keywords": "productos platos categorías bebidas"
+      },
+      "buffetMenus": {
+        "label": "Menús de buffet",
+        "keywords": "precios franjas infinity"
+      },
+      "rules": {
+        "label": "Reglas",
+        "keywords": "límites rondas minutos"
+      },
+      "allergens": {
+        "label": "Alérgenos",
+        "keywords": "ficha alérgenos pdf"
+      },
+      "holidays": {
+        "label": "Festivos",
+        "keywords": "festivos vísperas calendario"
+      },
+      "tables": {
+        "label": "Mesas y QR",
+        "keywords": "mesas qr nfc zonas pegatinas"
+      },
+      "devices": {
+        "label": "Dispositivos",
+        "keywords": "tablets emparejar kiosko"
+      },
+      "staff": {
+        "label": "Personal",
+        "keywords": "camareros pin cocina caja"
+      },
+      "printing": {
+        "label": "Impresión",
+        "keywords": "impresoras comandas agente"
+      },
+      "settings": {
+        "label": "Ajustes",
+        "keywords": "marca horarios iva seguridad"
+      }
     }
   },
   "roles": {
@@ -69,5 +108,12 @@
     "choosePlan": "Elegir plan",
     "problem": "Hay un problema con tu suscripción.",
     "reviewBilling": "Revisar facturación"
+  },
+  "suspended": {
+    "title": "Cuenta suspendida",
+    "text": "El acceso de {org} a BuffetApp está suspendido. Las tablets, pantallas y el panel no funcionarán hasta que se reactive; no se ha borrado ningún dato.",
+    "reason": "Motivo",
+    "contact": "Para resolverlo, escríbenos a <email></email>.",
+    "signOut": "Cerrar sesión"
   }
 }
